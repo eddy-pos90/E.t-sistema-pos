@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -9,28 +10,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
 
-  <!-- PANTALLA DE CONEXIÓN INICIAL (SOLO LA PRIMERA VEZ) -->
-  <div id="setup-screen" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 w-full max-w-md shadow-2xl space-y-4">
-      <div class="text-center">
-        <span class="inline-block bg-emerald-500/10 text-emerald-400 text-xs font-semibold px-3 py-1 rounded-full mb-2">CONEXIÓN SUPABASE</span>
-        <h1 class="text-2xl font-bold text-white">Conectar FB SisTema</h1>
-        <p class="text-slate-400 text-sm mt-1">Pega tu llave pública de Supabase una sola vez para activar el sistema en este dispositivo</p>
-      </div>
-      <div>
-        <label class="block text-xs font-medium text-slate-400 mb-1">Llave pública (sb_publishable_...)</label>
-        <input id="setup-key-input" type="text" placeholder="sb_publishable_..."
-          class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500" />
-      </div>
-      <button onclick="saveSupabaseKey()"
-        class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-xl transition">
-        Guardar y Continuar
-      </button>
-    </div>
-  </div>
-
-  <!-- PANTALLA DE INICIO DE SESIÓN / REGISTRO -->
-  <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 w-full max-w-md shadow-2xl">
       <div class="text-center mb-6">
         <span class="inline-block bg-emerald-500/10 text-emerald-400 text-xs font-semibold px-3 py-1 rounded-full mb-2">GUATEMALA • POS NUBE</span>
@@ -62,6 +42,557 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
 
-      <div class="mt-6 pt-4 border-t border-slate-800 text-center">
-        <button onclick="resetSupabaseKey()" class="text-xs text-slate-500
+  <div id="app-screen" class="hidden flex flex-col min-h-screen">
+    <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg text-sm">FB</div>
+        <div>
+          <h1 id="header-business-name" class="font-bold text-white leading-tight">FB SisTema</h1>
+          <p id="header-business-nit" class="text-xs text-slate-400">NIT: CF</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+        <button onclick="switchTab('pos')" id="tab-pos" class="tab-btn bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Caja POS</button>
+        <button onclick="switchTab('productos')" id="tab-productos" class="tab-btn text-slate-400 hover:text-white px-4 py-2 rounded-lg text-sm font-semibold">Inventario</button>
+        <button onclick="switchTab('ventas')" id="tab-ventas" class="tab-btn text-slate-400 hover:text-white px-4 py-2 rounded-lg text-sm font-semibold">Ventas</button>
+        <button onclick="switchTab('comercio')" id="tab-comercio" class="tab-btn text-slate-400 hover:text-white px-4 py-2 rounded-lg text-sm font-semibold">Mi Comercio</button>
+      </nav>
+
+      <button onclick="logout()" class="text-xs text-slate-400 hover:text-rose-400 border border-slate-800 px-3 py-2 rounded-lg">
+        Cerrar sesión
+      </button>
+    </header>
+
+    <main id="view-pos" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4">
+      <div class="lg:col-span-7 flex flex-col gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <input id="pos-search" type="text" placeholder="Escanea código de barras o busca producto por nombre..."
+            oninput="renderPOSProducts()" onkeydown="handleBarcodeEnter(event)"
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-base focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto max-h-[68vh]"></div>
+      </div>
+
+      <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-3">
+            <h2 class="font-bold text-lg">Ticket de Venta</h2>
+            <button onclick="clearCart()" class="text-xs text-rose-400 hover:underline">Vaciar</button>
+          </div>
+          <div id="cart-items" class="space-y-2 max-h-[38vh] overflow-y-auto pr-1">
+            <p class="text-slate-500 text-sm text-center py-8">Toca un producto para agregarlo</p>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-800 pt-4 mt-4 space-y-3">
+          <div class="flex justify-between items-center text-2xl font-bold">
+            <span>Total</span>
+            <span id="cart-total" class="text-emerald-400">Q 0.00</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Método de pago</label>
+              <select id="pay-method" onchange="toggleCashInput()"
+                class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta">Tarjeta</option>
+                <option value="Transferencia">Transferencia</option>
+              </select>
+            </div>
+            <div id="cash-box">
+              <label class="block text-xs text-slate-400 mb-1">Efectivo recibido (Q)</label>
+              <input id="cash-received" type="number" step="0.01" placeholder="0.00" oninput="calculateChange()"
+                class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            </div>
+          </div>
+
+          <div id="change-row" class="flex justify-between items-center bg-slate-800/70 px-3 py-2 rounded-xl text-sm">
+            <span class="text-slate-400">Vuelto a entregar:</span>
+            <span id="cash-change" class="font-bold text-amber-400 text-base">Q 0.00</span>
+          </div>
+
+          <button onclick="checkout()"
+            class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl text-base shadow-lg transition">
+            Cobrar e Imprimir Ticket
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <section id="view-productos" class="hidden flex-1 p-4 max-w-6xl mx-auto w-full space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <h2 class="font-bold text-lg mb-4">Agregar / Actualizar Producto</h2>
+        <form id="product-form" onsubmit="saveProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <input id="prod-barcode" type="text" placeholder="Código de barras"
+            class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="prod-name" type="text" required placeholder="Nombre del producto *"
+            class="lg:col-span-2 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="prod-category" type="text" placeholder="Categoría (ej. Bebidas)"
+            class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="prod-price" type="number" step="0.01" required placeholder="Precio Venta Q *"
+            class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="prod-stock" type="number" required placeholder="Stock inicial *"
+            class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <button type="submit"
+            class="sm:col-span-2 lg:col-span-6 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl text-sm">
+            + Guardar Producto en Nube
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-800/80 text-slate-400 text-xs uppercase">
+            <tr>
+              <th class="p-3">Código</th>
+              <th class="p-3">Producto</th>
+              <th class="p-3">Categoría</th>
+              <th class="p-3">Precio</th>
+              <th class="p-3">Existencia</th>
+              <th class="p-3 text-right">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-table" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-ventas" class="hidden flex-1 p-4 max-w-5xl mx-auto w-full space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <p class="text-xs text-slate-400 uppercase">Ventas de Hoy</p>
+          <p id="stats-today-total" class="text-3xl font-bold text-emerald-400 mt-1">Q 0.00</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <p class="text-xs text-slate-400 uppercase">Tickets Emitidos Hoy</p>
+          <p id="stats-today-count" class="text-3xl font-bold text-white mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-800/80 text-slate-400 text-xs uppercase">
+            <tr>
+              <th class="p-3">Ticket #</th>
+              <th class="p-3">Fecha y Hora</th>
+              <th class="p-3">Método</th>
+              <th class="p-3 text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody id="sales-table" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-comercio" class="hidden flex-1 p-4 max-w-xl mx-auto w-full">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <h2 class="font-bold text-lg">Configuración del Comercio (Ticket)</h2>
+        <form onsubmit="updateBusiness(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Nombre del Negocio</label>
+            <input id="biz-name" type="text" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">NIT</label>
+            <input id="biz-nit" type="text" placeholder="CF" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Dirección (Municipio / Departamento)</label>
+            <input id="biz-address" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Teléfono</label>
+            <input id="biz-phone" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-xl text-sm">
+            Guardar Datos del Comercio
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div id="receipt-modal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+    <div class="bg-white text-slate-900 rounded-2xl p-6 w-full max-w-xs font-mono text-xs shadow-2xl">
+      <div id="receipt-content" class="space-y-2"></div>
+      <div class="grid grid-cols-2 gap-2 mt-5 pt-3 border-t border-slate-300">
+        <button onclick="window.print()" class="bg-slate-900 text-white py-2 rounded-lg font-sans font-semibold">Imprimir</button>
+        <button onclick="closeReceipt()" class="bg-slate-200 text-slate-800 py-2 rounded-lg font-sans font-semibold">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://pmftmvcvtllocxielqzq.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_oW5g9XWCBWRfpLVz1SwIMg_S-G9cwMy";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let currentBusiness = null;
+    let products = [];
+    let cart = [];
+
+    const fmtQ = (n) => "Q " + Number(n || 0).toFixed(2);
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const { data: { session } } = await db.auth.getSession();
+      if (session) initApp(session.user);
+    });
+
+    function showAuthAlert(msg, cls) {
+      const el = document.getElementById("auth-alert");
+      el.className = `mb-4 p-3 rounded-lg text-sm ${cls}`;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      if (error) return showAuthAlert("Error al ingresar: " + error.message, "bg-rose-500/20 text-rose-300");
+      initApp(data.user);
+    });
+
+    document.getElementById("btn-signup").addEventListener("click", async () => {
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      if (!email || password.length < 6) {
+        return showAuthAlert("Escribe un correo válido y contraseña de al menos 6 caracteres.", "bg-amber-500/20 text-amber-300");
+      }
+      const { data, error } = await db.auth.signUp({ email, password });
+      if (error) return showAuthAlert("Error al crear cuenta: " + error.message, "bg-rose-500/20 text-rose-300");
+      if (data.session) {
+        initApp(data.user);
+      } else {
+        showAuthAlert("Cuenta creada. Revisa tu correo para confirmarla o inicia sesión.", "bg-emerald-500/20 text-emerald-300");
+      }
+    });
+
+    async function logout() {
+      await db.auth.signOut();
+      location.reload();
+    }
+
+    async function initApp(user) {
+      currentUser = user;
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-screen").classList.remove("hidden");
+      await loadOrCreateBusiness();
+      await loadProducts();
+      await loadSales();
+    }
+
+    async function loadOrCreateBusiness() {
+      let { data } = await db.from("comercios").select("*").eq("user_id", currentUser.id).limit(1);
+      if (!data || data.length === 0) {
+        const res = await db.from("comercios").insert([{
+          user_id: currentUser.id,
+          nombre_negocio: "Mi Comercio GT",
+          nit: "CF"
+        }]).select();
+        data = res.data;
+      }
+      currentBusiness = data[0];
+      document.getElementById("header-business-name").textContent = currentBusiness.nombre_negocio;
+      document.getElementById("header-business-nit").textContent = "NIT: " + (currentBusiness.nit || "CF");
+      document.getElementById("biz-name").value = currentBusiness.nombre_negocio || "";
+      document.getElementById("biz-nit").value = currentBusiness.nit || "CF";
+      document.getElementById("biz-address").value = currentBusiness.direccion || "";
+      document.getElementById("biz-phone").value = currentBusiness.telefono || "";
+    }
+
+    async function updateBusiness(e) {
+      e.preventDefault();
+      const updates = {
+        nombre_negocio: document.getElementById("biz-name").value.trim(),
+        nit: document.getElementById("biz-nit").value.trim() || "CF",
+        direccion: document.getElementById("biz-address").value.trim(),
+        telefono: document.getElementById("biz-phone").value.trim()
+      };
+      const { data, error } = await db.from("comercios").update(updates).eq("id", currentBusiness.id).select();
+      if (!error && data) {
+        currentBusiness = data[0];
+        document.getElementById("header-business-name").textContent = currentBusiness.nombre_negocio;
+        document.getElementById("header-business-nit").textContent = "NIT: " + currentBusiness.nit;
+        alert("Datos del comercio actualizados.");
+      }
+    }
+
+    function switchTab(tab) {
+      ["pos", "productos", "ventas", "comercio"].forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("tab-" + t);
+        btn.className = t === tab
+          ? "tab-btn bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-semibold"
+          : "tab-btn text-slate-400 hover:text-white px-4 py-2 rounded-lg text-sm font-semibold";
+      });
+      if (tab === "ventas") loadSales();
+    }
+
+    async function loadProducts() {
+      const { data } = await db.from("productos").select("*").eq("comercio_id", currentBusiness.id).order("nombre");
+      products = data || [];
+      renderPOSProducts();
+      renderInventoryTable();
+    }
+
+    async function saveProduct(e) {
+      e.preventDefault();
+      const payload = {
+        comercio_id: currentBusiness.id,
+        codigo_barras: document.getElementById("prod-barcode").value.trim() || null,
+        nombre: document.getElementById("prod-name").value.trim(),
+        categoria: document.getElementById("prod-category").value.trim() || "General",
+        precio_venta: parseFloat(document.getElementById("prod-price").value),
+        stock_actual: parseInt(document.getElementById("prod-stock").value, 10)
+      };
+      const { error } = await db.from("productos").insert([payload]);
+      if (error) return alert("Error al guardar: " + error.message);
+      document.getElementById("product-form").reset();
+      await loadProducts();
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("¿Eliminar este producto del inventario?")) return;
+      await db.from("productos").delete().eq("id", id);
+      await loadProducts();
+    }
+
+    function renderInventoryTable() {
+      const tbody = document.getElementById("inventory-table");
+      tbody.innerHTML = products.map(p => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="p-3 text-slate-400 font-mono text-xs">${p.codigo_barras || "-"}</td>
+          <td class="p-3 font-medium text-white">${p.nombre}</td>
+          <td class="p-3 text-slate-400">${p.categoria}</td>
+          <td class="p-3 text-emerald-400 font-semibold">${fmtQ(p.precio_venta)}</td>
+          <td class="p-3">
+            <span class="px-2 py-1 rounded-md text-xs font-bold ${p.stock_actual <= p.stock_minimo ? 'bg-rose-500/20 text-rose-400' : 'bg-slate-800 text-slate-200'}">
+              ${p.stock_actual} uds
+            </span>
+          </td>
+          <td class="p-3 text-right">
+            <button onclick="deleteProduct('${p.id}')" class="text-rose-400 hover:underline text-xs">Eliminar</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderPOSProducts() {
+      const q = document.getElementById("pos-search").value.toLowerCase().trim();
+      const filtered = products.filter(p =>
+        p.nombre.toLowerCase().includes(q) || (p.codigo_barras && p.codigo_barras.toLowerCase().includes(q))
+      );
+      const grid = document.getElementById("pos-products-grid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center text-slate-500 py-10">No hay productos. Agrega algunos en la pestaña "Inventario".</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(p => `
+        <button onclick="addToCart('${p.id}')"
+          class="bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-4 text-left transition flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] text-slate-400">${p.categoria}</span>
+            <h3 class="font-semibold text-white text-sm mt-0.5 line-clamp-2">${p.nombre}</h3>
+          </div>
+          <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-800/80">
+            <span class="text-emerald-400 font-bold text-base">${fmtQ(p.precio_venta)}</span>
+            <span class="text-xs text-slate-400">${p.stock_actual} disp.</span>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function handleBarcodeEnter(e) {
+      if (e.key !== "Enter") return;
+      const code = e.target.value.trim();
+      const match = products.find(p => p.codigo_barras === code);
+      if (match) {
+        addToCart(match.id);
+        e.target.value = "";
+        renderPOSProducts();
+      }
+    }
+
+    function addToCart(productId) {
+      const prod = products.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = cart.find(i => i.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: prod.id, nombre: prod.nombre, precio: Number(prod.precio_venta), qty: 1 });
+      }
+      renderCart();
+    }
+
+    function changeQty(productId, delta) {
+      const idx = cart.findIndex(i => i.id === productId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      document.getElementById("cash-received").value = "";
+      renderCart();
+    }
+
+    function getCartTotal() {
+      return cart.reduce((sum, item) => sum + item.precio * item.qty, 0);
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cart-items");
+      if (cart.length === 0) {
+        container.innerHTML = `<p class="text-slate-500 text-sm text-center py-8">Toca un producto para agregarlo</p>`;
+      } else {
+        container.innerHTML = cart.map(item => `
+          <div class="flex items-center justify-between bg-slate-800/60 px-3 py-2 rounded-xl">
+            <div class="pr-2">
+              <p class="text-sm font-medium text-white">${item.nombre}</p>
+              <p class="text-xs text-slate-400">${fmtQ(item.precio)} c/u</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="changeQty('${item.id}', -1)" class="w-7 h-7 bg-slate-700 rounded-lg font-bold">-</button>
+              <span class="text-sm font-bold w-5 text-center">${item.qty}</span>
+              <button onclick="changeQty('${item.id}', 1)" class="w-7 h-7 bg-slate-700 rounded-lg font-bold">+</button>
+              <span class="text-sm font-bold text-emerald-400 w-20 text-right">${fmtQ(item.precio * item.qty)}</span>
+            </div>
+          </div>
+        `).join("");
+      }
+      document.getElementById("cart-total").textContent = fmtQ(getCartTotal());
+      calculateChange();
+    }
+
+    function toggleCashInput() {
+      const isCash = document.getElementById("pay-method").value === "Efectivo";
+      document.getElementById("cash-box").classList.toggle("hidden", !isCash);
+      document.getElementById("change-row").classList.toggle("hidden", !isCash);
+    }
+
+    function calculateChange() {
+      const total = getCartTotal();
+      const received = parseFloat(document.getElementById("cash-received").value) || 0;
+      const change = Math.max(0, received - total);
+      document.getElementById("cash-change").textContent = fmtQ(change);
+    }
+
+    async function checkout() {
+      if (cart.length === 0) return alert("Agrega al menos un producto al ticket.");
+      const total = getCartTotal();
+      const metodo_pago = document.getElementById("pay-method").value;
+      const recibido = metodo_pago === "Efectivo" ? (parseFloat(document.getElementById("cash-received").value) || total) : total;
+      if (metodo_pago === "Efectivo" && recibido < total) {
+        return alert("El efectivo recibido es menor al total a cobrar.");
+      }
+      const vuelto = metodo_pago === "Efectivo" ? (recibido - total) : 0;
+
+      const { data: ventaData, error } = await db.from("ventas").insert([{
+        comercio_id: currentBusiness.id,
+        total,
+        metodo_pago,
+        efectivo_recibido: recibido,
+        vuelto
+      }]).select();
+
+      if (error) return alert("Error al registrar venta: " + error.message);
+      const venta = ventaData[0];
+
+      const detalles = cart.map(item => ({
+        venta_id: venta.id,
+        producto_id: item.id,
+        nombre_producto: item.nombre,
+        cantidad: item.qty,
+        precio_unitario: item.precio,
+        subtotal: item.precio * item.qty
+      }));
+      await db.from("detalle_ventas").insert(detalles);
+
+      for (const item of cart) {
+        const prod = products.find(p => p.id === item.id);
+        if (prod) {
+          await db.from("productos").update({ stock_actual: Math.max(0, prod.stock_actual - item.qty) }).eq("id", prod.id);
+        }
+      }
+
+      showReceipt(venta, detalles);
+      clearCart();
+      await loadProducts();
+    }
+
+    function showReceipt(venta, detalles) {
+      const html = `
+        <div class="text-center border-b border-dashed border-slate-400 pb-2">
+          <p class="font-bold text-sm uppercase">${currentBusiness.nombre_negocio}</p>
+          <p>NIT: ${currentBusiness.nit || "CF"}</p>
+          ${currentBusiness.direccion ? `<p>${currentBusiness.direccion}</p>` : ""}
+          <p class="mt-1">Ticket #${venta.numero_ticket}</p>
+          <p>${new Date(venta.fecha).toLocaleString("es-GT")}</p>
+        </div>
+        <div class="py-2 border-b border-dashed border-slate-400 space-y-1">
+          ${detalles.map(d => `
+            <div class="flex justify-between">
+              <span>${d.cantidad}x ${d.nombre_producto}</span>
+              <span>${fmtQ(d.subtotal)}</span>
+            </div>
+          `).join("")}
+        </div>
+        <div class="pt-1 space-y-1">
+          <div class="flex justify-between font-bold text-sm">
+            <span>TOTAL:</span>
+            <span>${fmtQ(venta.total)}</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Pago (${venta.metodo_pago}):</span>
+            <span>${fmtQ(venta.efectivo_recibido)}</span>
+          </div>
+          ${venta.metodo_pago === "Efectivo" ? `
+            <div class="flex justify-between">
+              <span>Vuelto:</span>
+              <span>${fmtQ(venta.vuelto)}</span>
+            </div>
+          ` : ""}
+        </div>
+        <p class="text-center pt-3 text-[10px]">¡Gracias por su compra! • FB SisTema</p>
+      `;
+      document.getElementById("receipt-content").innerHTML = html;
+      document.getElementById("receipt-modal").classList.remove("hidden");
+    }
+
+    function closeReceipt() {
+      document.getElementById("receipt-modal").classList.add("hidden");
+    }
+
+    async function loadSales() {
+      const { data } = await db.from("ventas").select("*").eq("comercio_id", currentBusiness.id).order("fecha", { ascending: false }).limit(50);
+      const sales = data || [];
+      const todayStr = new Date().toDateString();
+      const todaySales = sales.filter(s => new Date(s.fecha).toDateString() === todayStr);
+      const todayTotal = todaySales.reduce((acc, s) => acc + Number(s.total), 0);
+
+      document.getElementById("stats-today-total").textContent = fmtQ(todayTotal);
+      document.getElementById("stats-today-count").textContent = todaySales.length;
+
+      document.getElementById("sales-table").innerHTML = sales.map(s => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="p-3 font-mono font-bold">#${s.numero_ticket}</td>
+          <td class="p-3 text-slate-400">${new Date(s.fecha).toLocaleString("es-GT")}</td>
+          <td class="p-3">${s.metodo_pago}</td>
+          <td class="p-3 text-right font-bold text-emerald-400">${fmtQ(s.total)}</td>
+        </tr>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
