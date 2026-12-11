@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -163,6 +162,81 @@
     </div>
   </div>
 
+  <!-- MODAL APERTURA Y CIERRE DE CAJA POR TURNO -->
+  <div id="cash-drawer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-md shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <div>
+          <h3 id="cd-modal-title" class="text-lg font-bold text-slate-900">💵 Control de Caja del Turno</h3>
+          <p id="cd-modal-subtitle" class="text-xs text-slate-500">Conteo inicial y entrega de efectivo</p>
+        </div>
+        <button type="button" onclick="cerrarModalCaja()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+
+      <!-- VISTA 1: ABRIR CAJA (CUANDO EL CAJERO ENTRA) -->
+      <form id="open-drawer-form" class="hidden space-y-4">
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900">
+          Cuenta el efectivo físico que hay en la gaveta en este momento antes de comenzar a cobrar.
+        </div>
+        <div>
+          <label id="lbl-open-drawer-amount" class="block text-xs text-slate-600 font-bold uppercase mb-1">Efectivo Inicial en Caja (Q) *</label>
+          <input type="number" step="0.01" min="0" id="open-drawer-amount" required placeholder="0.00" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-2xl font-bold text-center text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="cerrarModalCaja()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl text-xs font-semibold">Omitir por ahora</button>
+          <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm">✅ Iniciar Turno con este Fondo</button>
+        </div>
+      </form>
+
+      <!-- VISTA 2: ARQUEO Y ENTREGA DE CAJA (CUANDO EL CAJERO SALE) -->
+      <div id="close-drawer-box" class="hidden space-y-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Fondo inicial al entrar:</span>
+            <span id="cd-stat-open" class="font-bold text-slate-900">Q 0.00</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">+ Ventas en Efectivo del turno:</span>
+            <span id="cd-stat-cash-sales" class="font-bold text-emerald-600">Q 0.00</span>
+          </div>
+          <div class="flex justify-between border-t border-slate-200 pt-2 text-sm">
+            <span class="font-bold text-slate-800">Efectivo que debe haber en caja:</span>
+            <span id="cd-stat-expected" class="font-bold text-blue-700">Q 0.00</span>
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-500 pt-1">
+            <span>Ventas Tarjeta / Transferencia (aparte):</span>
+            <span id="cd-stat-card-sales" class="font-semibold">Q 0.00</span>
+          </div>
+        </div>
+
+        <form id="close-drawer-form" class="space-y-3">
+          <div>
+            <label id="lbl-close-drawer-counted" class="block text-xs text-slate-700 font-bold uppercase mb-1">¿Cuánto efectivo físico vas a entregar? *</label>
+            <input type="number" step="0.01" min="0" id="close-drawer-counted" required placeholder="0.00" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-2xl font-bold text-center text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
+          </div>
+
+          <div id="cd-diff-banner" class="p-3 rounded-xl border text-center text-xs font-bold bg-slate-50 border-slate-200 text-slate-600">
+            Ingresa el monto contado para verificar el cuadre
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-600 font-semibold mb-1">Observaciones / Notas (Opcional)</label>
+            <input type="text" id="close-drawer-notes" placeholder="Ej. Todo cuadrado, cambio en monedas..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
+          </div>
+
+          <div class="flex flex-col gap-2 pt-2">
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-sm shadow-sm">
+              🖨️ Cerrar Caja, Guardar e Imprimir Entrega
+            </button>
+            <button type="button" onclick="cerrarModalCaja()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-xl text-xs font-semibold">
+              Seguir trabajando en este turno
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL COBRO RÁPIDO / ARTÍCULO SIN INVENTARIO -->
   <div id="custom-item-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
@@ -264,6 +338,7 @@
 
       <!-- ACCIONES RÁPIDAS DERECHA -->
       <div class="flex flex-wrap items-center gap-2">
+        <button onclick="abrirModalCaja()" id="btn-cash-drawer-status" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">💵 Caja / Turno</button>
         <button onclick="abrirMiReporte()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">📊 Mi Reporte</button>
         <button onclick="openChangePin()" class="hidden sm:inline-flex bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold">Mi PIN</button>
         <button onclick="lockScreen()" id="active-user-badge" class="flex items-center gap-2 bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 px-3 py-1.5 rounded-xl text-xs font-bold">Turno ⇄</button>
@@ -320,6 +395,9 @@
         </div>
 
         <div class="p-3 border-t border-slate-200 space-y-2">
+          <button type="button" onclick="abrirModalCaja(); toggleSidebar(false);" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <span>💵</span> <span>Apertura / Entrega Caja</span>
+          </button>
           <button type="button" onclick="abrirMiReporte(); toggleSidebar(false);" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800">
             <span>🧾</span> <span>Mi Corte Individual</span>
           </button>
@@ -537,7 +615,7 @@
           </div>
         </section>
 
-        <!-- TAB 3: VENTAS Y REPORTES (DIARIO + MENSUAL + INDIVIDUAL POR EMPLEADO) -->
+        <!-- TAB 3: VENTAS Y REPORTES (DIARIO + MENSUAL + ARQUEOS DE CAJA) -->
         <section id="tab-ventas" class="tab-section hidden space-y-5">
           <!-- REPORTE DEL DÍA (HOY) -->
           <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
@@ -571,6 +649,31 @@
                 <div id="stat-zero-names" class="text-xs text-slate-500 mt-1 truncate">Todos se venden</div>
               </div>
             </div>
+          </div>
+
+          <!-- HISTORIAL DE APERTURAS Y ENTREGAS DE CAJA POR TURNO -->
+          <div class="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm overflow-x-auto">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="font-bold text-base text-slate-900">💵 Entregas y Arqueos de Caja por Turno</h2>
+                <p class="text-xs text-slate-500">Detalle de con cuánto efectivo inició cada empleado, cuánto debió entregar y si hubo sobrante o faltante.</p>
+              </div>
+              <button type="button" onclick="loadShiftHistory()" class="bg-slate-100 hover:bg-slate-200 text-emerald-700 border border-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg">↻ Actualizar</button>
+            </div>
+            <table class="w-full text-left text-xs">
+              <thead class="text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="pb-2">Empleado</th>
+                  <th class="pb-2">Estado</th>
+                  <th class="pb-2">Inicio Caja</th>
+                  <th class="pb-2">+ Ventas Efec.</th>
+                  <th class="pb-2">Esperado</th>
+                  <th class="pb-2">Entregado</th>
+                  <th class="pb-2">Cuadre</th>
+                </tr>
+              </thead>
+              <tbody id="shifts-table-body" class="divide-y divide-slate-200"></tbody>
+            </table>
           </div>
 
           <!-- REPORTE MENSUAL CON SELECCIÓN DE MES E IMPRESIÓN -->
@@ -787,6 +890,7 @@
     let currentBusiness = null;
     let employees = [];
     let activeEmployee = null;
+    let activeShift = null; // Turno de caja abierto del empleado activo
     let selectedEmployeeForPin = null;
     let enteredPin = '';
     let products = [];
@@ -812,6 +916,257 @@
       { name: 'Alcohol', icon: '🍺', badge: 'bg-orange-50 text-orange-700 border-orange-200', accent: 'border-t-orange-500' },
       { name: 'General', icon: '📦', badge: 'bg-slate-100 text-slate-700 border-slate-300', accent: 'border-t-blue-500' }
     ];
+
+    // ==========================================
+    // CONTROL DE APERTURA Y ENTREGA DE CAJA
+    // ==========================================
+    async function verificarTurnoCajaEmpleado(autoAbrirSiNoTiene = false) {
+      if (!activeEmployee || !currentBusiness) return;
+      try {
+        const { data, error } = await sb
+          .from('turnos_caja')
+          .select('*')
+          .eq('comercio_id', currentBusiness.id)
+          .eq('empleado_nombre', activeEmployee.nombre)
+          .eq('estado', 'abierto')
+          .order('fecha_apertura', { ascending: false })
+          .limit(1);
+
+        if (!error && data && data.length > 0) {
+          activeShift = data[0];
+        } else {
+          activeShift = null;
+        }
+      } catch (e) {
+        activeShift = null;
+      }
+
+      actualizarBotonCajaHeader();
+
+      if (!activeShift && autoAbrirSiNoTiene) {
+        abrirModalCaja();
+      }
+    }
+
+    function actualizarBotonCajaHeader() {
+      const btn = document.getElementById('btn-cash-drawer-status');
+      if (!btn) return;
+      if (activeShift) {
+        btn.className = 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1';
+        btn.innerHTML = `💵 Caja: ${moneda} ${Number(activeShift.monto_apertura).toFixed(2)} (Cerrar)`;
+      } else {
+        btn.className = 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1';
+        btn.innerHTML = `💵 Abrir Caja`;
+      }
+    }
+
+    function abrirModalCaja() {
+      if (!activeEmployee) return;
+      const modal = document.getElementById('cash-drawer-modal');
+      const openForm = document.getElementById('open-drawer-form');
+      const closeBox = document.getElementById('close-drawer-box');
+
+      if (!activeShift) {
+        document.getElementById('cd-modal-title').textContent = `💵 Apertura de Caja: ${activeEmployee.nombre}`;
+        document.getElementById('cd-modal-subtitle').textContent = 'Registra el efectivo inicial con el que recibes la caja';
+        document.getElementById('lbl-open-drawer-amount').textContent = `Efectivo Inicial en Caja (${moneda}) *`;
+        document.getElementById('open-drawer-amount').value = '';
+        openForm.classList.remove('hidden');
+        closeBox.classList.add('hidden');
+        modal.classList.remove('hidden');
+        setTimeout(() => document.getElementById('open-drawer-amount').focus(), 100);
+      } else {
+        const apertura = Number(activeShift.monto_apertura || 0);
+        const efecVentas = Number(activeShift.efectivo_ventas || 0);
+        const otrosVentas = Number(activeShift.otros_ventas || 0);
+        const esperado = apertura + efecVentas;
+
+        document.getElementById('cd-modal-title').textContent = `🧾 Arqueo y Entrega: ${activeEmployee.nombre}`;
+        document.getElementById('cd-modal-subtitle').textContent = `Turno iniciado: ${new Date(activeShift.fecha_apertura).toLocaleTimeString()}`;
+        document.getElementById('cd-stat-open').textContent = `${moneda} ${apertura.toFixed(2)}`;
+        document.getElementById('cd-stat-cash-sales').textContent = `${moneda} ${efecVentas.toFixed(2)}`;
+        document.getElementById('cd-stat-expected').textContent = `${moneda} ${esperado.toFixed(2)}`;
+        document.getElementById('cd-stat-card-sales').textContent = `${moneda} ${otrosVentas.toFixed(2)}`;
+        document.getElementById('lbl-close-drawer-counted').textContent = `¿Cuánto efectivo vas a entregar (${moneda})? *`;
+        document.getElementById('close-drawer-counted').value = '';
+        document.getElementById('close-drawer-notes').value = '';
+        document.getElementById('cd-diff-banner').className = 'p-3 rounded-xl border text-center text-xs font-bold bg-slate-50 border-slate-200 text-slate-600';
+        document.getElementById('cd-diff-banner').textContent = 'Ingresa el monto contado para verificar el cuadre';
+
+        openForm.classList.add('hidden');
+        closeBox.classList.remove('hidden');
+        modal.classList.remove('hidden');
+        setTimeout(() => document.getElementById('close-drawer-counted').focus(), 100);
+      }
+    }
+
+    function cerrarModalCaja() {
+      document.getElementById('cash-drawer-modal').classList.add('hidden');
+    }
+
+    document.getElementById('open-drawer-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const monto = parseFloat(document.getElementById('open-drawer-amount').value);
+      if (isNaN(monto) || monto < 0) return alert('Ingresa un monto válido (0 o mayor).');
+
+      try {
+        const { data, error } = await sb.from('turnos_caja').insert([{
+          comercio_id: currentBusiness.id,
+          empleado_id: activeEmployee.id,
+          empleado_nombre: activeEmployee.nombre,
+          monto_apertura: monto,
+          efectivo_ventas: 0,
+          otros_ventas: 0,
+          efectivo_esperado: monto,
+          estado: 'abierto'
+        }]).select();
+
+        if (error) throw error;
+        activeShift = data[0];
+        await logAudit('Abrió caja del turno', `${activeEmployee.nombre} inició caja con ${moneda} ${monto.toFixed(2)}`);
+        actualizarBotonCajaHeader();
+        cerrarModalCaja();
+      } catch (err) {
+        alert('Error al abrir caja (verifica que creaste la tabla turnos_caja en Supabase): ' + err.message);
+      }
+    });
+
+    document.getElementById('close-drawer-counted').addEventListener('input', () => {
+      if (!activeShift) return;
+      const apertura = Number(activeShift.monto_apertura || 0);
+      const efecVentas = Number(activeShift.efectivo_ventas || 0);
+      const esperado = apertura + efecVentas;
+      const contado = parseFloat(document.getElementById('close-drawer-counted').value);
+      const banner = document.getElementById('cd-diff-banner');
+
+      if (isNaN(contado)) {
+        banner.className = 'p-3 rounded-xl border text-center text-xs font-bold bg-slate-50 border-slate-200 text-slate-600';
+        banner.textContent = 'Ingresa el monto contado para verificar el cuadre';
+        return;
+      }
+
+      const diff = Number((contado - esperado).toFixed(2));
+      if (diff === 0) {
+        banner.className = 'p-3 rounded-xl border text-center text-xs font-bold bg-emerald-50 border-emerald-300 text-emerald-800';
+        banner.textContent = '✅ ¡CAJA CUADRADA EXACTA! (Diferencia: 0.00)';
+      } else if (diff > 0) {
+        banner.className = 'p-3 rounded-xl border text-center text-xs font-bold bg-sky-50 border-sky-300 text-sky-800';
+        banner.textContent = `➕ SOBRANTE EN CAJA: +${moneda} ${diff.toFixed(2)}`;
+      } else {
+        banner.className = 'p-3 rounded-xl border text-center text-xs font-bold bg-rose-50 border-rose-300 text-rose-800';
+        banner.textContent = `⚠️ FALTANTE EN CAJA: -${moneda} ${Math.abs(diff).toFixed(2)}`;
+      }
+    });
+
+    document.getElementById('close-drawer-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeShift) return;
+      const contado = parseFloat(document.getElementById('close-drawer-counted').value);
+      if (isNaN(contado) || contado < 0) return alert('Ingresa cuánto efectivo vas a entregar.');
+
+      const notas = document.getElementById('close-drawer-notes').value.trim();
+      const apertura = Number(activeShift.monto_apertura || 0);
+      const efecVentas = Number(activeShift.efectivo_ventas || 0);
+      const otrosVentas = Number(activeShift.otros_ventas || 0);
+      const esperado = apertura + efecVentas;
+      const diff = Number((contado - esperado).toFixed(2));
+
+      try {
+        const { error } = await sb.from('turnos_caja').update({
+          efectivo_esperado: esperado,
+          efectivo_entregado: contado,
+          diferencia: diff,
+          notas: notas || null,
+          estado: 'cerrado',
+          fecha_cierre: new Date().toISOString()
+        }).eq('id', activeShift.id);
+
+        if (error) throw error;
+
+        const estadoCuadre = diff === 0
+          ? 'CUADRADO EXACTO'
+          : (diff > 0 ? `SOBRANTE +${moneda} ${diff.toFixed(2)}` : `FALTANTE -${moneda} ${Math.abs(diff).toFixed(2)}`);
+
+        await logAudit('Cerró y entregó caja', `${activeEmployee.nombre} entregó ${moneda} ${contado.toFixed(2)} (Esperado: ${moneda} ${esperado.toFixed(2)} · ${estadoCuadre})`);
+
+        const htmlEntrega = `
+          <div style="text-align:center; font-family: monospace;">
+            <strong>${currentBusiness.nombre_negocio}</strong><br/>
+            ENTREGA DE CAJA / FIN DE TURNO<br/>
+            Empleado: <strong>${activeEmployee.nombre}</strong><br/>
+            Inicio: ${new Date(activeShift.fecha_apertura).toLocaleString()}<br/>
+            Cierre: ${new Date().toLocaleString()}
+          </div>
+          <hr style="border-top: 1px dashed #000;"/>
+          <div style="font-family: monospace;">Fondo inicial: <strong>${moneda} ${apertura.toFixed(2)}</strong></div>
+          <div style="font-family: monospace;">Ventas efectivo: <strong>+ ${moneda} ${efecVentas.toFixed(2)}</strong></div>
+          <div style="font-family: monospace;">Debe entregar: <strong>${moneda} ${esperado.toFixed(2)}</strong></div>
+          <hr style="border-top: 1px dashed #000;"/>
+          <div style="font-family: monospace; font-size:14px;"><strong>EFECTIVO ENTREGADO: ${moneda} ${contado.toFixed(2)}</strong></div>
+          <div style="font-family: monospace;">Estado: <strong>${estadoCuadre}</strong></div>
+          <div style="font-family: monospace;">Tarjeta/Transf.: ${moneda} ${otrosVentas.toFixed(2)}</div>
+          ${notas ? `<div style="font-family: monospace;">Nota: ${notas}</div>` : ''}
+          <hr style="border-top: 1px dashed #000;"/>
+          <div style="text-align:center; margin-top:14px; font-family: monospace;">
+            Firma Empleado: _________________<br/><br/>
+            Recibe Gerente: _________________
+          </div>
+        `;
+
+        activeShift = null;
+        actualizarBotonCajaHeader();
+        cerrarModalCaja();
+        ejecutarImpresionSegura(htmlEntrega);
+      } catch (err) {
+        alert('Error al cerrar caja: ' + err.message);
+      }
+    });
+
+    async function loadShiftHistory() {
+      const tbody = document.getElementById('shifts-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = '<tr><td colspan="7" class="py-3 text-center text-slate-400">Cargando turnos...</td></tr>';
+      try {
+        const { data, error } = await sb
+          .from('turnos_caja')
+          .select('*')
+          .eq('comercio_id', currentBusiness.id)
+          .order('fecha_apertura', { ascending: false })
+          .limit(50);
+
+        if (error || !data || data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="py-3 text-center text-slate-400">Sin turnos de caja registrados todavía.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = '';
+        data.forEach(t => {
+          const abierto = t.estado === 'abierto';
+          const esperado = abierto ? (Number(t.monto_apertura) + Number(t.efectivo_ventas)) : Number(t.efectivo_esperado);
+          const diff = Number(t.diferencia || 0);
+          let cuadreBadge = '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-semibold">En turno</span>';
+          if (!abierto) {
+            if (diff === 0) cuadreBadge = '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">✓ Exacto</span>';
+            else if (diff > 0) cuadreBadge = `<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-bold">+${moneda}${diff.toFixed(2)}</span>`;
+            else cuadreBadge = `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">-${moneda}${Math.abs(diff).toFixed(2)}</span>`;
+          }
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-2 font-bold text-slate-900">${t.empleado_nombre}<span class="block text-[10px] font-normal text-slate-400">${new Date(t.fecha_apertura).toLocaleString()}</span></td>
+            <td class="py-2 uppercase font-semibold ${abierto ? 'text-emerald-600' : 'text-slate-500'}">${t.estado}</td>
+            <td class="py-2">${moneda} ${Number(t.monto_apertura).toFixed(2)}</td>
+            <td class="py-2 text-emerald-600 font-semibold">+${moneda} ${Number(t.efectivo_ventas).toFixed(2)}</td>
+            <td class="py-2 font-bold">${moneda} ${esperado.toFixed(2)}</td>
+            <td class="py-2 font-bold text-blue-700">${abierto ? '—' : `${moneda} ${Number(t.efectivo_entregado).toFixed(2)}`}</td>
+            <td class="py-2">${cuadreBadge}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-3 text-center text-slate-400">Error al cargar turnos.</td></tr>';
+      }
+    }
 
     // FUNCIONES DE COBRO RÁPIDO / ARTÍCULO SIN INVENTARIO
     function abrirModalCobroRapido() {
@@ -1030,7 +1385,22 @@
 
         const misAccionesHoy = (logsData || []).filter(l => new Date(l.fecha).toLocaleDateString() === hoyStr);
 
+        const aperturaTurno = activeShift ? Number(activeShift.monto_apertura || 0) : 0;
+        const efectivoEntregarTurno = activeShift ? (aperturaTurno + Number(activeShift.efectivo_ventas || 0)) : efecHoy;
+
         body.innerHTML = `
+          ${activeShift ? `
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-bold text-emerald-900">💵 Caja Activa en Turno:</span>
+                <span class="text-emerald-800">Inicio ${moneda} ${aperturaTurno.toFixed(2)} + Ventas Efec. ${moneda} ${Number(activeShift.efectivo_ventas || 0).toFixed(2)} = <strong>Entregar ${moneda} ${efectivoEntregarTurno.toFixed(2)}</strong></span>
+              </div>
+              <button type="button" onclick="cerrarMiReporte(); abrirModalCaja();" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg">
+                Entregar / Cerrar Caja
+              </button>
+            </div>
+          ` : ''}
+
           <div class="grid grid-cols-3 gap-2.5">
             <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
               <div class="text-[11px] font-bold text-blue-800 uppercase">Total Vendido Hoy</div>
@@ -1040,7 +1410,7 @@
             <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
               <div class="text-[11px] font-bold text-amber-800 uppercase">Efectivo Cobrado</div>
               <div class="text-xl font-bold text-amber-700 mt-0.5">${moneda} ${efecHoy.toFixed(2)}</div>
-              <div class="text-[11px] text-amber-700">Para entregar en caja</div>
+              <div class="text-[11px] text-amber-700">Ventas en efectivo</div>
             </div>
             <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
               <div class="text-[11px] font-bold text-emerald-800 uppercase">Tarjeta / Transf.</div>
@@ -1110,10 +1480,12 @@
             Fecha: ${new Date().toLocaleString()}
           </div>
           <hr style="border-top: 1px dashed #000;"/>
+          ${activeShift ? `<div style="font-family: monospace;">Fondo inicial caja: <strong>${moneda} ${aperturaTurno.toFixed(2)}</strong></div>` : ''}
           <div style="font-family: monospace;">Tickets cobrados: <strong>${ventasHoy.length}</strong></div>
           <div style="font-family: monospace;">Efectivo cobrado: <strong>${moneda} ${efecHoy.toFixed(2)}</strong></div>
           <div style="font-family: monospace;">Tarjeta / Transf.: <strong>${moneda} ${otrosHoy.toFixed(2)}</strong></div>
           <div style="font-family: monospace; font-size:14px; margin-top:4px;"><strong>TOTAL VENDIDO: ${moneda} ${totalHoy.toFixed(2)}</strong></div>
+          ${activeShift ? `<div style="font-family: monospace; font-size:14px; margin-top:2px;"><strong>A ENTREGAR CAJA: ${moneda} ${efectivoEntregarTurno.toFixed(2)}</strong></div>` : ''}
           <hr style="border-top: 1px dashed #000;"/>
           <div style="font-family: monospace;"><strong>PRODUCTOS VENDIDOS:</strong></div>
           ${listaProds.length === 0 ? '<div style="font-family: monospace;">Ninguno</div>' : listaProds.map(p => `<div style="font-family: monospace;">${p.qty}x ${p.nombre} - ${moneda} ${p.total.toFixed(2)}</div>`).join('')}
@@ -1420,7 +1792,7 @@
       }
     }
 
-    function activateEmployeeSession(emp) {
+    async function activateEmployeeSession(emp) {
       activeEmployee = emp;
       document.getElementById('pin-screen').classList.add('hidden');
       document.getElementById('active-user-badge').innerHTML = `${getAvatarHtml(emp, 'w-5 h-5')} <span>${emp.nombre} (${emp.rol}) ⇄</span>`;
@@ -1430,6 +1802,7 @@
         el.classList.toggle('hidden', !isManager);
       });
       switchTab('pos');
+      await verificarTurnoCajaEmpleado(true);
     }
 
     function openChangePin() {
@@ -1567,7 +1940,10 @@
           : `nav-btn ${isMgr ? 'manager-only' : ''} w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100`;
       });
       toggleSidebar(false);
-      if (tabName === 'ventas' || tabName === 'dashboard') loadSales();
+      if (tabName === 'ventas' || tabName === 'dashboard') {
+        loadSales();
+        loadShiftHistory();
+      }
       if (tabName === 'auditoria') loadAuditLogs();
     }
 
@@ -1589,6 +1965,7 @@
       document.getElementById('header-business-name').textContent = currentBusiness.nombre_negocio;
       document.getElementById('pin-business-name').textContent = currentBusiness.nombre_negocio;
       document.getElementById('lbl-received').textContent = `Recibido (${moneda})`;
+      actualizarBotonCajaHeader();
       await loadProducts();
       alert('Datos del comercio actualizados.');
     });
@@ -1886,7 +2263,6 @@
         }
         const venta = ventaData[0];
 
-        // Guardar detalles (si es artículo de cobro rápido, producto_id va como null)
         const detalles = cart.map(item => ({
           venta_id: venta.id,
           producto_id: item.esLibre ? null : item.id,
@@ -1901,11 +2277,27 @@
           return;
         }
 
-        // Descontar stock únicamente a los productos que sí son de inventario
         for (const item of cart) {
           if (!item.esLibre && item.id) {
             const nuevoStock = Math.max(0, item.stock_actual - item.qty);
             await sb.from('productos').update({ stock_actual: nuevoStock }).eq('id', item.id);
+          }
+        }
+
+        // Actualizar acumulado del turno de caja activo
+        if (activeShift) {
+          const nuevaEfec = Number(activeShift.efectivo_ventas || 0) + (metodo === 'Efectivo' ? total : 0);
+          const nuevaOtros = Number(activeShift.otros_ventas || 0) + (metodo !== 'Efectivo' ? total : 0);
+          const nuevoEsperado = Number(activeShift.monto_apertura || 0) + nuevaEfec;
+
+          const { data: updatedShift } = await sb.from('turnos_caja').update({
+            efectivo_ventas: nuevaEfec,
+            otros_ventas: nuevaOtros,
+            efectivo_esperado: nuevoEsperado
+          }).eq('id', activeShift.id).select();
+
+          if (updatedShift && updatedShift.length > 0) {
+            activeShift = updatedShift[0];
           }
         }
 
@@ -2437,3 +2829,4 @@
   </script>
 </body>
 </html>
+
