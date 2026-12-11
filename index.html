@@ -59,7 +59,7 @@
         <div class="text-center mb-5">
           <span class="inline-block px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-semibold mb-2">CONFIGURACIÓN INICIAL</span>
           <h2 class="text-xl font-bold text-white">Crea el Gerente Principal</h2>
-          <p class="text-slate-400 text-xs mt-1">Este PIN protegerá el Inventario, Ventas y Ajustes.</p>
+          <p class="text-slate-400 text-xs mt-1">Este PIN protegerá el Inventario, Ventas, Reportes y Auditoría.</p>
         </div>
         <form id="first-manager-form" class="space-y-4">
           <div>
@@ -78,10 +78,10 @@
       <div id="pin-login-box">
         <div class="text-center mb-4">
           <h2 id="pin-business-name" class="text-xl font-bold text-white">Supermarket</h2>
-          <p class="text-slate-400 text-xs mt-1">Selecciona tu nombre y digita tu PIN</p>
+          <p class="text-slate-400 text-xs mt-1">Selecciona tu usuario y digita tu PIN</p>
         </div>
 
-        <div id="employee-selector-grid" class="grid grid-cols-2 gap-2 mb-4 max-h-36 overflow-y-auto"></div>
+        <div id="employee-selector-grid" class="grid grid-cols-2 gap-2 mb-4 max-h-44 overflow-y-auto"></div>
 
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 mb-3 text-center">
           <div id="selected-emp-label" class="text-xs text-emerald-400 font-semibold mb-1">Selecciona un usuario arriba</div>
@@ -145,7 +145,8 @@
       <nav class="flex flex-wrap gap-1.5" id="main-nav">
         <button onclick="switchTab('pos')" data-tab="pos" class="nav-btn bg-emerald-600 text-white px-3.5 py-2 rounded-xl text-sm font-medium">Caja POS</button>
         <button onclick="switchTab('inventario')" data-tab="inventario" class="nav-btn manager-only bg-slate-800 text-slate-300 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium">Inventario</button>
-        <button onclick="switchTab('ventas')" data-tab="ventas" class="nav-btn manager-only bg-slate-800 text-slate-300 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium">Ventas</button>
+        <button onclick="switchTab('ventas')" data-tab="ventas" class="nav-btn manager-only bg-slate-800 text-slate-300 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium">Ventas y Reportes</button>
+        <button onclick="switchTab('auditoria')" data-tab="auditoria" class="nav-btn manager-only bg-slate-800 text-slate-300 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium">Auditoría / Cambios</button>
         <button onclick="switchTab('equipo')" data-tab="equipo" class="nav-btn manager-only bg-slate-800 text-slate-300 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium">Equipo / PINs</button>
         <button onclick="switchTab('comercio')" data-tab="comercio" class="nav-btn manager-only bg-slate-800 text-slate-300 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium">Mi Comercio</button>
       </nav>
@@ -153,7 +154,7 @@
       <!-- TURNO Y SALIDA -->
       <div class="flex items-center gap-2">
         <button onclick="openChangePin()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium">Mi PIN</button>
-        <button onclick="lockScreen()" id="active-user-badge" class="bg-amber-500/10 border border-amber-500/30 text-amber-300 hover:bg-amber-500/20 px-3 py-1.5 rounded-lg text-xs font-semibold">Turno ⇄</button>
+        <button onclick="lockScreen()" id="active-user-badge" class="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-300 hover:bg-amber-500/20 px-3 py-1.5 rounded-lg text-xs font-semibold">Turno ⇄</button>
         <button id="btn-logout" class="bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 px-3 py-1.5 rounded-lg text-xs">Salir</button>
       </div>
     </header>
@@ -172,7 +173,10 @@
 
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between h-fit sticky top-4">
           <div>
-            <h2 class="font-bold text-lg text-white border-b border-slate-800 pb-3 mb-3">Ticket Actual</h2>
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+              <h2 class="font-bold text-lg text-white">Ticket Actual</h2>
+              <button type="button" onclick="vaciarCarritoConRegistro()" class="text-xs text-rose-400 hover:underline">Limpiar ticket</button>
+            </div>
             <div id="cart-items" class="space-y-2 max-h-72 overflow-y-auto mb-4">
               <p class="text-slate-500 text-sm text-center py-6">Agrega productos para cobrar</p>
             </div>
@@ -200,21 +204,21 @@
               <span>Vuelto:</span>
               <span id="pos-change" class="font-bold text-amber-400">Q 0.00</span>
             </div>
-            
-   <div class="flex flex-col gap-2.5 mt-4">
-  <button id="btn-cobrar" onclick="procesarCobro()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition cursor-pointer">
-    Cobrar
-  </button>
 
-  <button id="btn-imprimir" onclick="imprimirTicket()" class="w-full bg-transparent hover:bg-emerald-950/50 text-emerald-400 font-semibold py-2.5 px-4 border border-emerald-700/70 rounded-xl transition cursor-pointer flex items-center justify-center gap-2">
-    🖨️ Imprimir Ticket
-  </button>
+            <div class="flex flex-col gap-2.5 mt-4">
+              <button type="button" id="btn-cobrar" onclick="procesarCobro()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition cursor-pointer">
+                Cobrar
+              </button>
 
-  <button id="btn-sms" onclick="enviarTicketSMS()" class="w-full bg-transparent hover:bg-emerald-950/50 text-emerald-400 font-semibold py-2.5 px-4 border border-emerald-700/70 rounded-xl transition cursor-pointer flex items-center justify-center gap-2">
-    💬 Enviar por mensaje de texto
-  </button>
-</div>
-       </div>
+              <button type="button" id="btn-imprimir" onclick="imprimirTicket()" class="w-full bg-transparent hover:bg-emerald-950/50 text-emerald-400 font-semibold py-2.5 px-4 border border-emerald-700/70 rounded-xl transition cursor-pointer flex items-center justify-center gap-2">
+                🖨️ Imprimir Ticket
+              </button>
+
+              <button type="button" id="btn-sms" onclick="enviarTicketSMS()" class="w-full bg-transparent hover:bg-emerald-950/50 text-emerald-400 font-semibold py-2.5 px-4 border border-emerald-700/70 rounded-xl transition cursor-pointer flex items-center justify-center gap-2">
+                💬 Enviar por mensaje de texto
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -224,629 +228,4 @@
           <h2 class="font-bold text-lg text-white mb-4">Agregar / Actualizar Producto</h2>
           <form id="product-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <input type="text" id="prod-code" placeholder="Código de barras (opcional)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-            <input type="text" id="prod-name" required placeholder="Nombre del producto *" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-            <input type="text" id="prod-category" placeholder="Categoría (Ej. Bebidas)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-            <input type="number" step="0.01" id="prod-price" required placeholder="Precio Venta (Q) *" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-            <input type="number" id="prod-stock" required placeholder="Stock Inicial *" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-            <button type="submit" class="sm:col-span-2 lg:col-span-5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl">+ Guardar Producto en Nube</button>
-          </form>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 overflow-x-auto">
-          <h2 class="font-bold text-lg text-white mb-3">Inventario Actual</h2>
-          <table class="w-full text-left text-sm">
-            <thead class="text-slate-400 border-b border-slate-800">
-              <tr>
-                <th class="pb-2">Producto</th>
-                <th class="pb-2">Categoría</th>
-                <th class="pb-2">Precio</th>
-                <th class="pb-2">Stock</th>
-                <th class="pb-2 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="inventory-table-body" class="divide-y divide-slate-800"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- TAB 3: VENTAS (SOLO GERENTE) -->
-      <section id="tab-ventas" class="tab-section hidden space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 overflow-x-auto">
-          <h2 class="font-bold text-lg text-white mb-3">Historial de Ventas</h2>
-          <table class="w-full text-left text-sm">
-            <thead class="text-slate-400 border-b border-slate-800">
-              <tr>
-                <th class="pb-2">Ticket #</th>
-                <th class="pb-2">Fecha</th>
-                <th class="pb-2">Atendió</th>
-                <th class="pb-2">Método</th>
-                <th class="pb-2 text-right">Total</th>
-              </tr>
-            </thead>
-            <tbody id="sales-table-body" class="divide-y divide-slate-800"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- TAB 4: EQUIPO / PINs (SOLO GERENTE) -->
-      <section id="tab-equipo" class="tab-section hidden space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <h2 class="font-bold text-lg text-white mb-1">Agregar Empleado y Asignar Rol</h2>
-          <p class="text-xs text-slate-400 mb-4">Los <strong>Cajeros</strong> solo pueden cobrar en Caja POS. Los <strong>Gerentes</strong> tienen control total.</p>
-          <form id="employee-form" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <input type="text" id="emp-name" required placeholder="Nombre del empleado *" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-            <select id="emp-role" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
-              <option value="cajero">Cajero (Solo Caja POS)</option>
-              <option value="gerente">Gerente (Acceso Total)</option>
-            </select>
-            <input type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" id="emp-pin" required placeholder="PIN (4-6 números) *" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-            <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl">+ Guardar Empleado</button>
-          </form>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 overflow-x-auto">
-          <h2 class="font-bold text-lg text-white mb-3">Personal Registrado</h2>
-          <table class="w-full text-left text-sm">
-            <thead class="text-slate-400 border-b border-slate-800">
-              <tr>
-                <th class="pb-2">Nombre</th>
-                <th class="pb-2">Rol / Permisos</th>
-                <th class="pb-2">PIN</th>
-                <th class="pb-2 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="employees-table-body" class="divide-y divide-slate-800"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- TAB 5: MI COMERCIO (SOLO GERENTE) -->
-      <section id="tab-comercio" class="tab-section hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-xl">
-          <h2 class="font-bold text-lg text-white mb-4">Datos del Comercio</h2>
-          <form id="business-form" class="space-y-4">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Nombre del Negocio</label>
-              <input type="text" id="biz-name" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">NIT</label>
-              <input type="text" id="biz-nit" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Dirección</label>
-              <input type="text" id="biz-address" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Teléfono</label>
-              <input type="text" id="biz-phone" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white" />
-            </div>
-            <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 py-2.5 rounded-xl">Guardar Datos del Comercio</button>
-          </form>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- TICKET OCULTO PARA IMPRESIÓN -->
-  <div id="ticket-impresion" class="hidden"></div>
-
-  <script>
-    const SUPABASE_URL = 'https://pmftmvcvtllocxielqzq.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_oW5g9XWCBWRfpLVz1SwIMg_S-G9cwMy';
-
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    let currentUser = null;
-    let currentBusiness = null;
-    let employees = [];
-    let activeEmployee = null;
-    let selectedEmployeeForPin = null;
-    let enteredPin = '';
-    let products = [];
-    let cart = [];
-
-    // INICIALIZAR SESIÓN
-    async function init() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (session) {
-        currentUser = session.user;
-        await bootApp();
-      } else {
-        document.getElementById('auth-screen').classList.remove('hidden');
-      }
-    }
-
-    document.getElementById('auth-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        document.getElementById('auth-msg').textContent = error.message;
-      } else {
-        currentUser = data.user;
-        document.getElementById('auth-screen').classList.add('hidden');
-        await bootApp();
-      }
-    });
-
-    document.getElementById('btn-register').addEventListener('click', async () => {
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const { error } = await sb.auth.signUp({ email, password });
-      document.getElementById('auth-msg').textContent = error ? error.message : 'Cuenta creada. Ahora presiona Iniciar Sesión.';
-    });
-
-    document.getElementById('btn-logout').addEventListener('click', async () => {
-      await sb.auth.signOut();
-      location.reload();
-    });
-
-    async function bootApp() {
-      await loadOrCreateBusiness();
-      await loadEmployees();
-      await loadProducts();
-      await loadSales();
-      document.getElementById('app-screen').classList.remove('hidden');
-      lockScreen();
-    }
-
-    async function loadOrCreateBusiness() {
-      let { data } = await sb.from('comercios').select('*').eq('user_id', currentUser.id).limit(1);
-      if (!data || data.length === 0) {
-        const res = await sb.from('comercios').insert([{ user_id: currentUser.id, nombre_negocio: 'Supermarket', nit: 'CF' }]).select();
-        data = res.data;
-      }
-      currentBusiness = data[0];
-      document.getElementById('header-business-name').textContent = currentBusiness.nombre_negocio;
-      document.getElementById('pin-business-name').textContent = currentBusiness.nombre_negocio;
-      document.getElementById('biz-name').value = currentBusiness.nombre_negocio || '';
-      document.getElementById('biz-nit').value = currentBusiness.nit || '';
-      document.getElementById('biz-address').value = currentBusiness.direccion || '';
-      document.getElementById('biz-phone').value = currentBusiness.telefono || '';
-    }
-
-    // GESTIÓN DE EMPLEADOS Y PIN
-    async function loadEmployees() {
-      const { data } = await sb.from('empleados').select('*').eq('comercio_id', currentBusiness.id).eq('activo', true).order('created_at');
-      employees = data || [];
-      renderEmployeesTable();
-    }
-
-    function lockScreen() {
-      enteredPin = '';
-      document.getElementById('pin-display').value = '';
-      document.getElementById('pin-error').textContent = '';
-      document.getElementById('pin-screen').classList.remove('hidden');
-
-      if (employees.length === 0) {
-        document.getElementById('first-manager-box').classList.remove('hidden');
-        document.getElementById('pin-login-box').classList.add('hidden');
-      } else {
-        document.getElementById('first-manager-box').classList.add('hidden');
-        document.getElementById('pin-login-box').classList.remove('hidden');
-        renderEmployeeSelector();
-      }
-    }
-
-    document.getElementById('first-manager-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const nombre = document.getElementById('fm-nombre').value.trim();
-      const pin = document.getElementById('fm-pin').value.trim();
-      const { data, error } = await sb.from('empleados').insert([{
-        comercio_id: currentBusiness.id,
-        nombre,
-        rol: 'gerente',
-        pin
-      }]).select();
-      if (error) return alert('Error: ' + error.message);
-      await loadEmployees();
-      activateEmployeeSession(data[0]);
-    });
-
-    function renderEmployeeSelector() {
-      const grid = document.getElementById('employee-selector-grid');
-      grid.innerHTML = '';
-      employees.forEach((emp, idx) => {
-        if (idx === 0 && !selectedEmployeeForPin) selectedEmployeeForPin = emp;
-        const isSel = selectedEmployeeForPin && selectedEmployeeForPin.id === emp.id;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `p-2.5 rounded-xl border text-left transition ${isSel ? 'bg-emerald-600/20 border-emerald-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-600'}`;
-        btn.innerHTML = `<div class="font-bold text-sm truncate">${emp.nombre}</div><div class="text-[11px] uppercase ${emp.rol === 'gerente' ? 'text-amber-400' : 'text-slate-400'}">${emp.rol}</div>`;
-        btn.onclick = () => {
-          selectedEmployeeForPin = emp;
-          enteredPin = '';
-          document.getElementById('pin-display').value = '';
-          document.getElementById('pin-error').textContent = '';
-          renderEmployeeSelector();
-        };
-        grid.appendChild(btn);
-      });
-      if (selectedEmployeeForPin) {
-        document.getElementById('selected-emp-label').textContent = `Usuario: ${selectedEmployeeForPin.nombre} (${selectedEmployeeForPin.rol.toUpperCase()})`;
-      }
-    }
-
-    function pressPin(num) {
-      if (enteredPin.length < 6) {
-        enteredPin += num;
-        document.getElementById('pin-display').value = '•'.repeat(enteredPin.length);
-      }
-    }
-
-    function clearPin() {
-      enteredPin = '';
-      document.getElementById('pin-display').value = '';
-      document.getElementById('pin-error').textContent = '';
-    }
-
-    function submitPin() {
-      if (!selectedEmployeeForPin) return;
-      if (enteredPin === selectedEmployeeForPin.pin) {
-        activateEmployeeSession(selectedEmployeeForPin);
-      } else {
-        document.getElementById('pin-error').textContent = 'PIN incorrecto. Intenta de nuevo.';
-        enteredPin = '';
-        document.getElementById('pin-display').value = '';
-      }
-    }
-
-    function activateEmployeeSession(emp) {
-      activeEmployee = emp;
-      document.getElementById('pin-screen').classList.add('hidden');
-      document.getElementById('active-user-badge').textContent = `${emp.nombre} (${emp.rol}) ⇄`;
-
-      const isManager = emp.rol === 'gerente';
-      document.querySelectorAll('.manager-only').forEach(el => {
-        el.classList.toggle('hidden', !isManager);
-      });
-      switchTab('pos');
-    }
-
-    // CAMBIAR MI PROPIO PIN
-    function openChangePin() {
-      if (!activeEmployee) return;
-      document.getElementById('cp-user-info').textContent = `Empleado: ${activeEmployee.nombre} (${activeEmployee.rol})`;
-      document.getElementById('cp-old').value = '';
-      document.getElementById('cp-new').value = '';
-      document.getElementById('change-pin-modal').classList.remove('hidden');
-    }
-
-    function closeChangePin() {
-      document.getElementById('change-pin-modal').classList.add('hidden');
-    }
-
-    document.getElementById('change-pin-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const oldPin = document.getElementById('cp-old').value.trim();
-      const newPin = document.getElementById('cp-new').value.trim();
-      if (oldPin !== activeEmployee.pin) {
-        return alert('Tu PIN actual no coincide.');
-      }
-      const { error } = await sb.from('empleados').update({ pin: newPin }).eq('id', activeEmployee.id);
-      if (error) return alert('Error al actualizar PIN: ' + error.message);
-      activeEmployee.pin = newPin;
-      await loadEmployees();
-      closeChangePin();
-      alert('Tu PIN fue actualizado correctamente.');
-    });
-
-    // CREAR / ELIMINAR EMPLEADOS (SOLO GERENTE)
-    document.getElementById('employee-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (activeEmployee?.rol !== 'gerente') return alert('Solo un Gerente puede crear usuarios.');
-      const nombre = document.getElementById('emp-name').value.trim();
-      const rol = document.getElementById('emp-role').value;
-      const pin = document.getElementById('emp-pin').value.trim();
-
-      const { error } = await sb.from('empleados').insert([{
-        comercio_id: currentBusiness.id,
-        nombre,
-        rol,
-        pin
-      }]);
-      if (error) return alert('Error al guardar empleado: ' + error.message);
-      document.getElementById('employee-form').reset();
-      await loadEmployees();
-      alert(`Empleado ${nombre} (${rol}) guardado.`);
-    });
-
-    function renderEmployeesTable() {
-      const tbody = document.getElementById('employees-table-body');
-      tbody.innerHTML = '';
-      employees.forEach(emp => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="py-2.5 font-medium text-white">${emp.nombre}</td>
-          <td class="py-2.5"><span class="px-2 py-0.5 rounded text-xs font-semibold ${emp.rol === 'gerente' ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-300'}">${emp.rol.toUpperCase()}</span></td>
-          <td class="py-2.5 text-slate-400">••••</td>
-          <td class="py-2.5 text-right">
-            <button onclick="deleteEmployee('${emp.id}')" class="text-rose-400 hover:underline text-xs">Eliminar</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    async function deleteEmployee(id) {
-      if (activeEmployee?.rol !== 'gerente') return;
-      if (employees.length <= 1) return alert('Debe quedar al menos un gerente activo.');
-      if (!confirm('¿Eliminar este empleado?')) return;
-      await sb.from('empleados').update({ activo: false }).eq('id', id);
-      await loadEmployees();
-    }
-
-    // NAVEGACIÓN CON PROTECCIÓN DE ROL
-    function switchTab(tabName) {
-      if (tabName !== 'pos' && activeEmployee?.rol !== 'gerente') {
-        alert('Acceso restringido: solo personal con rol GERENTE.');
-        return;
-      }
-      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        const active = b.dataset.tab === tabName;
-        b.className = active
-          ? 'nav-btn bg-emerald-600 text-white px-3.5 py-2 rounded-xl text-sm font-medium'
-          : `nav-btn ${b.classList.contains('manager-only') ? 'manager-only' : ''} bg-slate-800 text-slate-300 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium`;
-      });
-    }
-
-    // COMERCIO
-    document.getElementById('business-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (activeEmployee?.rol !== 'gerente') return;
-      const updates = {
-        nombre_negocio: document.getElementById('biz-name').value.trim(),
-        nit: document.getElementById('biz-nit').value.trim(),
-        direccion: document.getElementById('biz-address').value.trim(),
-        telefono: document.getElementById('biz-phone').value.trim()
-      };
-      const { error } = await sb.from('comercios').update(updates).eq('id', currentBusiness.id);
-      if (error) return alert('Error: ' + error.message);
-      currentBusiness = { ...currentBusiness, ...updates };
-      document.getElementById('header-business-name').textContent = currentBusiness.nombre_negocio;
-      document.getElementById('pin-business-name').textContent = currentBusiness.nombre_negocio;
-      alert('Datos del comercio actualizados.');
-    });
-
-    // PRODUCTOS E INVENTARIO
-    async function loadProducts() {
-      const { data } = await sb.from('productos').select('*').eq('comercio_id', currentBusiness.id).order('nombre');
-      products = data || [];
-      renderPosProducts();
-      renderInventoryTable();
-    }
-
-    document.getElementById('product-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (activeEmployee?.rol !== 'gerente') return;
-      const nuevo = {
-        comercio_id: currentBusiness.id,
-        codigo_barras: document.getElementById('prod-code').value.trim() || null,
-        nombre: document.getElementById('prod-name').value.trim(),
-        categoria: document.getElementById('prod-category').value.trim() || 'General',
-        precio_venta: parseFloat(document.getElementById('prod-price').value),
-        stock_actual: parseInt(document.getElementById('prod-stock').value, 10)
-      };
-      const { error } = await sb.from('productos').insert([nuevo]);
-      if (error) return alert('Error al guardar: ' + error.message);
-      document.getElementById('product-form').reset();
-      await loadProducts();
-    });
-
-    async function editProductQuick(id, currentPrice, currentStock) {
-      if (activeEmployee?.rol !== 'gerente') return;
-      const newPrice = prompt('Nuevo precio (Q):', currentPrice);
-      if (newPrice === null) return;
-      const newStock = prompt('Nuevo stock:', currentStock);
-      if (newStock === null) return;
-      await sb.from('productos').update({
-        precio_venta: parseFloat(newPrice),
-        stock_actual: parseInt(newStock, 10)
-      }).eq('id', id);
-      await loadProducts();
-    }
-
-    async function deleteProduct(id) {
-      if (activeEmployee?.rol !== 'gerente') return;
-      if (!confirm('¿Eliminar producto del inventario?')) return;
-      await sb.from('productos').delete().eq('id', id);
-      await loadProducts();
-    }
-
-    function renderInventoryTable() {
-      const tbody = document.getElementById('inventory-table-body');
-      tbody.innerHTML = '';
-      products.forEach(p => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="py-2.5 font-medium text-white">${p.nombre}</td>
-          <td class="py-2.5 text-slate-400">${p.categoria || 'General'}</td>
-          <td class="py-2.5 text-emerald-400 font-semibold">Q ${Number(p.precio_venta).toFixed(2)}</td>
-          <td class="py-2.5">${p.stock_actual}</td>
-          <td class="py-2.5 text-right space-x-3">
-            <button onclick="editProductQuick('${p.id}', ${p.precio_venta}, ${p.stock_actual})" class="text-amber-400 hover:underline text-xs">Editar</button>
-            <button onclick="deleteProduct('${p.id}')" class="text-rose-400 hover:underline text-xs">Eliminar</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    // CAJA POS
-    document.getElementById('pos-search').addEventListener('input', renderPosProducts);
-
-    function renderPosProducts() {
-      const q = document.getElementById('pos-search').value.toLowerCase();
-      const grid = document.getElementById('pos-products-grid');
-      grid.innerHTML = '';
-      products
-        .filter(p => p.nombre.toLowerCase().includes(q) || (p.codigo_barras && p.codigo_barras.toLowerCase().includes(q)))
-        .forEach(p => {
-          const card = document.createElement('button');
-          card.className = 'bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-2xl p-3.5 text-left transition flex flex-col justify-between';
-          card.innerHTML = `
-            <div>
-              <div class="text-xs text-slate-400">${p.categoria || 'General'}</div>
-              <div class="font-bold text-white mt-0.5">${p.nombre}</div>
-            </div>
-            <div class="mt-3 flex items-center justify-between">
-              <span class="text-emerald-400 font-bold">Q ${Number(p.precio_venta).toFixed(2)}</span>
-              <span class="text-xs px-2 py-0.5 rounded bg-slate-950 text-slate-300">Stock: ${p.stock_actual}</span>
-            </div>
-          `;
-          card.onclick = () => addToCart(p);
-          grid.appendChild(card);
-        });
-    }
-
-    function addToCart(prod) {
-      const existing = cart.find(i => i.id === prod.id);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({ ...prod, qty: 1 });
-      }
-      renderCart();
-    }
-
-    function updateCartQty(id, delta) {
-      const item = cart.find(i => i.id === id);
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
-      renderCart();
-    }
-
-    function renderCart() {
-      const container = document.getElementById('cart-items');
-      if (cart.length === 0) {
-        container.innerHTML = '<p class="text-slate-500 text-sm text-center py-6">Agrega productos para cobrar</p>';
-        document.getElementById('cart-total').textContent = 'Q 0.00';
-        calculateChange();
-        return;
-      }
-      container.innerHTML = '';
-      let total = 0;
-      cart.forEach(item => {
-        const sub = item.qty * Number(item.precio_venta);
-        total += sub;
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between bg-slate-950 p-2.5 rounded-xl text-sm';
-        row.innerHTML = `
-          <div>
-            <div class="font-medium text-white">${item.nombre}</div>
-            <div class="text-xs text-slate-400">Q ${Number(item.precio_venta).toFixed(2)} c/u</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded bg-slate-800 text-white">-</button>
-            <span class="font-bold w-5 text-center">${item.qty}</span>
-            <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded bg-slate-800 text-white">+</button>
-            <span class="font-bold text-emerald-400 w-16 text-right">Q ${sub.toFixed(2)}</span>
-          </div>
-        `;
-        container.appendChild(row);
-      });
-      document.getElementById('cart-total').textContent = `Q ${total.toFixed(2)}`;
-      calculateChange();
-    }
-
-    document.getElementById('pos-cash-received').addEventListener('input', calculateChange);
-
-    function calculateChange() {
-      const total = cart.reduce((acc, i) => acc + i.qty * Number(i.precio_venta), 0);
-      const cash = parseFloat(document.getElementById('pos-cash-received').value) || 0;
-      const change = Math.max(0, cash - total);
-      document.getElementById('pos-change').textContent = `Q ${change.toFixed(2)}`;
-    }
-
-    document.getElementById('btn-checkout').addEventListener('click', async () => {
-      if (cart.length === 0) return alert('El carrito está vacío.');
-      const total = cart.reduce((acc, i) => acc + i.qty * Number(i.precio_venta), 0);
-      const metodo = document.getElementById('pos-payment-method').value;
-      const recibido = parseFloat(document.getElementById('pos-cash-received').value) || total;
-      const vuelto = Math.max(0, recibido - total);
-
-      const { data: ventaData, error } = await sb.from('ventas').insert([{
-        comercio_id: currentBusiness.id,
-        total,
-        metodo_pago: metodo,
-        efectivo_recibido: recibido,
-        vuelto,
-        empleado_nombre: activeEmployee ? activeEmployee.nombre : 'General'
-      }]).select();
-
-      if (error) return alert('Error al registrar venta: ' + error.message);
-      const venta = ventaData[0];
-
-      const detalles = cart.map(item => ({
-        venta_id: venta.id,
-        producto_id: item.id,
-        nombre_producto: item.nombre,
-        cantidad: item.qty,
-        precio_unitario: Number(item.precio_venta),
-        subtotal: item.qty * Number(item.precio_venta)
-      }));
-      await sb.from('detalle_ventas').insert(detalles);
-
-      for (const item of cart) {
-        const nuevoStock = Math.max(0, item.stock_actual - item.qty);
-        await sb.from('productos').update({ stock_actual: nuevoStock }).eq('id', item.id);
-      }
-
-      printTicket(venta, cart, total, recibido, vuelto);
-      cart = [];
-      document.getElementById('pos-cash-received').value = '';
-      renderCart();
-      await loadProducts();
-      await loadSales();
-    });
-
-    function printTicket(venta, items, total, recibido, vuelto) {
-      const ticketDiv = document.getElementById('ticket-impresion');
-      ticketDiv.innerHTML = `
-        <div style="text-align:center;">
-          <strong>${currentBusiness.nombre_negocio}</strong><br/>
-          NIT: ${currentBusiness.nit || 'CF'}<br/>
-          ${currentBusiness.direccion || ''}<br/>
-          Ticket #${venta.numero_ticket || ''}<br/>
-          Atendió: ${activeEmployee ? activeEmployee.nombre : 'General'}<br/>
-          ${new Date().toLocaleString()}
-        </div>
-        <hr/>
-        ${items.map(i => `<div>${i.qty}x ${i.nombre} - Q ${(i.qty * Number(i.precio_venta)).toFixed(2)}</div>`).join('')}
-        <hr/>
-        <div><strong>TOTAL: Q ${total.toFixed(2)}</strong></div>
-        <div>Recibido: Q ${recibido.toFixed(2)}</div>
-        <div>Vuelto: Q ${vuelto.toFixed(2)}</div>
-        <div style="text-align:center;margin-top:8px;">¡Gracias por su compra!</div>
-      `;
-      ticketDiv.classList.remove('hidden');
-      window.print();
-      ticketDiv.classList.add('hidden');
-    }
-
-    async function loadSales() {
-      const { data } = await sb.from('ventas').select('*').eq('comercio_id', currentBusiness.id).order('fecha', { ascending: false }).limit(50);
-      const tbody = document.getElementById('sales-table-body');
-      tbody.innerHTML = '';
-      (data || []).forEach(v => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="py-2 font-bold text-white">#${v.numero_ticket}</td>
-          <td class="py-2 text-slate-400">${new Date(v.fecha).toLocaleString()}</td>
-          <td class="py-2 text-slate-300">${v.empleado_nombre || 'General'}</td>
-          <td class="py-2">${v.metodo_pago}</td>
-          <td class="py-2 text-right font-bold text-emerald-400">Q ${Number(v.total).toFixed(2)}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    init();
-  </script>
-</body>
-</html>
+            <input type
