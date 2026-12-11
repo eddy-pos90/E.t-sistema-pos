@@ -1,0 +1,17 @@
+{
+  "name": "FB SisTema POS",
+  "short_name": "FB SisTema",
+  "start_url": "/E.t-sistema-pos/",
+  "scope": "/E.t-sistema-pos/",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3144/3144456.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
