@@ -47,6 +47,128 @@
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+<!-- PANTALLA DE BIENVENIDA DINÁMICA Y ANIMADA - E.T. SISTEMA -->
+<style>
+  @keyframes etEntradaLogo {
+    0% { opacity: 0; transform: translateX(-60px) scale(0.75) rotate(-8deg); }
+    70% { opacity: 1; transform: translateX(6px) scale(1.04) rotate(2deg); }
+    100% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
+  }
+  @keyframes etPulsoBorde {
+    0%, 100% { box-shadow: 0 12px 32px rgba(15,41,66,0.14), 0 0 0 0 rgba(249,115,22,0.35); }
+    50% { box-shadow: 0 16px 38px rgba(15,41,66,0.18), 0 0 0 10px rgba(249,115,22,0); }
+  }
+  @keyframes etSubirTexto {
+    0% { opacity: 0; transform: translateY(18px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .et-anim-logo {
+    animation: etEntradaLogo 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards, etPulsoBorde 2.4s ease-in-out 0.85s infinite;
+  }
+  .et-anim-titulo {
+    opacity: 0;
+    animation: etSubirTexto 0.7s ease-out 0.35s forwards;
+  }
+  .et-anim-subtitulo {
+    opacity: 0;
+    animation: etSubirTexto 0.7s ease-out 0.55s forwards;
+  }
+  .et-anim-mensaje {
+    opacity: 0;
+    animation: etSubirTexto 0.7s ease-out 0.75s forwards;
+  }
+</style>
+
+<div id="pantalla-bienvenida" onclick="cerrarBienvenida()" style="position:fixed; inset:0; z-index:99999; background:linear-gradient(135deg,#f8fafc 0%,#e2e8f0 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; font-family:system-ui,-apple-system,sans-serif; transition:opacity 0.55s ease, transform 0.55s ease; cursor:pointer;">
+  
+  <div class="et-anim-logo" style="width:136px; height:136px; border-radius:50%; background:#ffffff; display:flex; align-items:center; justify-content:center; margin-bottom:26px; border:3.5px solid #f97316;">
+    <svg width="90" height="90" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="8" y1="36" x2="22" y2="36" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+      <line x1="4" y1="46" x2="20" y2="46" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+      <line x1="10" y1="56" x2="24" y2="56" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+      <path d="M16 22H26L34 64H76L84 32H30" stroke="#0f2942" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="36" y="54" fill="#0f2942" font-family="Arial Black, sans-serif" font-weight="900" font-size="25">E</text>
+      <text x="54" y="54" fill="#f97316" font-family="Arial Black, sans-serif" font-weight="900" font-size="25">T</text>
+      <circle cx="40" cy="76" r="6" fill="#0f2942"/>
+      <circle cx="68" cy="76" r="6" fill="#0f2942"/>
+    </svg>
+  </div>
+
+  <h1 id="et-titulo-bienvenida" class="et-anim-titulo" style="margin:0 0 8px; font-size:30px; font-weight:800; color:#0f2942; letter-spacing:-0.5px;">
+    ¡Bienvenidos a E.T. SISTEMA!
+  </h1>
+
+  <p id="et-subtitulo-bienvenida" class="et-anim-subtitulo" style="margin:0 0 8px; font-size:17px; font-weight:700; color:#f97316; letter-spacing:0.5px;">
+    E.T. SISTEMA • Punto de Venta
+  </p>
+
+  <p class="et-anim-mensaje" style="margin:0 0 28px; font-size:14px; color:#475569;">
+    Es un placer atenderle • ¡Gracias por su preferencia!
+  </p>
+
+  <div style="width:250px; height:6px; background:#cbd5e1; border-radius:99px; overflow:hidden; margin-bottom:10px;">
+    <div id="barra-bienvenida" style="width:0%; height:100%; background:linear-gradient(90deg,#0f2942,#f97316); transition:width 3.2s cubic-bezier(0.25,1,0.5,1);"></div>
+  </div>
+  <span style="font-size:12px; color:#64748b;">Tocar para continuar</span>
+</div>
+
+<script>
+  function detectarNombreNegocio() {
+    const claves = ['nombre_negocio', 'negocio', 'empresa', 'tienda', 'store_name', 'business_name', 'config_negocio'];
+    for (const c of claves) {
+      const val = localStorage.getItem(c);
+      if (val) {
+        try {
+          const obj = JSON.parse(val);
+          const nombre = obj.nombre || obj.nombre_negocio || obj.empresa || obj.tienda;
+          if (nombre && nombre.trim()) return nombre.trim();
+        } catch (e) {
+          if (val.trim().length > 1 && val.trim().length < 50) return val.trim();
+        }
+      }
+    }
+    const posiblesIds = ['nombreNegocio', 'nombre-negocio', 'tituloNegocio', 'headerNegocio', 'storeName'];
+    for (const id of posiblesIds) {
+      const el = document.getElementById(id);
+      if (el) {
+        const txt = (el.value || el.textContent || '').trim();
+        if (txt && txt !== 'FB SisTema' && txt !== 'E.T. SISTEMA') return txt;
+      }
+    }
+    return null;
+  }
+
+  function actualizarTextoBienvenida() {
+    const negocio = detectarNombreNegocio();
+    const titulo = document.getElementById('et-titulo-bienvenida');
+    const subtitulo = document.getElementById('et-subtitulo-bienvenida');
+    if (negocio && titulo && subtitulo) {
+      titulo.textContent = '¡Bienvenidos a ' + negocio + '!';
+      subtitulo.textContent = 'Impulsado por E.T. SISTEMA';
+    }
+  }
+
+  function cerrarBienvenida() {
+    const pantalla = document.getElementById('pantalla-bienvenida');
+    if (!pantalla) return;
+    pantalla.style.opacity = '0';
+    pantalla.style.transform = 'scale(1.03)';
+    setTimeout(() => pantalla.remove(), 550);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    actualizarTextoBienvenida();
+    setTimeout(actualizarTextoBienvenida, 700);
+    setTimeout(actualizarTextoBienvenida, 1500);
+
+    setTimeout(() => {
+      const barra = document.getElementById('barra-bienvenida');
+      if (barra) barra.style.width = '100%';
+    }, 120);
+
+    setTimeout(cerrarBienvenida, 3600);
+  });
+</script>
 
   <!-- PANTALLA DE LOGIN / REGISTRO DE CLIENTE -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-slate-100">
