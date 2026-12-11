@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -8,109 +9,119 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     @media print {
-      body {
+      @page {
+        margin: 4mm;
+      }
+      html, body {
         background: #ffffff !important;
         color: #000000 !important;
         margin: 0 !important;
         padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
       }
-      #app-screen, #auth-screen, #pin-screen, #onboarding-screen, #change-pin-modal, #ticket-preview-modal, header, nav, button {
-        display: none !important;
+      body * {
+        visibility: hidden !important;
+      }
+      #ticket-impresion, #ticket-impresion * {
+        visibility: visible !important;
+        color: #000000 !important;
       }
       #ticket-impresion {
         display: block !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
         width: 80mm !important;
-        margin: 0 auto !important;
-        padding: 8px !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 6px !important;
         font-family: monospace !important;
         font-size: 13px !important;
         line-height: 1.4 !important;
-        color: #000000 !important;
         background: #ffffff !important;
-      }
-      #ticket-impresion * {
-        color: #000000 !important;
+        z-index: 99999 !important;
       }
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
 
   <!-- PANTALLA DE LOGIN / REGISTRO DE CLIENTE -->
-  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 w-full max-w-md shadow-2xl">
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-slate-100">
+    <div class="bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-md shadow-xl">
       <div class="text-center mb-6">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-emerald-500/10 text-emerald-400 text-2xl font-bold mb-2">POS</div>
-        <h1 class="text-2xl font-bold text-white">FB SisTema</h1>
-        <p class="text-slate-400 text-sm mt-1">Plataforma de Punto de Venta en la Nube</p>
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600 text-white text-2xl font-bold mb-2 shadow-sm">FB</div>
+        <h1 class="text-2xl font-bold text-slate-900">FB SisTema</h1>
+        <p class="text-slate-500 text-sm mt-1">Plataforma de Punto de Venta en la Nube</p>
       </div>
       <form id="auth-form" class="space-y-4">
         <div>
-          <label class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Correo electrónico</label>
-          <input type="email" id="auth-email" required placeholder="tu@correo.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500" />
+          <label class="block text-xs uppercase tracking-wider text-slate-500 font-semibold mb-1">Correo electrónico</label>
+          <input type="email" id="auth-email" required placeholder="tu@correo.com" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
         </div>
         <div>
-          <label class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Contraseña</label>
-          <input type="password" id="auth-password" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500" />
+          <label class="block text-xs uppercase tracking-wider text-slate-500 font-semibold mb-1">Contraseña</label>
+          <input type="password" id="auth-password" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
         </div>
         <div class="flex gap-3 pt-2">
-          <button type="submit" id="btn-login" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-xl transition">Iniciar Sesión</button>
-          <button type="button" id="btn-register" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-3 rounded-xl transition">Registrarse</button>
+          <button type="submit" id="btn-login" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition shadow-sm">Iniciar Sesión</button>
+          <button type="button" id="btn-register" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold py-3 rounded-xl transition">Registrarse</button>
         </div>
-        <p id="auth-msg" class="text-center text-sm text-amber-400 mt-2"></p>
+        <p id="auth-msg" class="text-center text-sm text-amber-600 font-medium mt-2"></p>
       </form>
     </div>
   </div>
 
   <!-- PANTALLA DE ONBOARDING: CREACIÓN DE NUEVO COMERCIO -->
-  <div id="onboarding-screen" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 w-full max-w-lg shadow-2xl">
+  <div id="onboarding-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
+    <div class="bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-lg shadow-xl">
       <div class="text-center mb-6">
-        <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-semibold mb-2">BIENVENIDO</span>
-        <h2 class="text-2xl font-bold text-white">Configura tu Nuevo Comercio</h2>
-        <p class="text-slate-400 text-sm mt-1">Crea el espacio exclusivo para tu negocio</p>
+        <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold mb-2">BIENVENIDO</span>
+        <h2 class="text-2xl font-bold text-slate-900">Configura tu Nuevo Comercio</h2>
+        <p class="text-slate-500 text-sm mt-1">Crea el espacio exclusivo para tu negocio</p>
       </div>
       <form id="onboarding-form" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Nombre del Comercio *</label>
-            <input type="text" id="onb-biz-name" required placeholder="Ej. Abarrotes Don Pedro" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+            <label class="block text-xs text-slate-600 font-semibold mb-1">Nombre del Comercio *</label>
+            <input type="text" id="onb-biz-name" required placeholder="Ej. Abarrotes Don Pedro" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Símbolo de Moneda *</label>
-            <input type="text" id="onb-currency" required placeholder="Ej. Q, $, Mex$, L, C$" value="Q" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500 text-center font-bold" />
+            <label class="block text-xs text-slate-600 font-semibold mb-1">Símbolo de Moneda *</label>
+            <input type="text" id="onb-currency" required placeholder="Ej. Q, $, Mex$, L, C$" value="Q" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600 text-center font-bold" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">NIT / ID Tributario (Opcional)</label>
-            <input type="text" id="onb-biz-nit" placeholder="Ej. 123456-7 o C/F" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none" />
+            <label class="block text-xs text-slate-600 font-semibold mb-1">NIT / ID Tributario (Opcional)</label>
+            <input type="text" id="onb-biz-nit" placeholder="Ej. 123456-7 o C/F" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Teléfono del Comercio</label>
-            <input type="text" id="onb-biz-phone" placeholder="Ej. +502 5555-4444" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none" />
+            <label class="block text-xs text-slate-600 font-semibold mb-1">Teléfono del Comercio</label>
+            <input type="text" id="onb-biz-phone" placeholder="Ej. +502 5555-4444" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none" />
           </div>
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Dirección del Comercio</label>
-          <input type="text" id="onb-biz-address" placeholder="Ej. Calle Principal Zona 1, Ciudad" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none" />
+          <label class="block text-xs text-slate-600 font-semibold mb-1">Dirección del Comercio</label>
+          <input type="text" id="onb-biz-address" placeholder="Ej. Calle Principal Zona 1, Ciudad" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none" />
         </div>
-        <hr class="border-slate-800 my-4" />
+        <hr class="border-slate-200 my-4" />
         <div class="text-center mb-3">
-          <h3 class="text-sm font-bold text-emerald-400">Paso 2: Datos de Gerente Principal</h3>
-          <p class="text-[11px] text-slate-400">Este PIN protegerá tu inventario y reportes</p>
+          <h3 class="text-sm font-bold text-blue-700">Paso 2: Datos de Gerente Principal</h3>
+          <p class="text-[11px] text-slate-500">Este PIN protegerá tu inventario y reportes</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Tu Nombre (Gerente) *</label>
-            <input type="text" id="onb-mgr-name" required placeholder="Ej. Pedro" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500" />
+            <label class="block text-xs text-slate-600 font-semibold mb-1">Tu Nombre (Gerente) *</label>
+            <input type="text" id="onb-mgr-name" required placeholder="Ej. Pedro" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Elige tu PIN (4 a 6 números) *</label>
-            <input type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" id="onb-mgr-pin" required placeholder="Ej. 1234" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-center text-lg tracking-widest font-bold focus:outline-none focus:border-emerald-500" />
+            <label class="block text-xs text-slate-600 font-semibold mb-1">Elige tu PIN (4 a 6 números) *</label>
+            <input type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" id="onb-mgr-pin" required placeholder="Ej. 1234" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 text-center text-lg tracking-widest font-bold focus:outline-none focus:border-blue-600" />
           </div>
         </div>
-        <button type="submit" id="btn-create-biz" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition mt-2">
+        <button type="submit" id="btn-create-biz" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition mt-2 shadow-sm">
           Crear mi Comercio y Entrar
         </button>
       </form>
@@ -118,370 +129,652 @@
   </div>
 
   <!-- PANTALLA DE BLOQUEO / SELECCIÓN DE EMPLEADO Y PIN -->
-  <div id="pin-screen" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md shadow-2xl">
+  <div id="pin-screen" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-md shadow-2xl">
       <div id="pin-login-box">
         <div class="text-center mb-4">
-          <h2 id="pin-business-name" class="text-xl font-bold text-white">Comercio</h2>
-          <p class="text-slate-400 text-xs mt-1">Selecciona tu usuario y digita tu PIN</p>
+          <h2 id="pin-business-name" class="text-xl font-bold text-slate-900">Comercio</h2>
+          <p class="text-slate-500 text-xs mt-1">Selecciona tu usuario y digita tu PIN</p>
         </div>
 
         <div id="employee-selector-grid" class="grid grid-cols-2 gap-2 mb-4 max-h-44 overflow-y-auto"></div>
 
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 mb-3 text-center">
-          <div id="selected-emp-label" class="text-xs text-emerald-400 font-semibold mb-1">Selecciona un usuario arriba</div>
-          <input type="password" id="pin-display" readonly placeholder="••••" class="w-full bg-transparent text-center text-2xl tracking-[0.5em] text-white font-bold focus:outline-none" />
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3 text-center">
+          <div id="selected-emp-label" class="text-xs text-blue-700 font-bold mb-1">Selecciona un usuario arriba</div>
+          <input type="password" id="pin-display" readonly placeholder="••••" class="w-full bg-transparent text-center text-2xl tracking-[0.5em] text-slate-900 font-bold focus:outline-none" />
         </div>
 
         <div class="grid grid-cols-3 gap-2 mb-3">
-          <button type="button" onclick="pressPin('1')" class="bg-slate-800 hover:bg-slate-700 py-3 rounded-xl text-lg font-bold">1</button>
-          <button type="button" onclick="pressPin('2')" class="bg-slate-800 hover:bg-slate-700 py-3 rounded-xl text-lg font-bold">2</button>
-          <button type="button" onclick="pressPin('3')" class="bg-slate-800 hover:bg-slate-700 py-3 rounded-xl text-lg font-bold">3</button>
-          <button type="button" onclick="pressPin('4')" class="bg-slate-800 hover:bg-slate-700 py-3 rounded-xl text-lg font-bold">4</button>
-          <button type="button" onclick="pressPin('5')" class="bg-slate-800 hover:bg-slate-700 py-3 rounded-xl text-lg font-bold">5</button>
-          <button type="button" onclick="pressPin('6')" class="bg-slate-800 hover:bg-slate-700 py-3 rounded-xl text-lg font-bold">6</button>
-          <button type="button" onclick="pressPin('7')" class="bg-slate-800 hover:bg-slate-700 py-3 rounded-xl text-lg font-bold">7</button>
-          <button type="button" onclick="pressPin('8')" class="bg-slate-800 hover:bg-slate-700 py-3 rounded-xl text-lg font-bold">8</button>
-          <button type="button" onclick="pressPin('9')" class="bg-slate-800 hover:bg-slate-700 py-3 rounded-xl text-lg font-bold">9</button>
-          <button type="button" onclick="clearPin()" class="bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 py-3 rounded-xl text-sm font-semibold">Borrar</button>
-          <button type="button" onclick="pressPin('0')" class="bg-slate-800 hover:bg-slate-700 py-3 rounded-xl text-lg font-bold">0</button>
-          <button type="button" onclick="submitPin()" class="bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl text-sm font-bold">Entrar</button>
+          <button type="button" onclick="pressPin('1')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">1</button>
+          <button type="button" onclick="pressPin('2')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">2</button>
+          <button type="button" onclick="pressPin('3')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">3</button>
+          <button type="button" onclick="pressPin('4')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">4</button>
+          <button type="button" onclick="pressPin('5')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">5</button>
+          <button type="button" onclick="pressPin('6')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">6</button>
+          <button type="button" onclick="pressPin('7')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">7</button>
+          <button type="button" onclick="pressPin('8')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">8</button>
+          <button type="button" onclick="pressPin('9')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">9</button>
+          <button type="button" onclick="clearPin()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 py-3 rounded-xl text-sm font-semibold">Borrar</button>
+          <button type="button" onclick="pressPin('0')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">0</button>
+          <button type="button" onclick="submitPin()" class="bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl text-sm font-bold shadow-sm">Entrar</button>
         </div>
-        <p id="pin-error" class="text-center text-xs text-rose-400 min-h-[16px]"></p>
+        <p id="pin-error" class="text-center text-xs text-rose-600 font-semibold min-h-[16px]"></p>
       </div>
     </div>
   </div>
 
-  <!-- MODAL CAMBIAR MI PIN -->
-  <div id="change-pin-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-sm">
-      <h3 class="text-lg font-bold text-white mb-1">Cambiar mi PIN</h3>
-      <p id="cp-user-info" class="text-xs text-slate-400 mb-4"></p>
-      <form id="change-pin-form" class="space-y-3">
+  <!-- MODAL COBRO RÁPIDO / ARTÍCULO SIN INVENTARIO -->
+  <div id="custom-item-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">PIN Actual</label>
-          <input type="password" inputmode="numeric" maxlength="6" id="cp-old" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-center tracking-widest" />
+          <h3 class="text-lg font-bold text-slate-900">⚡ Cobro Rápido</h3>
+          <p class="text-xs text-slate-500">Para artículos sueltos o sin inventario</p>
         </div>
+        <button type="button" onclick="cerrarModalCobroRapido()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+      <form id="custom-item-form" class="space-y-3.5">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Nuevo PIN (4 a 6 números)</label>
-          <input type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" id="cp-new" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-center tracking-widest" />
+          <label class="block text-xs text-slate-600 font-semibold mb-1">¿Qué se vendió? (Descripción)</label>
+          <input type="text" id="custom-item-name" placeholder="Ej. Dulce suelto, Bolsa, Recarga..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="lbl-custom-price" class="block text-xs text-slate-600 font-semibold mb-1">Precio Unitario *</label>
+            <input type="number" step="0.01" min="0.01" id="custom-item-price" required placeholder="0.00" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-bold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 font-semibold mb-1">Cantidad *</label>
+            <input type="number" min="1" value="1" id="custom-item-qty" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-bold text-center text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
+          </div>
         </div>
         <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closeChangePin()" class="flex-1 bg-slate-800 py-2.5 rounded-xl text-sm">Cancelar</button>
-          <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl text-sm">Guardar PIN</button>
+          <button type="button" onclick="cerrarModalCobroRapido()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl text-sm font-semibold">Cancelar</button>
+          <button type="submit" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm">+ Agregar al Ticket</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- APLICACIÓN PRINCIPAL -->
-  <div id="app-screen" class="hidden flex flex-col min-h-screen">
-    <!-- BARRA SUPERIOR -->
-    <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-white">FB</div>
+  <!-- MODAL CAMBIAR MI PIN -->
+  <div id="change-pin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-sm shadow-xl">
+      <h3 class="text-lg font-bold text-slate-900 mb-1">Cambiar mi PIN</h3>
+      <p id="cp-user-info" class="text-xs text-slate-500 mb-4"></p>
+      <form id="change-pin-form" class="space-y-3">
         <div>
-          <h1 id="header-business-name" class="font-bold text-white leading-tight">Cargando...</h1>
-          <span class="text-xs text-emerald-400">● Nube Conectada</span>
+          <label class="block text-xs text-slate-600 font-semibold mb-1">PIN Actual</label>
+          <input type="password" inputmode="numeric" maxlength="6" id="cp-old" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 text-center tracking-widest" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 font-semibold mb-1">Nuevo PIN (4 a 6 números)</label>
+          <input type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" id="cp-new" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 text-center tracking-widest" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeChangePin()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl text-sm font-semibold">Cancelar</button>
+          <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-sm">Guardar PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE REPORTE INDIVIDUAL DEL EMPLEADO ACTIVO -->
+  <div id="employee-report-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div id="my-rep-avatar"></div>
+          <div>
+            <h3 id="my-rep-title" class="text-base font-bold text-slate-900">Mi Reporte de Turno</h3>
+            <p id="my-rep-subtitle" class="text-xs text-slate-500">Detalle individual de ventas y movimientos</p>
+          </div>
+        </div>
+        <button onclick="cerrarMiReporte()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div id="my-rep-body" class="overflow-y-auto flex-1 space-y-4 pr-1">
+        <p class="text-center text-slate-400 py-6 text-sm">Cargando tu reporte...</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-200">
+        <button type="button" onclick="imprimirMiReporteIndividual()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-sm">
+          🖨️ Imprimir Mi Corte / Reporte
+        </button>
+        <button type="button" onclick="cerrarMiReporte()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl text-sm">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL CON BARRA LATERAL ESTILO SHIFT4 -->
+  <div id="app-screen" class="hidden min-h-screen flex flex-col">
+    <!-- BARRA SUPERIOR -->
+    <header class="bg-white border-b border-slate-200 px-4 py-2.5 flex items-center justify-between gap-3 shadow-sm sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="toggleSidebar()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200" title="Abrir Menú">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white shadow-sm text-sm">FB</div>
+        <div>
+          <h1 id="header-business-name" class="font-bold text-slate-900 leading-tight text-sm sm:text-base">Cargando...</h1>
+          <span class="text-[11px] text-emerald-600 font-semibold">● Nube Conectada</span>
         </div>
       </div>
 
-      <!-- NAVEGACIÓN -->
-      <nav class="flex flex-wrap gap-1.5" id="main-nav">
-        <button onclick="switchTab('pos')" data-tab="pos" class="nav-btn bg-emerald-600 text-white px-3.5 py-2 rounded-xl text-sm font-medium">Caja POS</button>
-        <button onclick="switchTab('inventario')" data-tab="inventario" class="nav-btn manager-only bg-slate-800 text-slate-300 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium">Inventario</button>
-        <button onclick="switchTab('ventas')" data-tab="ventas" class="nav-btn manager-only bg-slate-800 text-slate-300 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium">Ventas y Reportes</button>
-        <button onclick="switchTab('auditoria')" data-tab="auditoria" class="nav-btn manager-only bg-slate-800 text-slate-300 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium">Auditoría / Cambios</button>
-        <button onclick="switchTab('equipo')" data-tab="equipo" class="nav-btn manager-only bg-slate-800 text-slate-300 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium">Equipo / PINs</button>
-        <button onclick="switchTab('comercio')" data-tab="comercio" class="nav-btn manager-only bg-slate-800 text-slate-300 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium">Mi Comercio</button>
-      </nav>
-
-      <!-- TURNO Y SALIDA -->
-      <div class="flex items-center gap-2">
-        <button onclick="openChangePin()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium">Mi PIN</button>
-        <button onclick="lockScreen()" id="active-user-badge" class="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-300 hover:bg-amber-500/20 px-3 py-1.5 rounded-lg text-xs font-semibold">Turno ⇄</button>
-        <button id="btn-logout" class="bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 px-3 py-1.5 rounded-lg text-xs">Salir</button>
+      <!-- ACCIONES RÁPIDAS DERECHA -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="abrirMiReporte()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">📊 Mi Reporte</button>
+        <button onclick="openChangePin()" class="hidden sm:inline-flex bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold">Mi PIN</button>
+        <button onclick="lockScreen()" id="active-user-badge" class="flex items-center gap-2 bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 px-3 py-1.5 rounded-xl text-xs font-bold">Turno ⇄</button>
+        <button id="btn-logout" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-xl text-xs font-semibold">Salir</button>
       </div>
     </header>
 
-    <!-- CONTENIDO -->
-    <main class="flex-1 p-4 max-w-7xl w-full mx-auto">
+    <div class="flex flex-1 relative">
+      <!-- BACKDROP MÓVIL PARA EL SIDEBAR -->
+      <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-900/40 z-30 lg:hidden"></div>
 
-      <!-- TAB 1: CAJA POS -->
-      <section id="tab-pos" class="tab-section grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 space-y-4">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-            <input type="text" id="pos-search" placeholder="Buscar producto por nombre o código..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500" />
+      <!-- MENÚ LATERAL IZQUIERDO ESTILO SHIFT4 -->
+      <aside id="left-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between shadow-xl lg:shadow-none">
+        <div class="p-3 space-y-1 overflow-y-auto">
+          <div class="px-3 py-2 flex items-center justify-between lg:hidden border-b border-slate-100 mb-2">
+            <span class="font-bold text-slate-900 text-sm">Menú Principal</span>
+            <button type="button" onclick="toggleSidebar(false)" class="text-slate-500 font-bold text-lg">✕</button>
           </div>
-          <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+
+          <button onclick="switchTab('pos')" data-tab="pos" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-blue-50 text-blue-700">
+            <span class="flex items-center gap-3"><span>🛒</span> <span>Caja POS</span></span>
+            <span class="text-xs">›</span>
+          </button>
+
+          <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn manager-only w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+            <span class="flex items-center gap-3"><span>🎛️</span> <span>Panel de Control</span></span>
+            <span class="text-xs text-slate-400">›</span>
+          </button>
+
+          <button onclick="switchTab('ventas')" data-tab="ventas" class="nav-btn manager-only w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+            <span class="flex items-center gap-3"><span>📊</span> <span>Informes y Mensual</span></span>
+            <span class="text-xs text-slate-400">›</span>
+          </button>
+
+          <button onclick="switchTab('inventario')" data-tab="inventario" class="nav-btn manager-only w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+            <span class="flex items-center gap-3"><span>📁</span> <span>Inventario y Áreas</span></span>
+            <span class="text-xs text-slate-400">›</span>
+          </button>
+
+          <button onclick="switchTab('auditoria')" data-tab="auditoria" class="nav-btn manager-only w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+            <span class="flex items-center gap-3"><span>🛡️</span> <span>Auditoría / Cambios</span></span>
+            <span class="text-xs text-slate-400">›</span>
+          </button>
+
+          <button onclick="switchTab('equipo')" data-tab="equipo" class="nav-btn manager-only w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+            <span class="flex items-center gap-3"><span>👥</span> <span>Gestión de Equipo</span></span>
+            <span class="text-xs text-slate-400">›</span>
+          </button>
+
+          <button onclick="switchTab('comercio')" data-tab="comercio" class="nav-btn manager-only w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+            <span class="flex items-center gap-3"><span>📍</span> <span>Ubicación / Comercio</span></span>
+            <span class="text-xs text-slate-400">›</span>
+          </button>
         </div>
 
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between h-fit sticky top-4">
-          <div>
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
-              <h2 class="font-bold text-lg text-white">Ticket Actual</h2>
-              <button type="button" onclick="vaciarCarritoConRegistro()" class="text-xs text-rose-400 hover:underline">Limpiar ticket</button>
+        <div class="p-3 border-t border-slate-200 space-y-2">
+          <button type="button" onclick="abrirMiReporte(); toggleSidebar(false);" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800">
+            <span>🧾</span> <span>Mi Corte Individual</span>
+          </button>
+          <button type="button" onclick="openChangePin(); toggleSidebar(false);" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
+            <span>🔑</span> <span>Cambiar mi PIN</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- ÁREA PRINCIPAL DE CONTENIDO -->
+      <main class="flex-1 p-4 max-w-7xl w-full mx-auto">
+
+        <!-- TAB 0: PANEL DE CONTROL (ESTILO SHIFT4 DASHBOARD) -->
+        <section id="tab-dashboard" class="tab-section hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">Panel de Control</h2>
+              <p class="text-xs text-slate-500">Resumen ejecutivo en tiempo real de tu negocio</p>
             </div>
-            <div id="cart-items" class="space-y-2 max-h-72 overflow-y-auto mb-4">
-              <p class="text-slate-500 text-sm text-center py-6">Agrega productos para cobrar</p>
+            <button onclick="switchTab('pos')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm">
+              + Ir a Cobrar en Caja POS
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+              <div class="text-xs font-bold text-slate-500 uppercase">Ventas de Hoy</div>
+              <div id="dash-today-total" class="text-2xl font-bold text-blue-600 mt-1">0.00</div>
+              <div id="dash-today-tickets" class="text-xs text-slate-500 mt-1">0 transacciones hoy</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+              <div class="text-xs font-bold text-slate-500 uppercase">Ventas del Mes Actual</div>
+              <div id="dash-month-total" class="text-2xl font-bold text-emerald-600 mt-1">0.00</div>
+              <div id="dash-month-tickets" class="text-xs text-slate-500 mt-1">0 transacciones en el mes</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+              <div class="text-xs font-bold text-slate-500 uppercase">Productos Activos</div>
+              <div id="dash-products-count" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+              <div id="dash-low-stock" class="text-xs text-amber-600 font-semibold mt-1">0 con stock bajo</div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+              <div class="text-xs font-bold text-slate-500 uppercase">Equipo Activo</div>
+              <div id="dash-emp-count" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+              <div class="text-xs text-slate-500 mt-1">Cajeros y gerentes con PIN</div>
             </div>
           </div>
-          <div class="border-t border-slate-800 pt-3 space-y-3">
-            <div class="flex justify-between text-xl font-bold text-white">
-              <span>Total:</span>
-              <span id="cart-total" class="text-emerald-400">0.00</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Método de Pago</label>
-                <select id="pos-payment-method" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-                  <option value="Efectivo">Efectivo</option>
-                  <option value="Tarjeta">Tarjeta</option>
-                  <option value="Transferencia">Transferencia</option>
-                </select>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+              <h3 class="font-bold text-base text-slate-900 mb-3">Accesos Rápidos</h3>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="switchTab('ventas')" class="p-3.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-left transition">
+                  <div class="text-lg mb-1">📅</div>
+                  <div class="font-bold text-xs text-blue-900">Reporte Mensual</div>
+                  <div class="text-[11px] text-blue-700">Ver e imprimir mes</div>
+                </button>
+                <button onclick="imprimirCierreDia()" class="p-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left transition">
+                  <div class="text-lg mb-1">🖨️</div>
+                  <div class="font-bold text-xs text-emerald-900">Imprimir Cierre Hoy</div>
+                  <div class="text-[11px] text-emerald-700">Ticket térmico 80mm</div>
+                </button>
+                <button onclick="switchTab('inventario')" class="p-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left transition">
+                  <div class="text-lg mb-1">📁</div>
+                  <div class="font-bold text-xs text-amber-900">Carpetas e Inventario</div>
+                  <div class="text-[11px] text-amber-700">Agregar productos</div>
+                </button>
+                <button onclick="switchTab('auditoria')" class="p-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-left transition">
+                  <div class="text-lg mb-1">🛡️</div>
+                  <div class="font-bold text-xs text-slate-900">Bitácora de Cambios</div>
+                  <div class="text-[11px] text-slate-600">Revisar eliminaciones</div>
+                </button>
               </div>
-              <div>
-                <label id="lbl-received" class="block text-xs text-slate-400 mb-1">Recibido</label>
-                <input type="number" step="0.01" id="pos-cash-received" placeholder="0.00" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-              </div>
-            </div>
-            <div class="flex justify-between text-sm text-slate-300 bg-slate-950 px-3 py-2 rounded-xl">
-              <span>Vuelto:</span>
-              <span id="pos-change" class="font-bold text-amber-400">0.00</span>
             </div>
 
-            <div class="flex flex-col gap-2.5 mt-4">
-              <button type="button" id="btn-cobrar" onclick="procesarCobro()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition cursor-pointer">
-                Cobrar
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+              <h3 class="font-bold text-base text-slate-900 mb-3">Alertas de Inventario (Stock Bajo)</h3>
+              <div id="dash-low-stock-list" class="space-y-2 max-h-48 overflow-y-auto">
+                <p class="text-xs text-slate-400">Todo el inventario tiene buen nivel.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 1: CAJA POS CON CARPETAS, COLUMNAS Y COBRO RÁPIDO -->
+        <section id="tab-pos" class="tab-section grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 space-y-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row gap-2.5 items-center">
+              <div class="relative flex-1 w-full">
+                <input type="text" id="pos-search" placeholder="🔍 Buscar producto por nombre o código..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
+              </div>
+
+              <!-- BOTÓN DE COBRO RÁPIDO / ARTÍCULO SIN INVENTARIO -->
+              <button type="button" onclick="abrirModalCobroRapido()" class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition shrink-0 flex items-center justify-center gap-1.5">
+                ⚡ Cobro Rápido
               </button>
 
-              <button type="button" id="btn-imprimir" onclick="abrirPrevisualizadorTicket()" class="w-full bg-transparent hover:bg-emerald-950/50 text-emerald-400 font-semibold py-2.5 px-4 border border-emerald-700/70 rounded-xl transition cursor-pointer flex items-center justify-center gap-2">
-                🖨️ Ver / Imprimir Ticket
-              </button>
-
-              <button type="button" id="btn-sms" onclick="abrirPrevisualizadorTicket(true)" class="w-full bg-transparent hover:bg-emerald-950/50 text-emerald-400 font-semibold py-2.5 px-4 border border-emerald-700/70 rounded-xl transition cursor-pointer flex items-center justify-center gap-2">
-                💬 Enviar Ticket (SMS / WhatsApp)
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: INVENTARIO -->
-      <section id="tab-inventario" class="tab-section hidden space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <h2 class="font-bold text-lg text-white mb-4">Agregar / Actualizar Producto</h2>
-          <form id="product-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <input type="text" id="prod-code" placeholder="Código de barras (opcional)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-            <input type="text" id="prod-name" required placeholder="Nombre del producto *" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-            <input type="text" id="prod-category" placeholder="Categoría (Ej. Bebidas)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-            <input type="number" step="0.01" id="prod-price" required placeholder="Precio Venta *" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-            <input type="number" id="prod-stock" required placeholder="Stock Inicial *" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-            <button type="submit" class="sm:col-span-2 lg:col-span-5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl">+ Guardar Producto en Nube</button>
-          </form>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 overflow-x-auto">
-          <h2 class="font-bold text-lg text-white mb-3">Inventario Actual</h2>
-          <table class="w-full text-left text-sm">
-            <thead class="text-slate-400 border-b border-slate-800">
-              <tr>
-                <th class="pb-2">Producto</th>
-                <th class="pb-2">Categoría</th>
-                <th class="pb-2">Precio</th>
-                <th class="pb-2">Stock</th>
-                <th class="pb-2 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="inventory-table-body" class="divide-y divide-slate-800"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- TAB 3: VENTAS Y REPORTES -->
-      <section id="tab-ventas" class="tab-section hidden space-y-5">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 class="font-bold text-lg text-white">📊 Reporte de Ventas del Día (Hoy)</h2>
-            <div class="flex gap-2">
-              <button onclick="imprimirCierreDia()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">🖨️ Imprimir Cierre</button>
-              <button onclick="loadSales()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-semibold px-3 py-1.5 rounded-lg">↻ Actualizar</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-              <div class="text-xs text-slate-400 uppercase">Total Vendido Hoy</div>
-              <div id="stat-today-total" class="text-2xl font-bold text-emerald-400 mt-1">0.00</div>
-              <div id="stat-today-count" class="text-xs text-slate-400 mt-1">0 tickets cobrados hoy</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-              <div class="text-xs text-slate-400 uppercase">Efectivo / Tarjeta Hoy</div>
-              <div id="stat-today-cash" class="text-base font-bold text-amber-400 mt-1">Efec: 0.00</div>
-              <div id="stat-today-card" class="text-xs text-sky-400 mt-1">Tarj/Transf: 0.00</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-              <div class="text-xs text-slate-400 uppercase">Producto Estrella</div>
-              <div id="stat-top-product" class="text-base font-bold text-white mt-1 truncate">—</div>
-              <div id="stat-top-product-pct" class="text-xs text-emerald-400 mt-1">0% del volumen</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-              <div class="text-xs text-slate-400 uppercase">Sin Movimiento (0 Ventas)</div>
-              <div id="stat-zero-count" class="text-2xl font-bold text-rose-400 mt-1">0</div>
-              <div id="stat-zero-names" class="text-xs text-slate-400 mt-1 truncate">Todos se venden</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-slate-900 border border-emerald-800/40 rounded-2xl p-5">
-          <h2 class="font-bold text-base text-white mb-2">📈 Qué se está vendiendo y qué NO se vende (Porcentajes)</h2>
-          <p id="business-insight-text" class="text-sm text-slate-300 leading-relaxed mb-4">Analizando movimientos...</p>
-          <div id="product-volume-bars" class="space-y-2.5"></div>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 overflow-x-auto">
-          <h2 class="font-bold text-lg text-white mb-3">Historial de Tickets Cobrados</h2>
-          <table class="w-full text-left text-sm">
-            <thead class="text-slate-400 border-b border-slate-800">
-              <tr>
-                <th class="pb-2">Ticket #</th>
-                <th class="pb-2">Fecha</th>
-                <th class="pb-2">Atendió</th>
-                <th class="pb-2">Método</th>
-                <th class="pb-2 text-right">Total</th>
-                <th class="pb-2 text-right">Acción</th>
-              </tr>
-            </thead>
-            <tbody id="sales-table-body" class="divide-y divide-slate-800"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- TAB 4: AUDITORÍA -->
-      <section id="tab-auditoria" class="tab-section hidden space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 overflow-x-auto">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h2 class="font-bold text-lg text-white">🛡️ Bitácora de Auditoría (Eliminaciones y Cambios)</h2>
-              <p class="text-xs text-slate-400">Registra automáticamente quién eliminó productos, quitó artículos de un ticket, cambió precios/stock o modificó empleados.</p>
-            </div>
-            <button onclick="loadAuditLogs()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-semibold px-3 py-1.5 rounded-lg">↻ Actualizar</button>
-          </div>
-          <table class="w-full text-left text-sm">
-            <thead class="text-slate-400 border-b border-slate-800">
-              <tr>
-                <th class="pb-2">Fecha y Hora</th>
-                <th class="pb-2">Usuario</th>
-                <th class="pb-2">Acción</th>
-                <th class="pb-2">Detalle</th>
-              </tr>
-            </thead>
-            <tbody id="audit-table-body" class="divide-y divide-slate-800"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- TAB 5: EQUIPO / PINs -->
-      <section id="tab-equipo" class="tab-section hidden space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <h2 class="font-bold text-lg text-white mb-1">Agregar Empleado, Foto y Rol</h2>
-          <p class="text-xs text-slate-400 mb-4">Los <strong>Cajeros</strong> solo pueden cobrar en Caja POS. Los <strong>Gerentes</strong> tienen control total.</p>
-          <form id="employee-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-center">
-            <input type="text" id="emp-name" required placeholder="Nombre del empleado *" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-            <select id="emp-role" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
-              <option value="cajero">Cajero (Solo Caja POS)</option>
-              <option value="gerente">Gerente (Acceso Total)</option>
-            </select>
-            <input type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" id="emp-pin" required placeholder="PIN (4-6 números) *" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-            <label class="bg-slate-950 border border-dashed border-slate-600 hover:border-emerald-500 rounded-xl px-3 py-2 text-xs text-slate-300 cursor-pointer text-center truncate">
-              <span id="emp-photo-label">📷 Elegir foto (opcional)</span>
-              <input type="file" id="emp-photo-file" accept="image/*" class="hidden" onchange="previewEmpFile(this)" />
-            </label>
-            <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl">+ Guardar Empleado</button>
-          </form>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 overflow-x-auto">
-          <h2 class="font-bold text-lg text-white mb-3">Personal Registrado</h2>
-          <table class="w-full text-left text-sm">
-            <thead class="text-slate-400 border-b border-slate-800">
-              <tr>
-                <th class="pb-2">Foto</th>
-                <th class="pb-2">Nombre</th>
-                <th class="pb-2">Rol / Permisos</th>
-                <th class="pb-2">PIN</th>
-                <th class="pb-2 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="employees-table-body" class="divide-y divide-slate-800"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- TAB 6: MI COMERCIO -->
-      <section id="tab-comercio" class="tab-section hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-xl">
-          <h2 class="font-bold text-lg text-white mb-4">Datos de tu Comercio</h2>
-          <form id="business-form" class="space-y-4">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Nombre del Negocio</label>
-              <input type="text" id="biz-name" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white" />
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Símbolo de Moneda</label>
-                <input type="text" id="biz-currency" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-bold" />
-              </div>
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">NIT / ID Tributario</label>
-                <input type="text" id="biz-nit" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white" />
+              <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0 w-full sm:w-auto">
+                <button type="button" id="btn-view-folders" onclick="setPosViewMode('folders')" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition">
+                  📁 Carpetas
+                </button>
+                <button type="button" id="btn-view-columns" onclick="setPosViewMode('columns')" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                  📊 Columnas
+                </button>
               </div>
             </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Dirección</label>
-              <input type="text" id="biz-address" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white" />
+
+            <div id="pos-folders-bar" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
+              <div class="flex items-center justify-between mb-2 px-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Carpetas de Inventario</span>
+                <span id="active-folder-count" class="text-xs font-semibold text-blue-700"></span>
+              </div>
+              <div id="folder-buttons-container" class="flex flex-wrap gap-2"></div>
             </div>
+
+            <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+            <div id="pos-columns-container" class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 items-start"></div>
+          </div>
+
+          <!-- TICKET ACTUAL -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between h-fit sticky top-16">
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Teléfono</label>
-              <input type="text" id="biz-phone" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white" />
+              <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
+                <h2 class="font-bold text-lg text-slate-900">Ticket Actual</h2>
+                <button type="button" onclick="vaciarCarritoConRegistro()" class="text-xs text-rose-600 font-semibold hover:underline">Limpiar ticket</button>
+              </div>
+              <div id="cart-items" class="space-y-2 max-h-72 overflow-y-auto mb-4">
+                <p class="text-slate-400 text-sm text-center py-6">Agrega productos para cobrar</p>
+              </div>
             </div>
-            <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 py-2.5 rounded-xl">Guardar Datos</button>
-          </form>
-        </div>
-      </section>
-    </main>
+            <div class="border-t border-slate-200 pt-3 space-y-3">
+              <div class="flex justify-between text-xl font-bold text-slate-900">
+                <span>Total:</span>
+                <span id="cart-total" class="text-blue-600">0.00</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs text-slate-500 font-semibold mb-1">Método de Pago</label>
+                  <select id="pos-payment-method" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 font-medium">
+                    <option value="Efectivo">Efectivo</option>
+                    <option value="Tarjeta">Tarjeta</option>
+                    <option value="Transferencia">Transferencia</option>
+                  </select>
+                </div>
+                <div>
+                  <label id="lbl-received" class="block text-xs text-slate-500 font-semibold mb-1">Recibido</label>
+                  <input type="number" step="0.01" id="pos-cash-received" placeholder="0.00" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 font-bold" />
+                </div>
+              </div>
+              <div class="flex justify-between text-sm text-slate-700 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl">
+                <span class="font-medium">Vuelto:</span>
+                <span id="pos-change" class="font-bold text-amber-600">0.00</span>
+              </div>
+
+              <div class="flex flex-col gap-2.5 mt-4">
+                <button type="button" id="btn-cobrar" onclick="procesarCobro()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition cursor-pointer shadow-sm">
+                  Cobrar
+                </button>
+
+                <button type="button" id="btn-imprimir" onclick="abrirPrevisualizadorTicket()" class="w-full bg-slate-50 hover:bg-blue-50 text-blue-700 font-semibold py-2.5 px-4 border border-blue-300 rounded-xl transition cursor-pointer flex items-center justify-center gap-2">
+                  🖨️ Ver / Imprimir Ticket
+                </button>
+
+                <button type="button" id="btn-sms" onclick="abrirPrevisualizadorTicket(true)" class="w-full bg-slate-50 hover:bg-emerald-50 text-emerald-700 font-semibold py-2.5 px-4 border border-emerald-300 rounded-xl transition cursor-pointer flex items-center justify-center gap-2">
+                  💬 Enviar Ticket (SMS / WhatsApp)
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: INVENTARIO -->
+        <section id="tab-inventario" class="tab-section hidden space-y-4">
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <h2 class="font-bold text-lg text-slate-900 mb-1">Agregar / Actualizar Producto por Carpeta</h2>
+            <p class="text-xs text-slate-500 mb-4">Elige una carpeta existente (Bebidas y Sodas, Golosinas, Snacks, Ice Creams, Alcohol) o escribe el nombre de una nueva carpeta.</p>
+            <form id="product-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <input type="text" id="prod-code" placeholder="Código de barras (opcional)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+              <input type="text" id="prod-name" required placeholder="Nombre del producto *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+              <div>
+                <input type="text" id="prod-category" list="category-suggestions" placeholder="Carpeta / Área (Ej. Golosinas)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+                <datalist id="category-suggestions">
+                  <option value="Bebidas y Sodas">
+                  <option value="Golosinas">
+                  <option value="Snacks">
+                  <option value="Ice Creams">
+                  <option value="Alcohol">
+                  <option value="General">
+                </datalist>
+              </div>
+              <input type="number" step="0.01" id="prod-price" required placeholder="Precio Venta *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+              <input type="number" id="prod-stock" required placeholder="Stock Inicial *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+              <button type="submit" class="sm:col-span-2 lg:col-span-5 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl shadow-sm">+ Guardar Producto en Nube</button>
+            </form>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm overflow-x-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="font-bold text-lg text-slate-900">Inventario Actual Organizado</h2>
+              <select id="inv-filter-folder" onchange="renderInventoryTable()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-700">
+                <option value="ALL">📁 Ver todas las carpetas</option>
+              </select>
+            </div>
+            <table class="w-full text-left text-sm">
+              <thead class="text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="pb-2">Producto</th>
+                  <th class="pb-2">Carpeta / Área</th>
+                  <th class="pb-2">Precio</th>
+                  <th class="pb-2">Stock</th>
+                  <th class="pb-2 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-table-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 3: VENTAS Y REPORTES (DIARIO + MENSUAL + INDIVIDUAL POR EMPLEADO) -->
+        <section id="tab-ventas" class="tab-section hidden space-y-5">
+          <!-- REPORTE DEL DÍA (HOY) -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="font-bold text-lg text-slate-900">📊 Reporte de Ventas del Día (Hoy)</h2>
+              <div class="flex gap-2">
+                <button type="button" onclick="imprimirCierreDia()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm">🖨️ Imprimir Cierre Hoy</button>
+                <button type="button" onclick="loadSales()" class="bg-slate-100 hover:bg-slate-200 text-blue-700 border border-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg">↻ Actualizar</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                <div class="text-xs text-slate-500 font-semibold uppercase">Total Vendido Hoy</div>
+                <div id="stat-today-total" class="text-2xl font-bold text-blue-600 mt-1">0.00</div>
+                <div id="stat-today-count" class="text-xs text-slate-500 mt-1">0 tickets cobrados hoy</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                <div class="text-xs text-slate-500 font-semibold uppercase">Efectivo / Tarjeta Hoy</div>
+                <div id="stat-today-cash" class="text-base font-bold text-amber-600 mt-1">Efec: 0.00</div>
+                <div id="stat-today-card" class="text-xs text-sky-600 font-semibold mt-1">Tarj/Transf: 0.00</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                <div class="text-xs text-slate-500 font-semibold uppercase">Producto Estrella</div>
+                <div id="stat-top-product" class="text-base font-bold text-slate-900 mt-1 truncate">—</div>
+                <div id="stat-top-product-pct" class="text-xs text-emerald-600 font-semibold mt-1">0% del volumen</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                <div class="text-xs text-slate-500 font-semibold uppercase">Sin Movimiento (0 Ventas)</div>
+                <div id="stat-zero-count" class="text-2xl font-bold text-rose-600 mt-1">0</div>
+                <div id="stat-zero-names" class="text-xs text-slate-500 mt-1 truncate">Todos se venden</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- REPORTE MENSUAL CON SELECCIÓN DE MES E IMPRESIÓN -->
+          <div class="bg-white border border-blue-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="font-bold text-lg text-slate-900">📅 Reporte Mensual Detallado</h2>
+                <p class="text-xs text-slate-500">Consulta e imprime las ventas acumuladas del mes seleccionado.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="month" id="report-month-picker" onchange="calcularReporteMensual()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800" />
+                <button type="button" onclick="imprimirReporteMensual()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+                  🖨️ Imprimir Reporte Mensual
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5">
+                <div class="text-xs text-blue-800 font-bold uppercase">Total Vendido en el Mes</div>
+                <div id="month-total-amount" class="text-2xl font-bold text-blue-700 mt-1">0.00</div>
+                <div id="month-total-tickets" class="text-xs text-blue-700 mt-1">0 tickets cobrados</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                <div class="text-xs text-slate-500 font-bold uppercase">Efectivo del Mes</div>
+                <div id="month-cash-amount" class="text-xl font-bold text-amber-600 mt-1">0.00</div>
+                <div class="text-xs text-slate-500 mt-1">Cobros en efectivo</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                <div class="text-xs text-slate-500 font-bold uppercase">Tarjeta / Transferencia Mes</div>
+                <div id="month-card-amount" class="text-xl font-bold text-sky-600 mt-1">0.00</div>
+                <div class="text-xs text-slate-500 mt-1">Pagos electrónicos</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- REPORTE INDIVIDUAL POR EMPLEADO -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="font-bold text-base text-slate-900">👤 Reporte Individual por Empleado (Hoy, Mes y Acumulado)</h2>
+                <p class="text-xs text-slate-500">Resumen exacto de lo que cobró cada empleado bajo su usuario y PIN.</p>
+              </div>
+              <select id="report-emp-filter" onchange="filtrarHistorialPorEmpleado()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-700">
+                <option value="ALL">Todos los empleados</option>
+              </select>
+            </div>
+            <div id="employee-sales-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <div class="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm">
+            <h2 class="font-bold text-base text-slate-900 mb-2">📈 Qué se está vendiendo y qué NO se vende (Porcentajes)</h2>
+            <p id="business-insight-text" class="text-sm text-slate-600 leading-relaxed mb-4">Analizando movimientos...</p>
+            <div id="product-volume-bars" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm overflow-x-auto">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-bold text-lg text-slate-900">Historial de Tickets Cobrados</h2>
+              <span id="historial-filter-label" class="text-xs font-semibold text-blue-700"></span>
+            </div>
+            <table class="w-full text-left text-sm">
+              <thead class="text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="pb-2">Ticket #</th>
+                  <th class="pb-2">Fecha</th>
+                  <th class="pb-2">Atendió</th>
+                  <th class="pb-2">Método</th>
+                  <th class="pb-2 text-right">Total</th>
+                  <th class="pb-2 text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="sales-table-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: AUDITORÍA -->
+        <section id="tab-auditoria" class="tab-section hidden space-y-4">
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm overflow-x-auto">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="font-bold text-lg text-slate-900">🛡️ Bitácora de Auditoría (Eliminaciones y Cambios)</h2>
+                <p class="text-xs text-slate-500">Registra automáticamente quién eliminó productos, quitó artículos de un ticket, cambió precios/stock o modificó empleados.</p>
+              </div>
+              <button onclick="loadAuditLogs()" class="bg-slate-100 hover:bg-slate-200 text-blue-700 border border-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg">↻ Actualizar</button>
+            </div>
+            <table class="w-full text-left text-sm">
+              <thead class="text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="pb-2">Fecha y Hora</th>
+                  <th class="pb-2">Usuario</th>
+                  <th class="pb-2">Acción</th>
+                  <th class="pb-2">Detalle</th>
+                </tr>
+              </thead>
+              <tbody id="audit-table-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 5: EQUIPO / PINs -->
+        <section id="tab-equipo" class="tab-section hidden space-y-4">
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <h2 class="font-bold text-lg text-slate-900 mb-1">Agregar Empleado, Foto y Rol</h2>
+            <p class="text-xs text-slate-500 mb-4">Los <strong>Cajeros</strong> solo pueden cobrar en Caja POS y sacar su reporte individual. Los <strong>Gerentes</strong> tienen control total.</p>
+            <form id="employee-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-center">
+              <input type="text" id="emp-name" required placeholder="Nombre del empleado *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+              <select id="emp-role" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900">
+                <option value="cajero">Cajero (Solo Caja POS)</option>
+                <option value="gerente">Gerente (Acceso Total)</option>
+              </select>
+              <input type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" id="emp-pin" required placeholder="PIN (4-6 números) *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+              <label class="bg-slate-50 border border-dashed border-slate-400 hover:border-blue-600 rounded-xl px-3 py-2 text-xs text-slate-700 cursor-pointer text-center truncate font-medium">
+                <span id="emp-photo-label">📷 Elegir foto (opcional)</span>
+                <input type="file" id="emp-photo-file" accept="image/*" class="hidden" onchange="previewEmpFile(this)" />
+              </label>
+              <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl shadow-sm">+ Guardar Empleado</button>
+            </form>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm overflow-x-auto">
+            <h2 class="font-bold text-lg text-slate-900 mb-3">Personal Registrado</h2>
+            <table class="w-full text-left text-sm">
+              <thead class="text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="pb-2">Foto</th>
+                  <th class="pb-2">Nombre</th>
+                  <th class="pb-2">Rol / Permisos</th>
+                  <th class="pb-2">PIN</th>
+                  <th class="pb-2 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="employees-table-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 6: MI COMERCIO -->
+        <section id="tab-comercio" class="tab-section hidden">
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 max-w-xl shadow-sm">
+            <h2 class="font-bold text-lg text-slate-900 mb-4">Ubicación y Datos de tu Comercio</h2>
+            <form id="business-form" class="space-y-4">
+              <div>
+                <label class="block text-xs text-slate-600 font-semibold mb-1">Nombre del Negocio</label>
+                <input type="text" id="biz-name" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-600 font-semibold mb-1">Símbolo de Moneda</label>
+                  <input type="text" id="biz-currency" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-600 font-semibold mb-1">NIT / ID Tributario</label>
+                  <input type="text" id="biz-nit" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 font-semibold mb-1">Dirección</label>
+                <input type="text" id="biz-address" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-600 font-semibold mb-1">Teléfono</label>
+                <input type="text" id="biz-phone" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900" />
+              </div>
+              <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-xl shadow-sm">Guardar Datos</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <!-- MODAL DE PREVISUALIZACIÓN DE TICKET -->
-  <div id="ticket-preview-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 w-full max-w-md max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">📄 Recibo de Venta</h3>
-        <button onclick="cerrarTicketPreview()" class="text-slate-400 hover:text-white text-lg">✕</button>
+  <div id="ticket-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">📄 Recibo de Venta</h3>
+        <button onclick="cerrarTicketPreview()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
       </div>
 
-      <div class="overflow-y-auto flex-1 bg-white text-slate-950 p-4 rounded-xl font-mono text-sm shadow-inner" id="ticket-preview-content"></div>
+      <div class="overflow-y-auto flex-1 bg-slate-50 border border-slate-200 text-slate-950 p-4 rounded-xl font-mono text-sm shadow-inner" id="ticket-preview-content"></div>
 
-      <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-800">
-        <button onclick="imprimirTicketFisico()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+      <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-200">
+        <button onclick="imprimirTicketFisico()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5 shadow-sm">
           🖨️ Imprimir Ticket
         </button>
-        <button onclick="enviarTicketWhatsApp()" class="bg-green-600 hover:bg-green-500 text-white font-bold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+        <button onclick="enviarTicketWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5 shadow-sm">
           💬 WhatsApp
         </button>
-        <button onclick="enviarTicketSMSAction()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+        <button onclick="enviarTicketSMSAction()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5 shadow-sm">
           📱 Enviar SMS
         </button>
-        <button onclick="copiarTicketAlPortapapeles()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+        <button onclick="copiarTicketAlPortapapeles()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
           📋 Copiar Texto
         </button>
       </div>
-      <button onclick="cerrarTicketPreview()" class="w-full mt-2 bg-slate-950 hover:bg-slate-800 text-slate-400 py-2 rounded-xl text-xs font-semibold">
+      <button onclick="cerrarTicketPreview()" class="w-full mt-2 bg-slate-100 hover:bg-slate-200 text-slate-600 py-2 rounded-xl text-xs font-semibold">
         Cerrar Ventana
       </button>
     </div>
   </div>
 
+  <!-- ÁREA EXCLUSIVA PARA IMPRESIÓN TÉRMICA -->
   <div id="ticket-impresion" class="hidden"></div>
 
   <script>
@@ -503,6 +796,344 @@
     let pendingEmpPhotoBase64 = null;
     let moneda = 'Q';
     let resumenHoyCache = { totalHoy: 0, ticketsHoy: 0, efectivoHoy: 0, otrosHoy: 0 };
+    let resumenMesCache = { mesLabel: '', totalMes: 0, ticketsMes: 0, efectivoMes: 0, otrosMes: 0, porEmpleado: {} };
+    let ventasCache = [];
+    let miReporteImpresionHtml = '';
+
+    // ESTADO DE CARPETAS Y VISTAS DEL POS
+    let selectedPosFolder = 'ALL';
+    let posViewMode = 'folders';
+
+    const DEFAULT_FOLDERS = [
+      { name: 'Bebidas y Sodas', icon: '🥤', badge: 'bg-sky-50 text-sky-700 border-sky-200', accent: 'border-t-sky-500' },
+      { name: 'Golosinas', icon: '🍬', badge: 'bg-pink-50 text-pink-700 border-pink-200', accent: 'border-t-pink-500' },
+      { name: 'Snacks', icon: '🍿', badge: 'bg-amber-50 text-amber-700 border-amber-200', accent: 'border-t-amber-500' },
+      { name: 'Ice Creams', icon: '🍦', badge: 'bg-purple-50 text-purple-700 border-purple-200', accent: 'border-t-purple-500' },
+      { name: 'Alcohol', icon: '🍺', badge: 'bg-orange-50 text-orange-700 border-orange-200', accent: 'border-t-orange-500' },
+      { name: 'General', icon: '📦', badge: 'bg-slate-100 text-slate-700 border-slate-300', accent: 'border-t-blue-500' }
+    ];
+
+    // FUNCIONES DE COBRO RÁPIDO / ARTÍCULO SIN INVENTARIO
+    function abrirModalCobroRapido() {
+      document.getElementById('custom-item-name').value = '';
+      document.getElementById('custom-item-price').value = '';
+      document.getElementById('custom-item-qty').value = '1';
+      document.getElementById('lbl-custom-price').textContent = `Precio Unitario (${moneda}) *`;
+      document.getElementById('custom-item-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('custom-item-name').focus(), 100);
+    }
+
+    function cerrarModalCobroRapido() {
+      document.getElementById('custom-item-modal').classList.add('hidden');
+    }
+
+    document.getElementById('custom-item-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById('custom-item-name').value.trim() || 'Artículo Varios';
+      const precio = parseFloat(document.getElementById('custom-item-price').value);
+      const cantidad = parseInt(document.getElementById('custom-item-qty').value, 10) || 1;
+
+      if (isNaN(precio) || precio <= 0) {
+        return alert('Ingresa un precio válido mayor a 0.');
+      }
+
+      cart.push({
+        id: 'custom-' + Date.now(),
+        nombre,
+        precio_venta: precio,
+        qty: cantidad,
+        esLibre: true
+      });
+
+      renderCart();
+      cerrarModalCobroRapido();
+    });
+
+    function toggleSidebar(forceState) {
+      const sidebar = document.getElementById('left-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const isOpen = !sidebar.classList.contains('-translate-x-full');
+      const nextState = typeof forceState === 'boolean' ? forceState : !isOpen;
+      if (nextState) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function ejecutarImpresionSegura(htmlContenido) {
+      const ticketDiv = document.getElementById('ticket-impresion');
+      ticketDiv.innerHTML = htmlContenido;
+      ticketDiv.classList.remove('hidden');
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          ticketDiv.classList.add('hidden');
+        }, 500);
+      }, 150);
+    }
+
+    function getFolderMeta(catName) {
+      const clean = (catName || 'General').trim();
+      const found = DEFAULT_FOLDERS.find(f => f.name.toLowerCase() === clean.toLowerCase());
+      if (found) return found;
+      if (clean.toLowerCase().includes('bebid') || clean.toLowerCase().includes('soda')) return { ...DEFAULT_FOLDERS[0], name: clean };
+      if (clean.toLowerCase().includes('golosin') || clean.toLowerCase().includes('dulce')) return { ...DEFAULT_FOLDERS[1], name: clean };
+      if (clean.toLowerCase().includes('snack') || clean.toLowerCase().includes('botan')) return { ...DEFAULT_FOLDERS[2], name: clean };
+      if (clean.toLowerCase().includes('ice') || clean.toLowerCase().includes('helad')) return { ...DEFAULT_FOLDERS[3], name: clean };
+      if (clean.toLowerCase().includes('alcohol') || clean.toLowerCase().includes('cervez')) return { ...DEFAULT_FOLDERS[4], name: clean };
+      return { name: clean, icon: '📁', badge: 'bg-blue-50 text-blue-700 border-blue-200', accent: 'border-t-blue-500' };
+    }
+
+    function getAllFoldersList() {
+      const map = new Map();
+      DEFAULT_FOLDERS.forEach(f => map.set(f.name.toLowerCase(), f.name));
+      products.forEach(p => {
+        const c = (p.categoria || 'General').trim();
+        if (!map.has(c.toLowerCase())) map.set(c.toLowerCase(), c);
+      });
+      return Array.from(map.values());
+    }
+
+    function setPosViewMode(mode) {
+      posViewMode = mode;
+      const btnF = document.getElementById('btn-view-folders');
+      const btnC = document.getElementById('btn-view-columns');
+      if (mode === 'folders') {
+        btnF.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition';
+        btnC.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        document.getElementById('pos-folders-bar').classList.remove('hidden');
+        document.getElementById('pos-products-grid').classList.remove('hidden');
+        document.getElementById('pos-columns-container').classList.add('hidden');
+      } else {
+        btnC.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition';
+        btnF.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        document.getElementById('pos-folders-bar').classList.add('hidden');
+        document.getElementById('pos-products-grid').classList.add('hidden');
+        document.getElementById('pos-columns-container').classList.remove('hidden');
+      }
+      renderPosProducts();
+    }
+
+    function selectPosFolder(folderName) {
+      selectedPosFolder = folderName;
+      renderPosFoldersBar();
+      renderPosProducts();
+    }
+
+    function renderPosFoldersBar() {
+      const container = document.getElementById('folder-buttons-container');
+      if (!container) return;
+      const folders = getAllFoldersList();
+      container.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      const isAll = selectedPosFolder === 'ALL';
+      allBtn.className = `px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${isAll ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'}`;
+      allBtn.innerHTML = `<span>🗂️</span> <span>Todos (${products.length})</span>`;
+      allBtn.onclick = () => selectPosFolder('ALL');
+      container.appendChild(allBtn);
+
+      folders.forEach(folderName => {
+        const meta = getFolderMeta(folderName);
+        const count = products.filter(p => (p.categoria || 'General').trim().toLowerCase() === folderName.toLowerCase()).length;
+        const isSelected = selectedPosFolder.toLowerCase() === folderName.toLowerCase();
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${isSelected ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'}`;
+        btn.innerHTML = `<span>${meta.icon}</span> <span>${folderName}</span> <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isSelected ? 'bg-blue-700 text-white' : 'bg-slate-200 text-slate-600'}">${count}</span>`;
+        btn.onclick = () => selectPosFolder(folderName);
+        container.appendChild(btn);
+      });
+
+      const invFilter = document.getElementById('inv-filter-folder');
+      if (invFilter) {
+        const prevVal = invFilter.value;
+        invFilter.innerHTML = '<option value="ALL">📁 Ver todas las carpetas</option>';
+        folders.forEach(f => {
+          const opt = document.createElement('option');
+          opt.value = f;
+          opt.textContent = `${getFolderMeta(f).icon} ${f}`;
+          invFilter.appendChild(opt);
+        });
+        if (prevVal) invFilter.value = prevVal;
+      }
+
+      const dataList = document.getElementById('category-suggestions');
+      if (dataList) {
+        dataList.innerHTML = folders.map(f => `<option value="${f}">`).join('');
+      }
+    }
+
+    // REPORTE INDIVIDUAL DEL EMPLEADO ACTIVO
+    async function abrirMiReporte() {
+      if (!activeEmployee || !currentBusiness) return;
+      document.getElementById('my-rep-avatar').innerHTML = getAvatarHtml(activeEmployee, 'w-10 h-10');
+      document.getElementById('my-rep-title').textContent = `Reporte Individual: ${activeEmployee.nombre}`;
+      document.getElementById('my-rep-subtitle').textContent = `Rol: ${activeEmployee.rol.toUpperCase()} · Fecha: ${new Date().toLocaleDateString()}`;
+      document.getElementById('employee-report-modal').classList.remove('hidden');
+
+      const body = document.getElementById('my-rep-body');
+      body.innerHTML = '<p class="text-center text-slate-400 py-8 text-sm">Calculando tus ventas y movimientos del día...</p>';
+
+      try {
+        const { data: salesData } = await sb
+          .from('ventas')
+          .select('*')
+          .eq('comercio_id', currentBusiness.id)
+          .eq('empleado_nombre', activeEmployee.nombre)
+          .order('fecha', { ascending: false })
+          .limit(200);
+
+        const misVentas = salesData || [];
+        const hoyStr = new Date().toLocaleDateString();
+        const ventasHoy = misVentas.filter(v => new Date(v.fecha).toLocaleDateString() === hoyStr);
+
+        let totalHoy = 0;
+        let efecHoy = 0;
+        let otrosHoy = 0;
+        ventasHoy.forEach(v => {
+          const m = Number(v.total);
+          totalHoy += m;
+          if (v.metodo_pago === 'Efectivo') efecHoy += m;
+          else otrosHoy += m;
+        });
+
+        const hoyIds = ventasHoy.map(v => v.id);
+        let prodAgrupados = {};
+        if (hoyIds.length > 0) {
+          const { data: dets } = await sb
+            .from('detalle_ventas')
+            .select('nombre_producto, cantidad, subtotal')
+            .in('venta_id', hoyIds);
+
+          (dets || []).forEach(d => {
+            if (!prodAgrupados[d.nombre_producto]) {
+              prodAgrupados[d.nombre_producto] = { nombre: d.nombre_producto, qty: 0, total: 0 };
+            }
+            prodAgrupados[d.nombre_producto].qty += Number(d.cantidad);
+            prodAgrupados[d.nombre_producto].total += Number(d.subtotal);
+          });
+        }
+        const listaProds = Object.values(prodAgrupados).sort((a, b) => b.qty - a.qty);
+
+        const { data: logsData } = await sb
+          .from('bitacora_acciones')
+          .select('*')
+          .eq('comercio_id', currentBusiness.id)
+          .ilike('empleado_nombre', `${activeEmployee.nombre}%`)
+          .order('fecha', { ascending: false })
+          .limit(50);
+
+        const misAccionesHoy = (logsData || []).filter(l => new Date(l.fecha).toLocaleDateString() === hoyStr);
+
+        body.innerHTML = `
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
+              <div class="text-[11px] font-bold text-blue-800 uppercase">Total Vendido Hoy</div>
+              <div class="text-xl font-bold text-blue-700 mt-0.5">${moneda} ${totalHoy.toFixed(2)}</div>
+              <div class="text-[11px] text-blue-700">${ventasHoy.length} ticket(s)</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+              <div class="text-[11px] font-bold text-amber-800 uppercase">Efectivo Cobrado</div>
+              <div class="text-xl font-bold text-amber-700 mt-0.5">${moneda} ${efecHoy.toFixed(2)}</div>
+              <div class="text-[11px] text-amber-700">Para entregar en caja</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+              <div class="text-[11px] font-bold text-emerald-800 uppercase">Tarjeta / Transf.</div>
+              <div class="text-xl font-bold text-emerald-700 mt-0.5">${moneda} ${otrosHoy.toFixed(2)}</div>
+              <div class="text-[11px] text-emerald-700">Pagos electrónicos</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <h4 class="text-xs font-bold uppercase text-slate-600 mb-2">📦 Productos que vendiste hoy (${listaProds.length})</h4>
+            ${listaProds.length === 0
+              ? '<p class="text-xs text-slate-400">Aún no has cobrado productos hoy.</p>'
+              : `<div class="space-y-1.5 max-h-40 overflow-y-auto">
+                  ${listaProds.map(p => `
+                    <div class="flex justify-between items-center text-xs bg-white border border-slate-200 px-3 py-1.5 rounded-lg">
+                      <span class="font-semibold text-slate-800">${p.qty}x ${p.nombre}</span>
+                      <span class="font-bold text-blue-600">${moneda} ${p.total.toFixed(2)}</span>
+                    </div>
+                  `).join('')}
+                </div>`
+            }
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <h4 class="text-xs font-bold uppercase text-slate-600 mb-2">🧾 Tus Tickets Cobrados Hoy (${ventasHoy.length})</h4>
+            ${ventasHoy.length === 0
+              ? '<p class="text-xs text-slate-400">Sin tickets cobrados hoy.</p>'
+              : `<div class="space-y-1.5 max-h-40 overflow-y-auto">
+                  ${ventasHoy.map(v => `
+                    <div class="flex justify-between items-center text-xs bg-white border border-slate-200 px-3 py-1.5 rounded-lg">
+                      <div>
+                        <span class="font-bold text-slate-900">#${v.numero_ticket || v.id?.substring(0, 8)}</span>
+                        <span class="text-slate-400 ml-1.5">${new Date(v.fecha).toLocaleTimeString()} · ${v.metodo_pago}</span>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <span class="font-bold text-blue-600">${moneda} ${Number(v.total).toFixed(2)}</span>
+                        <button type="button" onclick="cerrarMiReporte(); reimprimirTicketDesdeHistorial('${v.id}')" class="text-blue-700 font-semibold hover:underline">Ver</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>`
+            }
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <h4 class="text-xs font-bold uppercase text-slate-600 mb-2">🛡️ Acciones y Movimientos Realizados Hoy (${misAccionesHoy.length})</h4>
+            ${misAccionesHoy.length === 0
+              ? '<p class="text-xs text-slate-400">Sin cancelaciones ni modificaciones registradas hoy.</p>'
+              : `<div class="space-y-1.5 max-h-32 overflow-y-auto">
+                  ${misAccionesHoy.map(a => `
+                    <div class="text-xs bg-white border border-slate-200 px-3 py-1.5 rounded-lg">
+                      <span class="font-bold text-amber-700">${a.accion}:</span>
+                      <span class="text-slate-600">${a.detalle || ''}</span>
+                      <span class="text-[10px] text-slate-400 block">${new Date(a.fecha).toLocaleTimeString()}</span>
+                    </div>
+                  `).join('')}
+                </div>`
+            }
+          </div>
+        `;
+
+        miReporteImpresionHtml = `
+          <div style="text-align:center; font-family: monospace;">
+            <strong>${currentBusiness.nombre_negocio}</strong><br/>
+            CORTE INDIVIDUAL DE EMPLEADO<br/>
+            Empleado: <strong>${activeEmployee.nombre}</strong> (${activeEmployee.rol.toUpperCase()})<br/>
+            Fecha: ${new Date().toLocaleString()}
+          </div>
+          <hr style="border-top: 1px dashed #000;"/>
+          <div style="font-family: monospace;">Tickets cobrados: <strong>${ventasHoy.length}</strong></div>
+          <div style="font-family: monospace;">Efectivo cobrado: <strong>${moneda} ${efecHoy.toFixed(2)}</strong></div>
+          <div style="font-family: monospace;">Tarjeta / Transf.: <strong>${moneda} ${otrosHoy.toFixed(2)}</strong></div>
+          <div style="font-family: monospace; font-size:14px; margin-top:4px;"><strong>TOTAL VENDIDO: ${moneda} ${totalHoy.toFixed(2)}</strong></div>
+          <hr style="border-top: 1px dashed #000;"/>
+          <div style="font-family: monospace;"><strong>PRODUCTOS VENDIDOS:</strong></div>
+          ${listaProds.length === 0 ? '<div style="font-family: monospace;">Ninguno</div>' : listaProds.map(p => `<div style="font-family: monospace;">${p.qty}x ${p.nombre} - ${moneda} ${p.total.toFixed(2)}</div>`).join('')}
+          <hr style="border-top: 1px dashed #000;"/>
+          <div style="font-family: monospace;">Acciones/Cambios hoy: <strong>${misAccionesHoy.length}</strong></div>
+          <div style="text-align:center; margin-top:10px; font-family: monospace;">Firma: ______________________</div>
+        `;
+      } catch (err) {
+        body.innerHTML = `<p class="text-center text-rose-600 text-xs py-6">Error al cargar tu reporte: ${err.message}</p>`;
+      }
+    }
+
+    function cerrarMiReporte() {
+      document.getElementById('employee-report-modal').classList.add('hidden');
+    }
+
+    function imprimirMiReporteIndividual() {
+      if (!miReporteImpresionHtml) return;
+      ejecutarImpresionSegura(miReporteImpresionHtml);
+    }
 
     async function logAudit(accion, detalle) {
       if (!currentBusiness) return;
@@ -539,10 +1170,10 @@
           const esEliminacion = item.accion.toLowerCase().includes('elimin') || item.accion.toLowerCase().includes('quit') || item.accion.toLowerCase().includes('limpi');
           const tr = document.createElement('tr');
           tr.innerHTML = `
-            <td class="py-2.5 text-slate-400 text-xs">${new Date(item.fecha).toLocaleString()}</td>
-            <td class="py-2.5 font-medium text-white">${item.empleado_nombre}</td>
-            <td class="py-2.5"><span class="px-2 py-0.5 rounded text-xs font-semibold ${esEliminacion ? 'bg-rose-950 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${item.accion}</span></td>
-            <td class="py-2.5 text-slate-300 text-xs">${item.detalle || ''}</td>
+            <td class="py-2.5 text-slate-500 text-xs">${new Date(item.fecha).toLocaleString()}</td>
+            <td class="py-2.5 font-semibold text-slate-900">${item.empleado_nombre}</td>
+            <td class="py-2.5"><span class="px-2 py-0.5 rounded text-xs font-semibold ${esEliminacion ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${item.accion}</span></td>
+            <td class="py-2.5 text-slate-600 text-xs">${item.detalle || ''}</td>
           `;
           tbody.appendChild(tr);
         });
@@ -581,13 +1212,19 @@
 
     function getAvatarHtml(emp, sizeClass = 'w-9 h-9') {
       if (emp && emp.foto_url) {
-        return `<img src="${emp.foto_url}" alt="${emp.nombre}" class="${sizeClass} rounded-full object-cover border border-emerald-500/40 shrink-0" />`;
+        return `<img src="${emp.foto_url}" alt="${emp.nombre}" class="${sizeClass} rounded-full object-cover border border-blue-300 shrink-0" />`;
       }
       const initial = emp && emp.nombre ? emp.nombre.charAt(0).toUpperCase() : '?';
-      return `<div class="${sizeClass} rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-emerald-400 shrink-0">${initial}</div>`;
+      return `<div class="${sizeClass} rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center font-bold text-blue-700 shrink-0">${initial}</div>`;
     }
 
     async function init() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const monthPicker = document.getElementById('report-month-picker');
+      if (monthPicker) monthPicker.value = `${yyyy}-${mm}`;
+
       try {
         const { data: { session } } = await sb.auth.getSession();
         if (session) {
@@ -633,7 +1270,6 @@
       location.reload();
     });
 
-    // COMPROBAR SI EL CLIENTE TIENE UN COMERCIO CREADO (ONBOARDING)
     async function checkBusinessOnboarding() {
       try {
         const { data, error } = await sb.from('comercios').select('*').eq('user_id', currentUser.id).limit(1);
@@ -642,7 +1278,6 @@
           moneda = currentBusiness.moneda || 'Q';
           await bootApp();
         } else {
-          // No tiene comercio: Mostrar pantalla de Onboarding para nuevo cliente
           document.getElementById('onboarding-screen').classList.remove('hidden');
         }
       } catch (e) {
@@ -720,6 +1355,7 @@
       const { data } = await sb.from('empleados').select('*').eq('comercio_id', currentBusiness.id).eq('activo', true).order('created_at');
       employees = data || [];
       renderEmployeesTable();
+      document.getElementById('dash-emp-count').textContent = employees.length;
     }
 
     function lockScreen() {
@@ -738,12 +1374,12 @@
         const isSel = selectedEmployeeForPin && selectedEmployeeForPin.id === emp.id;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `p-2.5 rounded-xl border text-left transition flex items-center gap-2.5 ${isSel ? 'bg-emerald-600/20 border-emerald-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-600'}`;
+        btn.className = `p-2.5 rounded-xl border text-left transition flex items-center gap-2.5 ${isSel ? 'bg-blue-50 border-blue-500 text-slate-900 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300'}`;
         btn.innerHTML = `
           ${getAvatarHtml(emp, 'w-9 h-9')}
           <div class="min-w-0">
             <div class="font-bold text-sm truncate">${emp.nombre}</div>
-            <div class="text-[11px] uppercase ${emp.rol === 'gerente' ? 'text-amber-400' : 'text-slate-400'}">${emp.rol}</div>
+            <div class="text-[11px] font-semibold uppercase ${emp.rol === 'gerente' ? 'text-amber-600' : 'text-slate-500'}">${emp.rol}</div>
           </div>
         `;
         btn.onclick = () => {
@@ -894,12 +1530,12 @@
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td class="py-2.5">${getAvatarHtml(emp, 'w-10 h-10')}</td>
-          <td class="py-2.5 font-medium text-white">${emp.nombre}</td>
-          <td class="py-2.5"><span class="px-2 py-0.5 rounded text-xs font-semibold ${emp.rol === 'gerente' ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-300'}">${emp.rol.toUpperCase()}</span></td>
+          <td class="py-2.5 font-semibold text-slate-900">${emp.nombre}</td>
+          <td class="py-2.5"><span class="px-2 py-0.5 rounded text-xs font-bold ${emp.rol === 'gerente' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-700 border border-slate-200'}">${emp.rol.toUpperCase()}</span></td>
           <td class="py-2.5 text-slate-400">••••</td>
           <td class="py-2.5 text-right space-x-3">
-            <button onclick="changeEmployeePhoto('${emp.id}')" class="text-emerald-400 hover:underline text-xs">Cambiar Foto</button>
-            <button onclick="deleteEmployee('${emp.id}')" class="text-rose-400 hover:underline text-xs">Eliminar</button>
+            <button onclick="changeEmployeePhoto('${emp.id}')" class="text-blue-600 font-semibold hover:underline text-xs">Cambiar Foto</button>
+            <button onclick="deleteEmployee('${emp.id}')" class="text-rose-600 font-semibold hover:underline text-xs">Eliminar</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -925,11 +1561,13 @@
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
       document.querySelectorAll('.nav-btn').forEach(b => {
         const active = b.dataset.tab === tabName;
+        const isMgr = b.classList.contains('manager-only');
         b.className = active
-          ? 'nav-btn bg-emerald-600 text-white px-3.5 py-2 rounded-xl text-sm font-medium'
-          : `nav-btn ${b.classList.contains('manager-only') ? 'manager-only' : ''} bg-slate-800 text-slate-300 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium`;
+          ? `nav-btn ${isMgr ? 'manager-only' : ''} w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-blue-50 text-blue-700`
+          : `nav-btn ${isMgr ? 'manager-only' : ''} w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100`;
       });
-      if (tabName === 'ventas') loadSales();
+      toggleSidebar(false);
+      if (tabName === 'ventas' || tabName === 'dashboard') loadSales();
       if (tabName === 'auditoria') loadAuditLogs();
     }
 
@@ -958,8 +1596,24 @@
     async function loadProducts() {
       const { data } = await sb.from('productos').select('*').eq('comercio_id', currentBusiness.id).order('nombre');
       products = data || [];
+      renderPosFoldersBar();
       renderPosProducts();
       renderInventoryTable();
+
+      document.getElementById('dash-products-count').textContent = products.length;
+      const bajos = products.filter(p => Number(p.stock_actual) <= 5);
+      document.getElementById('dash-low-stock').textContent = `${bajos.length} con stock bajo (≤5)`;
+      const lowList = document.getElementById('dash-low-stock-list');
+      if (bajos.length === 0) {
+        lowList.innerHTML = '<p class="text-xs text-slate-400">Todo el inventario tiene buen nivel.</p>';
+      } else {
+        lowList.innerHTML = bajos.map(p => `
+          <div class="flex justify-between items-center text-xs bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">
+            <span class="font-semibold text-slate-800">${p.nombre} <span class="text-slate-500">(${p.categoria || 'General'})</span></span>
+            <span class="font-bold text-rose-600">Quedan ${p.stock_actual}</span>
+          </div>
+        `).join('');
+      }
     }
 
     document.getElementById('product-form').addEventListener('submit', async (e) => {
@@ -975,7 +1629,7 @@
       };
       const { error } = await sb.from('productos').insert([nuevo]);
       if (error) return alert('Error al guardar: ' + error.message);
-      await logAudit('Agregó producto', `${nuevo.nombre} (Precio: ${moneda} ${nuevo.precio_venta.toFixed(2)}, Stock: ${nuevo.stock_actual})`);
+      await logAudit('Agregó producto', `${nuevo.nombre} en carpeta ${nuevo.categoria} (Precio: ${moneda} ${nuevo.precio_venta.toFixed(2)}, Stock: ${nuevo.stock_actual})`);
       document.getElementById('product-form').reset();
       await loadProducts();
     });
@@ -983,15 +1637,18 @@
     async function editProductQuick(id, currentPrice, currentStock) {
       if (activeEmployee?.rol !== 'gerente') return;
       const prod = products.find(p => p.id === id);
+      const newCat = prompt('Carpeta / Categoría:', prod ? (prod.categoria || 'General') : 'General');
+      if (newCat === null) return;
       const newPrice = prompt(`Nuevo precio (${moneda}):`, currentPrice);
       if (newPrice === null) return;
       const newStock = prompt('Nuevo stock:', currentStock);
       if (newStock === null) return;
       await sb.from('productos').update({
+        categoria: newCat.trim() || 'General',
         precio_venta: parseFloat(newPrice),
         stock_actual: parseInt(newStock, 10)
       }).eq('id', id);
-      await logAudit('Editó producto', `${prod ? prod.nombre : id}: Precio ${moneda}${currentPrice} → ${moneda}${newPrice} | Stock ${currentStock} → ${newStock}`);
+      await logAudit('Editó producto', `${prod ? prod.nombre : id}: Carpeta ${newCat} | Precio ${moneda}${currentPrice} → ${moneda}${newPrice} | Stock ${currentStock} → ${newStock}`);
       await loadProducts();
     }
 
@@ -1006,47 +1663,126 @@
 
     function renderInventoryTable() {
       const tbody = document.getElementById('inventory-table-body');
+      const filterFolder = document.getElementById('inv-filter-folder')?.value || 'ALL';
       tbody.innerHTML = '';
-      products.forEach(p => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="py-2.5 font-medium text-white">${p.nombre}</td>
-          <td class="py-2.5 text-slate-400">${p.categoria || 'General'}</td>
-          <td class="py-2.5 text-emerald-400 font-semibold">${moneda} ${Number(p.precio_venta).toFixed(2)}</td>
-          <td class="py-2.5">${p.stock_actual}</td>
-          <td class="py-2.5 text-right space-x-3">
-            <button onclick="editProductQuick('${p.id}', ${p.precio_venta}, ${p.stock_actual})" class="text-amber-400 hover:underline text-xs">Editar</button>
-            <button onclick="deleteProduct('${p.id}')" class="text-rose-400 hover:underline text-xs">Eliminar</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
+      products
+        .filter(p => filterFolder === 'ALL' || (p.categoria || 'General').trim().toLowerCase() === filterFolder.toLowerCase())
+        .forEach(p => {
+          const meta = getFolderMeta(p.categoria);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-2.5 font-semibold text-slate-900">${p.nombre}</td>
+            <td class="py-2.5"><span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${meta.badge}">${meta.icon} ${p.categoria || 'General'}</span></td>
+            <td class="py-2.5 text-blue-600 font-bold">${moneda} ${Number(p.precio_venta).toFixed(2)}</td>
+            <td class="py-2.5 font-medium">${p.stock_actual}</td>
+            <td class="py-2.5 text-right space-x-3">
+              <button onclick="editProductQuick('${p.id}', ${p.precio_venta}, ${p.stock_actual})" class="text-amber-600 font-semibold hover:underline text-xs">Editar</button>
+              <button onclick="deleteProduct('${p.id}')" class="text-rose-600 font-semibold hover:underline text-xs">Eliminar</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
     }
 
     document.getElementById('pos-search').addEventListener('input', renderPosProducts);
 
     function renderPosProducts() {
       const q = document.getElementById('pos-search').value.toLowerCase();
+      const filtered = products.filter(p =>
+        p.nombre.toLowerCase().includes(q) || (p.codigo_barras && p.codigo_barras.toLowerCase().includes(q))
+      );
+
+      if (posViewMode === 'columns') {
+        const colsContainer = document.getElementById('pos-columns-container');
+        colsContainer.innerHTML = '';
+        const folders = getAllFoldersList();
+
+        folders.forEach(folderName => {
+          const folderProducts = filtered.filter(p => (p.categoria || 'General').trim().toLowerCase() === folderName.toLowerCase());
+          if (q && folderProducts.length === 0) return;
+
+          const meta = getFolderMeta(folderName);
+          const col = document.createElement('div');
+          col.className = `bg-white border border-slate-200 border-t-4 ${meta.accent} rounded-2xl p-3 shadow-sm`;
+          col.innerHTML = `
+            <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+              <div class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                <span>${meta.icon}</span>
+                <span>${folderName}</span>
+              </div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${folderProducts.length}</span>
+            </div>
+            <div class="space-y-1.5 max-h-80 overflow-y-auto" id="col-list-${folderName.replace(/\s+/g, '-')}"></div>
+          `;
+          colsContainer.appendChild(col);
+
+          const listDiv = col.querySelector('div:last-child');
+          if (folderProducts.length === 0) {
+            listDiv.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Sin productos aún</p>';
+          } else {
+            folderProducts.forEach(p => {
+              const itemBtn = document.createElement('button');
+              itemBtn.type = 'button';
+              itemBtn.className = 'w-full flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-left transition';
+              itemBtn.innerHTML = `
+                <div class="min-w-0 pr-2">
+                  <div class="font-semibold text-xs text-slate-900 truncate">${p.nombre}</div>
+                  <div class="text-[11px] text-slate-500">Stock: ${p.stock_actual}</div>
+                </div>
+                <span class="font-bold text-xs text-blue-600 shrink-0">${moneda} ${Number(p.precio_venta).toFixed(2)}</span>
+              `;
+              itemBtn.onclick = () => addToCart(p);
+              listDiv.appendChild(itemBtn);
+            });
+          }
+        });
+        return;
+      }
+
       const grid = document.getElementById('pos-products-grid');
       grid.innerHTML = '';
-      products
-        .filter(p => p.nombre.toLowerCase().includes(q) || (p.codigo_barras && p.codigo_barras.toLowerCase().includes(q)))
-        .forEach(p => {
-          const card = document.createElement('button');
-          card.className = 'bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-2xl p-3.5 text-left transition flex flex-col justify-between';
-          card.innerHTML = `
-            <div>
-              <div class="text-xs text-slate-400">${p.categoria || 'General'}</div>
-              <div class="font-bold text-white mt-0.5">${p.nombre}</div>
-            </div>
-            <div class="mt-3 flex items-center justify-between">
-              <span class="text-emerald-400 font-bold">${moneda} ${Number(p.precio_venta).toFixed(2)}</span>
-              <span class="text-xs px-2 py-0.5 rounded bg-slate-950 text-slate-300">Stock: ${p.stock_actual}</span>
-            </div>
-          `;
-          card.onclick = () => addToCart(p);
-          grid.appendChild(card);
-        });
+
+      const byFolder = selectedPosFolder === 'ALL'
+        ? filtered
+        : filtered.filter(p => (p.categoria || 'General').trim().toLowerCase() === selectedPosFolder.toLowerCase());
+
+      const countEl = document.getElementById('active-folder-count');
+      if (countEl) {
+        countEl.textContent = selectedPosFolder === 'ALL'
+          ? `Mostrando todos (${byFolder.length})`
+          : `Carpeta: ${selectedPosFolder} (${byFolder.length})`;
+      }
+
+      if (byFolder.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-8 text-center">
+            <p class="text-slate-500 font-medium text-sm">No hay productos en esta carpeta todavía.</p>
+            <p class="text-xs text-slate-400 mt-1">Puedes agregarlos desde <strong>Inventario y Áreas</strong> o usar el botón <strong>⚡ Cobro Rápido</strong>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      byFolder.forEach(p => {
+        const meta = getFolderMeta(p.categoria);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'bg-white hover:bg-blue-50/40 border border-slate-200 hover:border-blue-400 rounded-2xl p-3.5 text-left transition shadow-sm flex flex-col justify-between';
+        card.innerHTML = `
+          <div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${meta.badge}">
+              ${meta.icon} ${p.categoria || 'General'}
+            </span>
+            <div class="font-bold text-slate-900 mt-2 leading-snug">${p.nombre}</div>
+          </div>
+          <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-blue-600 font-bold text-base">${moneda} ${Number(p.precio_venta).toFixed(2)}</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600">Stock: ${p.stock_actual}</span>
+          </div>
+        `;
+        card.onclick = () => addToCart(p);
+        grid.appendChild(card);
+      });
     }
 
     function addToCart(prod) {
@@ -1054,7 +1790,7 @@
       if (existing) {
         existing.qty += 1;
       } else {
-        cart.push({ ...prod, qty: 1 });
+        cart.push({ ...prod, qty: 1, esLibre: false });
       }
       renderCart();
     }
@@ -1081,7 +1817,7 @@
     function renderCart() {
       const container = document.getElementById('cart-items');
       if (cart.length === 0) {
-        container.innerHTML = '<p class="text-slate-500 text-sm text-center py-6">Agrega productos para cobrar</p>';
+        container.innerHTML = '<p class="text-slate-400 text-sm text-center py-6">Agrega productos para cobrar</p>';
         document.getElementById('cart-total').textContent = `${moneda} 0.00`;
         calculateChange();
         return;
@@ -1092,17 +1828,20 @@
         const sub = item.qty * Number(item.precio_venta);
         total += sub;
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between bg-slate-950 p-2.5 rounded-xl text-sm';
+        row.className = 'flex items-center justify-between bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-sm';
         row.innerHTML = `
           <div>
-            <div class="font-medium text-white">${item.nombre}</div>
-            <div class="text-xs text-slate-400">${moneda} ${Number(item.precio_venta).toFixed(2)} c/u</div>
+            <div class="font-semibold text-slate-900 flex items-center gap-1.5">
+              <span>${item.nombre}</span>
+              ${item.esLibre ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Libre</span>' : ''}
+            </div>
+            <div class="text-xs text-slate-500">${moneda} ${Number(item.precio_venta).toFixed(2)} c/u</div>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded bg-slate-800 text-white">-</button>
-            <span class="font-bold w-5 text-center">${item.qty}</span>
-            <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded bg-slate-800 text-white">+</button>
-            <span class="font-bold text-emerald-400 w-16 text-right">${moneda} ${sub.toFixed(2)}</span>
+            <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded bg-white border border-slate-300 text-slate-700 font-bold">-</button>
+            <span class="font-bold w-5 text-center text-slate-900">${item.qty}</span>
+            <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded bg-white border border-slate-300 text-slate-700 font-bold">+</button>
+            <span class="font-bold text-blue-600 w-16 text-right">${moneda} ${sub.toFixed(2)}</span>
           </div>
         `;
         container.appendChild(row);
@@ -1147,9 +1886,10 @@
         }
         const venta = ventaData[0];
 
+        // Guardar detalles (si es artículo de cobro rápido, producto_id va como null)
         const detalles = cart.map(item => ({
           venta_id: venta.id,
-          producto_id: item.id,
+          producto_id: item.esLibre ? null : item.id,
           nombre_producto: item.nombre,
           cantidad: item.qty,
           precio_unitario: Number(item.precio_venta),
@@ -1161,9 +1901,12 @@
           return;
         }
 
+        // Descontar stock únicamente a los productos que sí son de inventario
         for (const item of cart) {
-          const nuevoStock = Math.max(0, item.stock_actual - item.qty);
-          await sb.from('productos').update({ stock_actual: nuevoStock }).eq('id', item.id);
+          if (!item.esLibre && item.id) {
+            const nuevoStock = Math.max(0, item.stock_actual - item.qty);
+            await sb.from('productos').update({ stock_actual: nuevoStock }).eq('id', item.id);
+          }
         }
 
         ultimoTicket = {
@@ -1228,7 +1971,7 @@
         <div class="text-xs text-slate-600 mb-2 border-b border-dashed border-slate-300 pb-2">
           Ticket #${datos.venta.numero_ticket || datos.venta.id?.substring(0, 8) || 'BORRADOR'}<br/>
           Fecha: ${datos.fecha}<br/>
-          Atendió: ${activeEmployee ? activeEmployee.nombre : 'General'}<br/>
+          Atendió: ${datos.venta.empleado_nombre || (activeEmployee ? activeEmployee.nombre : 'General')}<br/>
           Pago: ${datos.metodo || 'Efectivo'}
         </div>
         <div class="space-y-1 mb-2 border-b border-dashed border-slate-300 pb-2 text-xs">
@@ -1273,9 +2016,7 @@
     function imprimirTicketFisico() {
       if (!ticketActualMostrar) return;
       const ticketCont = document.getElementById('ticket-preview-content').innerHTML;
-      const impDiv = document.getElementById('ticket-impresion');
-      impDiv.innerHTML = ticketCont;
-      window.print();
+      ejecutarImpresionSegura(ticketCont);
     }
 
     async function reimprimirTicketDesdeHistorial(ventaId) {
@@ -1316,7 +2057,7 @@
         .map(i => `* ${i.qty}x ${i.nombre}: ${moneda} ${(i.qty * Number(i.precio_venta)).toFixed(2)}`)
         .join('\n');
 
-      const msg = `*${currentBusiness.nombre_negocio}*\nTicket #${ticketActualMostrar.venta.numero_ticket || ticketActualMostrar.venta.id?.substring(0, 8) || ''}\nFecha: ${ticketActualMostrar.fecha}\nAtendió: ${activeEmployee ? activeEmployee.nombre : 'General'}\n\n${itemsStr}\n\n*TOTAL: ${moneda} ${ticketActualMostrar.total.toFixed(2)}*\nEfectivo: ${moneda} ${ticketActualMostrar.recibido.toFixed(2)}\nVuelto: ${moneda} ${ticketActualMostrar.vuelto.toFixed(2)}\n\n¡Gracias por su compra!`;
+      const msg = `*${currentBusiness.nombre_negocio}*\nTicket #${ticketActualMostrar.venta.numero_ticket || ticketActualMostrar.venta.id?.substring(0, 8) || ''}\nFecha: ${ticketActualMostrar.fecha}\nAtendió: ${ticketActualMostrar.venta.empleado_nombre || (activeEmployee ? activeEmployee.nombre : 'General')}\n\n${itemsStr}\n\n*TOTAL: ${moneda} ${ticketActualMostrar.total.toFixed(2)}*\nEfectivo: ${moneda} ${ticketActualMostrar.recibido.toFixed(2)}\nVuelto: ${moneda} ${ticketActualMostrar.vuelto.toFixed(2)}\n\n¡Gracias por su compra!`;
 
       const numLimpio = telefono.replace(/\D/g, '');
       const url = `https://wa.me/${numLimpio.startsWith('502') ? numLimpio : '502' + numLimpio}?text=${encodeURIComponent(msg)}`;
@@ -1343,7 +2084,7 @@
         .map(i => `${i.qty}x ${i.nombre}: ${moneda} ${(i.qty * Number(i.precio_venta)).toFixed(2)}`)
         .join('\n');
 
-      const msg = `${currentBusiness.nombre_negocio}\nTicket #${ticketActualMostrar.venta.numero_ticket || ticketActualMostrar.venta.id?.substring(0, 8) || ''}\nFecha: ${ticketActualMostrar.fecha}\nAtendió: ${activeEmployee ? activeEmployee.nombre : 'General'}\n\n${itemsStr}\n\nTOTAL: ${moneda} ${ticketActualMostrar.total.toFixed(2)}\nRecibido: ${moneda} ${ticketActualMostrar.recibido.toFixed(2)}\nVuelto: ${moneda} ${ticketActualMostrar.vuelto.toFixed(2)}\n¡Gracias por su compra!`;
+      const msg = `${currentBusiness.nombre_negocio}\nTicket #${ticketActualMostrar.venta.numero_ticket || ticketActualMostrar.venta.id?.substring(0, 8) || ''}\nFecha: ${ticketActualMostrar.fecha}\nAtendió: ${ticketActualMostrar.venta.empleado_nombre || (activeEmployee ? activeEmployee.nombre : 'General')}\n\n${itemsStr}\n\nTOTAL: ${moneda} ${ticketActualMostrar.total.toFixed(2)}\nRecibido: ${moneda} ${ticketActualMostrar.recibido.toFixed(2)}\nVuelto: ${moneda} ${ticketActualMostrar.vuelto.toFixed(2)}\n¡Gracias por su compra!`;
 
       navigator.clipboard.writeText(msg).then(() => {
         alert('📋 Ticket copiado al portapapeles.');
@@ -1353,8 +2094,7 @@
     }
 
     function imprimirCierreDia() {
-      const ticketDiv = document.getElementById('ticket-impresion');
-      ticketDiv.innerHTML = `
+      const html = `
         <div style="text-align:center; font-family: monospace;">
           <strong>${currentBusiness.nombre_negocio}</strong><br/>
           REPORTE DE CIERRE DEL DÍA<br/>
@@ -1366,10 +2106,123 @@
         <div style="font-family: monospace;">Efectivo en caja: <strong>${moneda} ${resumenHoyCache.efectivoHoy.toFixed(2)}</strong></div>
         <div style="font-family: monospace;">Tarjeta / Transf.: <strong>${moneda} ${resumenHoyCache.otrosHoy.toFixed(2)}</strong></div>
         <hr style="border-top: 1px dashed #000;"/>
-        <div style="font-family: monospace;"><strong>TOTAL DEL DÍA: ${moneda} ${resumenHoyCache.totalHoy.toFixed(2)}</strong></div>
+        <div style="font-family: monospace; font-size:14px;"><strong>TOTAL DEL DÍA: ${moneda} ${resumenHoyCache.totalHoy.toFixed(2)}</strong></div>
         <div style="text-align:center;margin-top:8px; font-family: monospace;">--- Fin del Reporte ---</div>
       `;
-      window.print();
+      ejecutarImpresionSegura(html);
+    }
+
+    function calcularReporteMensual() {
+      const picker = document.getElementById('report-month-picker');
+      const val = picker ? picker.value : '';
+      if (!val) return;
+
+      const [yearStr, monthStr] = val.split('-');
+      const targetYear = parseInt(yearStr, 10);
+      const targetMonth = parseInt(monthStr, 10) - 1;
+
+      let totalMes = 0;
+      let ticketsMes = 0;
+      let efectivoMes = 0;
+      let otrosMes = 0;
+      const porEmpleado = {};
+
+      ventasCache.forEach(v => {
+        const d = new Date(v.fecha);
+        if (d.getFullYear() === targetYear && d.getMonth() === targetMonth) {
+          const monto = Number(v.total);
+          totalMes += monto;
+          ticketsMes += 1;
+          if (v.metodo_pago === 'Efectivo') efectivoMes += monto;
+          else otrosMes += monto;
+
+          const emp = v.empleado_nombre || 'General';
+          if (!porEmpleado[emp]) porEmpleado[emp] = { total: 0, tickets: 0 };
+          porEmpleado[emp].total += monto;
+          porEmpleado[emp].tickets += 1;
+        }
+      });
+
+      resumenMesCache = {
+        mesLabel: val,
+        totalMes,
+        ticketsMes,
+        efectivoMes,
+        otrosMes,
+        porEmpleado
+      };
+
+      document.getElementById('month-total-amount').textContent = `${moneda} ${totalMes.toFixed(2)}`;
+      document.getElementById('month-total-tickets').textContent = `${ticketsMes} ticket(s) en ${val}`;
+      document.getElementById('month-cash-amount').textContent = `${moneda} ${efectivoMes.toFixed(2)}`;
+      document.getElementById('month-card-amount').textContent = `${moneda} ${otrosMes.toFixed(2)}`;
+
+      document.getElementById('dash-month-total').textContent = `${moneda} ${totalMes.toFixed(2)}`;
+      document.getElementById('dash-month-tickets').textContent = `${ticketsMes} transacciones (${val})`;
+    }
+
+    function imprimirReporteMensual() {
+      calcularReporteMensual();
+      const desgloseEmp = Object.entries(resumenMesCache.porEmpleado)
+        .map(([nombre, st]) => `<div style="font-family: monospace;">${nombre}: ${moneda} ${st.total.toFixed(2)} (${st.tickets} tks)</div>`)
+        .join('');
+
+      const html = `
+        <div style="text-align:center; font-family: monospace;">
+          <strong>${currentBusiness.nombre_negocio}</strong><br/>
+          REPORTE MENSUAL DE VENTAS<br/>
+          Período: <strong>${resumenMesCache.mesLabel}</strong><br/>
+          Impreso: ${new Date().toLocaleString()}<br/>
+          Por: ${activeEmployee ? activeEmployee.nombre : 'Gerente'}
+        </div>
+        <hr style="border-top: 1px dashed #000;"/>
+        <div style="font-family: monospace;">Tickets del mes: <strong>${resumenMesCache.ticketsMes}</strong></div>
+        <div style="font-family: monospace;">Efectivo mes: <strong>${moneda} ${resumenMesCache.efectivoMes.toFixed(2)}</strong></div>
+        <div style="font-family: monospace;">Tarjeta/Transf: <strong>${moneda} ${resumenMesCache.otrosMes.toFixed(2)}</strong></div>
+        <hr style="border-top: 1px dashed #000;"/>
+        <div style="font-family: monospace; font-size:14px;"><strong>TOTAL MES: ${moneda} ${resumenMesCache.totalMes.toFixed(2)}</strong></div>
+        <hr style="border-top: 1px dashed #000;"/>
+        <div style="font-family: monospace;"><strong>VENTAS POR EMPLEADO:</strong></div>
+        ${desgloseEmp || '<div style="font-family: monospace;">Sin ventas en este mes</div>'}
+        <div style="text-align:center;margin-top:10px; font-family: monospace;">--- Fin Reporte Mensual ---</div>
+      `;
+      ejecutarImpresionSegura(html);
+    }
+
+    function renderSalesRows(ventasFiltradas) {
+      const tbody = document.getElementById('sales-table-body');
+      tbody.innerHTML = '';
+      ventasFiltradas.forEach(v => {
+        const monto = Number(v.total);
+        const fechaVenta = new Date(v.fecha);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2 font-bold text-slate-900">#${v.numero_ticket || v.id?.substring(0, 8) || 'N/A'}</td>
+          <td class="py-2 text-slate-500">${fechaVenta.toLocaleString()}</td>
+          <td class="py-2 font-medium text-slate-700">${v.empleado_nombre || 'General'}</td>
+          <td class="py-2">${v.metodo_pago}</td>
+          <td class="py-2 text-right font-bold text-blue-600">${moneda} ${monto.toFixed(2)}</td>
+          <td class="py-2 text-right">
+            <button onclick="reimprimirTicketDesdeHistorial('${v.id}')" class="text-blue-700 font-semibold hover:underline text-xs bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2 py-1 rounded">
+              👁️ Ver / Imprimir
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filtrarHistorialPorEmpleado() {
+      const selected = document.getElementById('report-emp-filter').value;
+      const labelEl = document.getElementById('historial-filter-label');
+      if (selected === 'ALL') {
+        labelEl.textContent = `Mostrando todos (${ventasCache.length})`;
+        renderSalesRows(ventasCache);
+      } else {
+        const filtradas = ventasCache.filter(v => (v.empleado_nombre || 'General').toLowerCase() === selected.toLowerCase());
+        labelEl.textContent = `Empleado: ${selected} (${filtradas.length} tickets)`;
+        renderSalesRows(filtradas);
+      }
     }
 
     async function loadSales() {
@@ -1379,11 +2232,10 @@
           .select('*')
           .eq('comercio_id', currentBusiness.id)
           .order('fecha', { ascending: false })
-          .limit(100);
+          .limit(500);
 
         const ventas = salesData || [];
-        const tbody = document.getElementById('sales-table-body');
-        tbody.innerHTML = '';
+        ventasCache = ventas;
 
         const hoyStr = new Date().toLocaleDateString();
         let totalHoy = 0;
@@ -1391,34 +2243,100 @@
         let efectivoHoy = 0;
         let otrosHoy = 0;
 
+        const statsPorEmpleado = {};
+        employees.forEach(emp => {
+          statsPorEmpleado[emp.nombre] = {
+            nombre: emp.nombre,
+            rol: emp.rol,
+            pin: emp.pin,
+            foto_url: emp.foto_url,
+            totalHoy: 0,
+            ticketsHoy: 0,
+            totalAcumulado: 0,
+            ticketsAcumulados: 0
+          };
+        });
+
         ventas.forEach(v => {
           const monto = Number(v.total);
           const fechaVenta = new Date(v.fecha);
-          if (fechaVenta.toLocaleDateString() === hoyStr) {
+          const esHoy = fechaVenta.toLocaleDateString() === hoyStr;
+          const empKey = v.empleado_nombre || 'General';
+
+          if (!statsPorEmpleado[empKey]) {
+            statsPorEmpleado[empKey] = {
+              nombre: empKey,
+              rol: 'empleado',
+              pin: '—',
+              foto_url: null,
+              totalHoy: 0,
+              ticketsHoy: 0,
+              totalAcumulado: 0,
+              ticketsAcumulados: 0
+            };
+          }
+
+          statsPorEmpleado[empKey].totalAcumulado += monto;
+          statsPorEmpleado[empKey].ticketsAcumulados += 1;
+
+          if (esHoy) {
             totalHoy += monto;
             ticketsHoy += 1;
+            statsPorEmpleado[empKey].totalHoy += monto;
+            statsPorEmpleado[empKey].ticketsHoy += 1;
             if (v.metodo_pago === 'Efectivo') {
               efectivoHoy += monto;
             } else {
               otrosHoy += monto;
             }
           }
-
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td class="py-2 font-bold text-white">#${v.numero_ticket || v.id?.substring(0, 8) || 'N/A'}</td>
-            <td class="py-2 text-slate-400">${fechaVenta.toLocaleString()}</td>
-            <td class="py-2 text-slate-300">${v.empleado_nombre || 'General'}</td>
-            <td class="py-2">${v.metodo_pago}</td>
-            <td class="py-2 text-right font-bold text-emerald-400">${moneda} ${monto.toFixed(2)}</td>
-            <td class="py-2 text-right">
-              <button onclick="reimprimirTicketDesdeHistorial('${v.id}')" class="text-emerald-400 hover:underline text-xs bg-emerald-500/10 hover:bg-emerald-500/20 px-2 py-1 rounded">
-                👁️ Ver / Imprimir
-              </button>
-            </td>
-          `;
-          tbody.appendChild(tr);
         });
+
+        const empCardsContainer = document.getElementById('employee-sales-cards');
+        const empFilterSelect = document.getElementById('report-emp-filter');
+        const prevEmpFilter = empFilterSelect.value;
+        empCardsContainer.innerHTML = '';
+        empFilterSelect.innerHTML = '<option value="ALL">Todos los empleados</option>';
+
+        Object.values(statsPorEmpleado).forEach(st => {
+          const opt = document.createElement('option');
+          opt.value = st.nombre;
+          opt.textContent = `${st.nombre} (${st.ticketsHoy} hoy)`;
+          empFilterSelect.appendChild(opt);
+
+          const card = document.createElement('div');
+          card.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 min-w-0">
+                ${getAvatarHtml(st, 'w-9 h-9')}
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-slate-900 truncate">${st.nombre}</div>
+                  <div class="text-[11px] text-slate-500 uppercase">${st.rol} ${st.pin && st.pin !== '—' ? '· PIN: ' + st.pin : ''}</div>
+                </div>
+              </div>
+              <button type="button" onclick="document.getElementById('report-emp-filter').value='${st.nombre}'; filtrarHistorialPorEmpleado();" class="text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2 py-1 rounded-lg shrink-0">
+                Ver tickets
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-xs">
+              <div>
+                <span class="text-slate-500 block">Vendido Hoy:</span>
+                <span class="font-bold text-blue-600 text-sm">${moneda} ${st.totalHoy.toFixed(2)}</span>
+                <span class="text-[11px] text-slate-500 block">${st.ticketsHoy} ticket(s)</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Historial Total:</span>
+                <span class="font-bold text-slate-800 text-sm">${moneda} ${st.totalAcumulado.toFixed(2)}</span>
+                <span class="text-[11px] text-slate-500 block">${st.ticketsAcumulados} ticket(s)</span>
+              </div>
+            </div>
+          `;
+          empCardsContainer.appendChild(card);
+        });
+
+        if (prevEmpFilter) empFilterSelect.value = prevEmpFilter;
+        filtrarHistorialPorEmpleado();
 
         resumenHoyCache = { totalHoy, ticketsHoy, efectivoHoy, otrosHoy };
 
@@ -1427,7 +2345,12 @@
         document.getElementById('stat-today-cash').textContent = `Efec: ${moneda} ${efectivoHoy.toFixed(2)}`;
         document.getElementById('stat-today-card').textContent = `Tarj/Transf: ${moneda} ${otrosHoy.toFixed(2)}`;
 
-        const ventaIds = ventas.map(v => v.id);
+        document.getElementById('dash-today-total').textContent = `${moneda} ${totalHoy.toFixed(2)}`;
+        document.getElementById('dash-today-tickets').textContent = `${ticketsHoy} transacciones hoy`;
+
+        calcularReporteMensual();
+
+        const ventaIds = ventas.slice(0, 150).map(v => v.id);
         let detalles = [];
         if (ventaIds.length > 0) {
           const { data: detData } = await sb
@@ -1475,31 +2398,31 @@
           insightEl.innerHTML = 'Todavía no hay ventas registradas. En cuanto cobres tus primeros tickets, aquí verás el porcentaje de venta de cada producto.';
         } else {
           const topText = estrella
-            ? `Lo que más se mueve es <strong class="text-emerald-400">${estrella.nombre}</strong> (${((estrella.unidades / totalUnidadesVendidas) * 100).toFixed(1)}% de tus unidades vendidas, generando ${moneda} ${estrella.ingresos.toFixed(2)}).`
+            ? `Lo que más se mueve es <strong class="text-emerald-700">${estrella.nombre}</strong> (${((estrella.unidades / totalUnidadesVendidas) * 100).toFixed(1)}% de tus unidades vendidas, generando ${moneda} ${estrella.ingresos.toFixed(2)}).`
             : '';
           const lowText = sinVentas.length > 0
-            ? ` Tienes <strong class="text-rose-400">${sinVentas.length} producto(s) sin ninguna venta</strong> (${sinVentas.map(s => s.nombre).join(', ')}).`
+            ? ` Tienes <strong class="text-rose-600">${sinVentas.length} producto(s) sin ninguna venta</strong> (${sinVentas.map(s => s.nombre).join(', ')}).`
             : ' Todos tus productos registrados tienen movimiento.';
-          insightEl.innerHTML = `Hoy llevas <strong class="text-white">${moneda} ${totalHoy.toFixed(2)}</strong> en ${ticketsHoy} venta(s). ${topText}${lowText}`;
+          insightEl.innerHTML = `Hoy llevas <strong class="text-slate-900">${moneda} ${totalHoy.toFixed(2)}</strong> en ${ticketsHoy} venta(s). ${topText}${lowText}`;
         }
 
         const barsContainer = document.getElementById('product-volume-bars');
         barsContainer.innerHTML = '';
         ranking.forEach(item => {
           const pct = totalUnidadesVendidas > 0 ? ((item.unidades / totalUnidadesVendidas) * 100) : 0;
-          const barColor = item.unidades === 0 ? 'bg-rose-500/60' : (pct >= 25 ? 'bg-emerald-500' : 'bg-sky-500');
+          const barColor = item.unidades === 0 ? 'bg-rose-400' : (pct >= 25 ? 'bg-emerald-500' : 'bg-blue-500');
           const badgeText = item.unidades === 0
-            ? '<span class="text-[11px] px-2 py-0.5 rounded bg-rose-950 text-rose-300">No se vende (0%)</span>'
-            : `<span class="text-xs font-semibold text-slate-300">${item.unidades} uds · ${moneda} ${item.ingresos.toFixed(2)} (${pct.toFixed(1)}%)</span>`;
+            ? '<span class="text-[11px] px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-semibold">No se vende (0%)</span>'
+            : `<span class="text-xs font-semibold text-slate-600">${item.unidades} uds · ${moneda} ${item.ingresos.toFixed(2)} (${pct.toFixed(1)}%)</span>`;
 
           const row = document.createElement('div');
-          row.className = 'bg-slate-950 border border-slate-800/80 rounded-xl p-3';
+          row.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3';
           row.innerHTML = `
             <div class="flex justify-between items-center mb-1.5">
-              <span class="font-medium text-sm text-white">${item.nombre}</span>
+              <span class="font-semibold text-sm text-slate-900">${item.nombre}</span>
               ${badgeText}
             </div>
-            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
               <div class="${barColor} h-2 rounded-full transition-all" style="width: ${Math.max(pct, item.unidades > 0 ? 4 : 0)}%"></div>
             </div>
           `;
