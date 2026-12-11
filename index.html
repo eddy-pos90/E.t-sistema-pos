@@ -8,17 +8,17 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     @media print {
-      body * { visibility: hidden; }
-      #ticket-impresion, #ticket-impresion * { visibility: visible; }
+      body * { visibility: hidden !important; }
+      #ticket-impresion, #ticket-impresion * { visibility: visible !important; }
       #ticket-impresion {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 80mm;
-        padding: 10px;
-        font-family: monospace;
-        color: #000;
-        background: #fff;
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 80mm !important;
+        padding: 10px !important;
+        font-family: monospace !important;
+        color: #000 !important;
+        background: #fff !important;
       }
     }
   </style>
@@ -558,7 +558,6 @@
     });
 
     async function bootApp() {
-      // Intentamos cargar cada módulo de forma independiente para que NUNCA se trabe la pantalla
       try {
         await loadOrCreateBusiness();
       } catch (e) { console.error("Error loadOrCreateBusiness:", e); }
@@ -1122,7 +1121,7 @@
           <strong>${currentBusiness.nombre_negocio}</strong><br/>
           NIT: ${currentBusiness.nit || 'CF'}<br/>
           ${currentBusiness.direccion || ''}<br/>
-          Ticket #${datos.venta.numero_ticket || ''}<br/>
+          Ticket #${datos.venta.numero_ticket || datos.venta.id?.substring(0, 8) || ''}<br/>
           Atendió: ${activeEmployee ? activeEmployee.nombre : 'General'}<br/>
           ${datos.fecha}
         </div>
@@ -1191,7 +1190,7 @@
         .map(i => `- ${i.qty}x ${i.nombre}: Q ${(i.qty * Number(i.precio_venta)).toFixed(2)}`)
         .join('\n');
 
-      const mensaje = `${currentBusiness.nombre_negocio}\nTicket #${datos.venta.numero_ticket || ''}\n${datos.fecha}\n\n${listaProductos}\n\nTOTAL: Q ${datos.total.toFixed(2)}\nVuelto: Q ${datos.vuelto.toFixed(2)}\n¡Gracias por su compra!`;
+      const mensaje = `${currentBusiness.nombre_negocio}\nTicket #${datos.venta.numero_ticket || datos.venta.id?.substring(0, 8) || ''}\n${datos.fecha}\n\n${listaProductos}\n\nTOTAL: Q ${datos.total.toFixed(2)}\nVuelto: Q ${datos.vuelto.toFixed(2)}\n¡Gracias por su compra!`;
 
       window.location.href = `sms:${telefono.trim()}?body=${encodeURIComponent(mensaje)}`;
     }
@@ -1231,7 +1230,7 @@
 
           const tr = document.createElement('tr');
           tr.innerHTML = `
-            <td class="py-2 font-bold text-white">#${v.numero_ticket}</td>
+            <td class="py-2 font-bold text-white">#${v.numero_ticket || v.id?.substring(0, 8) || 'N/A'}</td>
             <td class="py-2 text-slate-400">${fechaVenta.toLocaleString()}</td>
             <td class="py-2 text-slate-300">${v.empleado_nombre || 'General'}</td>
             <td class="py-2">${v.metodo_pago}</td>
