@@ -506,6 +506,35 @@
     </div>
   </div>
 
+  <!-- MODAL ASISTENTE IA INTEGRADO -->
+  <div id="modal-asistente-ia" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center font-bold shadow-sm">✨</div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Asistente IA — E.T. SISTEMA</h3>
+            <p id="ia-biz-subtitle" class="text-xs text-slate-500">Análisis en tiempo real de tu negocio</p>
+          </div>
+        </div>
+        <button type="button" onclick="cerrarAsistenteIA()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5 mb-3">
+        <button type="button" onclick="usarPreguntaRapida('¿Cuánto se ha vendido hoy, cuál es el producto más vendido y cómo van los turnos de caja?')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">📊 Ventas y caja hoy</button>
+        <button type="button" onclick="usarPreguntaRapida('¿Qué productos tienen poco inventario en tienda y cuáles hay que surtir desde bodega?')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">📦 Stock y bodega</button>
+        <button type="button" onclick="usarPreguntaRapida('Dame un resumen ejecutivo del comercio hoy y 3 recomendaciones prácticas para mejorar ganancias.')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">💡 Consejos del día</button>
+      </div>
+
+      <div id="respuesta-asistente-ia" class="flex-1 overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-4 min-h-[160px] max-h-[340px] text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">Hola, soy tu asistente de E.T. SISTEMA. Pregúntame sobre tus ventas, inventario en tienda o bodega, turnos de caja, asistencia o auditoría del día.</div>
+
+      <div class="flex gap-2 mt-3 pt-3 border-t border-slate-200">
+        <input type="text" id="input-pregunta-ia" placeholder="Escribe tu pregunta sobre el negocio..." onkeydown="if(event.key==='Enter') enviarPreguntaIA()" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white" />
+        <button type="button" id="btn-enviar-ia" onclick="enviarPreguntaIA()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm">Enviar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- APLICACIÓN PRINCIPAL -->
   <div id="app-screen" class="hidden min-h-screen flex flex-col">
     <!-- BARRA SUPERIOR -->
@@ -523,6 +552,7 @@
 
       <!-- ACCIONES RÁPIDAS DERECHA -->
       <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="abrirAsistenteIA()" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm">✨ Asistente IA</button>
         <button onclick="abrirModalAsistencia()" id="btn-timeclock-status" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">⏱️ Entrada / Salida</button>
         <button onclick="abrirModalCaja()" id="btn-cash-drawer-status" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">💵 Caja / Turno</button>
         <button onclick="abrirMiReporte()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">📊 Mi Reporte</button>
@@ -1180,6 +1210,115 @@
     ];
 
     // ==========================================
+    // ASISTENTE IA INTEGRADO EN BARRA SUPERIOR
+    // ==========================================
+    function abrirAsistenteIA() {
+      const modal = document.getElementById('modal-asistente-ia');
+      const sub = document.getElementById('ia-biz-subtitle');
+      if (sub && currentBusiness) {
+        sub.textContent = `${currentBusiness.nombre_negocio} · Moneda: ${moneda}`;
+      }
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('input-pregunta-ia')?.focus(), 100);
+    }
+
+    function cerrarAsistenteIA() {
+      document.getElementById('modal-asistente-ia').classList.add('hidden');
+    }
+
+    function usarPreguntaRapida(texto) {
+      document.getElementById('input-pregunta-ia').value = texto;
+      enviarPreguntaIA();
+    }
+
+    async function enviarPreguntaIA() {
+      const input = document.getElementById('input-pregunta-ia');
+      const cajaRespuesta = document.getElementById('respuesta-asistente-ia');
+      const btn = document.getElementById('btn-enviar-ia');
+      const pregunta = input.value.trim();
+
+      if (!pregunta) return;
+      if (!currentBusiness) {
+        cajaRespuesta.textContent = 'Primero inicia sesión y selecciona tu comercio.';
+        return;
+      }
+
+      input.value = '';
+      btn.disabled = true;
+      btn.textContent = '...';
+      cajaRespuesta.textContent = 'Analizando datos reales de ' + currentBusiness.nombre_negocio + '...';
+
+      try {
+        const hoyStr = new Date().toLocaleDateString();
+        const ventasHoy = ventasCache.filter(v => new Date(v.fecha).toLocaleDateString() === hoyStr);
+
+        const [resTurnos, resBitacora] = await Promise.all([
+          sb.from('turnos_caja')
+            .select('empleado_nombre, estado, monto_apertura, efectivo_ventas, otros_ventas, efectivo_esperado, efectivo_entregado, diferencia, fecha_apertura')
+            .eq('comercio_id', currentBusiness.id)
+            .order('fecha_apertura', { ascending: false })
+            .limit(15),
+          sb.from('bitacora_acciones')
+            .select('empleado_nombre, accion, detalle, fecha')
+            .eq('comercio_id', currentBusiness.id)
+            .order('fecha', { ascending: false })
+            .limit(20)
+        ]);
+
+        const contextoNegocio = {
+          comercio: {
+            nombre: currentBusiness.nombre_negocio,
+            moneda: moneda,
+            usuario_consultando: activeEmployee ? `${activeEmployee.nombre} (${activeEmployee.rol})` : 'Gerente'
+          },
+          fecha_hora_consulta: new Date().toLocaleString(),
+          resumen_ventas_hoy: {
+            total_vendido: resumenHoyCache.totalHoy,
+            cantidad_tickets: resumenHoyCache.ticketsHoy,
+            cobrado_efectivo: resumenHoyCache.efectivoHoy,
+            cobrado_tarjeta_transferencia: resumenHoyCache.otrosHoy,
+            detalle_tickets_hoy: ventasHoy.slice(0, 50).map(v => ({
+              ticket: v.numero_ticket,
+              total: v.total,
+              descuento: v.descuento || 0,
+              metodo: v.metodo_pago,
+              tipo_orden: v.tipo_orden,
+              atendio: v.empleado_nombre,
+              hora: new Date(v.fecha).toLocaleTimeString()
+            }))
+          },
+          resumen_mes_actual: {
+            mes: resumenMesCache.mesLabel,
+            total_mes: resumenMesCache.totalMes,
+            tickets_mes: resumenMesCache.ticketsMes,
+            por_empleado: resumenMesCache.porEmpleado
+          },
+          inventario_actual: products.map(p => ({
+            nombre: p.nombre,
+            categoria: p.categoria || 'General',
+            precio_venta: p.precio_venta,
+            stock_tienda: p.stock_actual,
+            stock_bodega: p.stock_bodega || 0
+          })),
+          ultimos_turnos_caja: resTurnos.data || [],
+          ultimos_movimientos_bitacora: resBitacora.data || []
+        };
+
+        const { data, error } = await sb.functions.invoke('asistente-ia', {
+          body: { pregunta, contextoNegocio }
+        });
+
+        if (error) throw error;
+        cajaRespuesta.textContent = data?.respuesta || data?.error || 'No se recibió respuesta del servidor.';
+      } catch (err) {
+        cajaRespuesta.textContent = 'Error al consultar el Asistente IA: ' + (err.message || err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar';
+      }
+    }
+
+    // ==========================================
     // CONTROL DE ASISTENCIA / NÓMINA (PAYROLL)
     // ==========================================
     async function verificarAsistenciaActiva() {
@@ -1332,7 +1471,6 @@
 
         payrollLogsCache = filtrados;
 
-        // Agrupar resumen por empleado
         const resumen = {};
         employees.forEach(e => {
           resumen[e.nombre] = {
@@ -1746,7 +1884,6 @@
       const ventasActivas = ventasPeriodo.filter(v => !v.anulada);
       const ventasAnuladas = ventasPeriodo.filter(v => v.anulada);
 
-      // Mapear categoría por producto_id o nombre
       const catPorId = {};
       const catPorNombre = {};
       products.forEach(p => {
@@ -1757,7 +1894,6 @@
       const idsActivos = new Set(ventasActivas.map(v => v.id));
       const detsActivos = detallesCache.filter(d => idsActivos.has(d.venta_id));
 
-      // 1. Ventas por Categoría / Clase
       const porCategoria = {};
       let totalBruto = 0;
       let totalDescuentos = 0;
@@ -1785,7 +1921,6 @@
 
       const totalNeto = Math.max(0, totalBruto - totalDescuentos);
 
-      // 2. Ventas por Tipo de Orden
       const porTipoOrden = {};
       ventasActivas.forEach(v => {
         const tipo = v.tipo_orden || 'Para Llevar';
@@ -1797,7 +1932,6 @@
         porTipoOrden[tipo].neto += tot;
       });
 
-      // 3. Resumen de Pagos
       const porMetodo = {};
       let totalPagos = 0;
       ventasActivas.forEach(v => {
@@ -1809,7 +1943,6 @@
         totalPagos += tot;
       });
 
-      // 4. Resumen de Efectivo en Caja (Cash Summary)
       const turnosPeriodo = turnosCajaCache.filter(t => {
         const dStr = new Date(t.fecha_apertura).toISOString().split('T')[0];
         return dStr >= fromVal && dStr <= toVal;
@@ -3729,3 +3862,4 @@
 
 </body>
 </html>
+
