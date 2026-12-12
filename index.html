@@ -506,30 +506,49 @@
     </div>
   </div>
 
-  <!-- MODAL ASISTENTE IA INTEGRADO -->
+  <!-- MODAL ASISTENTE IA INTEGRADO (EXCLUSIVO GERENTE) -->
   <div id="modal-asistente-ia" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center font-bold shadow-sm">✨</div>
           <div>
-            <h3 class="text-base font-bold text-slate-900">Asistente IA — E.T. SISTEMA</h3>
-            <p id="ia-biz-subtitle" class="text-xs text-slate-500">Análisis en tiempo real de tu negocio</p>
+            <h3 class="text-base font-bold text-slate-900">Asistente IA Ejecutivo — E.T. SISTEMA</h3>
+            <p id="ia-biz-subtitle" class="text-xs text-slate-500">Acceso exclusivo de Gerente · Facturas, inventario, simulaciones y tablas</p>
           </div>
         </div>
         <button type="button" onclick="cerrarAsistenteIA()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
       </div>
 
-      <div class="flex flex-wrap gap-1.5 mb-3">
-        <button type="button" onclick="usarPreguntaRapida('¿Cuánto se ha vendido hoy, cuál es el producto más vendido y cómo van los turnos de caja?')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">📊 Ventas y caja hoy</button>
-        <button type="button" onclick="usarPreguntaRapida('¿Qué productos tienen poco inventario en tienda y cuáles hay que surtir desde bodega?')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">📦 Stock y bodega</button>
-        <button type="button" onclick="usarPreguntaRapida('Dame un resumen ejecutivo del comercio hoy y 3 recomendaciones prácticas para mejorar ganancias.')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">💡 Consejos del día</button>
+      <div class="flex flex-wrap gap-1.5 mb-2.5">
+        <label class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1 shadow-sm">
+          <span>📷 Foto Invoice / Factura → Bodega</span>
+          <input type="file" id="ia-invoice-file" accept="image/*" class="hidden" onchange="seleccionarFacturaIA(this)" />
+        </label>
+        <button type="button" onclick="usarPreguntaRapida('Simula una tienda completa con 10 productos organizados por categoría y 3 ventas de ejemplo, y muéstrame todo en tablas.')" class="bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">🎭 Simular tienda</button>
+        <button type="button" onclick="usarPreguntaRapida('Muéstrame una tabla con mi inventario actual en tienda y bodega, precios y valor total de mercancía.')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">📋 Tabla inventario</button>
+        <button type="button" onclick="usarPreguntaRapida('Muéstrame en tablas las ventas de hoy, desglose de impuestos y recomendación de precios.')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">📊 Ventas e impuestos</button>
+        <button type="button" onclick="usarPreguntaRapida('Elimina todos los productos y ventas de prueba de la simulación para dejar el sistema limpio.')" class="bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">🧹 Limpiar simulación</button>
       </div>
 
-      <div id="respuesta-asistente-ia" class="flex-1 overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-4 min-h-[160px] max-h-[340px] text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">Hola, soy tu asistente de E.T. SISTEMA. Pregúntame sobre tus ventas, inventario en tienda o bodega, turnos de caja, asistencia o auditoría del día.</div>
+      <div id="ia-invoice-preview-bar" class="hidden mb-2.5 bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <img id="ia-invoice-thumb" src="" alt="Factura" class="w-10 h-10 rounded-lg object-cover border border-blue-300 shrink-0" />
+          <div class="min-w-0">
+            <div id="ia-invoice-filename" class="font-bold text-blue-900 truncate">Factura lista para escanear</div>
+            <div class="text-[11px] text-blue-700">Presiona Enviar para extraer artículos e ingresarlos a bodega</div>
+          </div>
+        </div>
+        <button type="button" onclick="limpiarFacturaIA()" class="text-rose-600 font-bold px-2 py-1 hover:underline shrink-0">Quitar</button>
+      </div>
+
+      <div id="respuesta-asistente-ia" class="flex-1 overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-4 min-h-[190px] max-h-[380px] text-sm text-slate-800 leading-relaxed space-y-2">
+        <p class="font-semibold text-slate-900">Hola Gerente, soy tu asistente exclusivo de E.T. SISTEMA.</p>
+        <p class="text-xs text-slate-600">Puedes tomar o subir la <strong>foto de una factura/invoice de proveedor</strong> para que lea cada artículo y lo ingrese directo a tu <strong>Bodega</strong> en su carpeta correspondiente, simular ventas o inventario, editar precios o pedirme reportes en tablas.</p>
+      </div>
 
       <div class="flex gap-2 mt-3 pt-3 border-t border-slate-200">
-        <input type="text" id="input-pregunta-ia" placeholder="Escribe tu pregunta sobre el negocio..." onkeydown="if(event.key==='Enter') enviarPreguntaIA()" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white" />
+        <input type="text" id="input-pregunta-ia" placeholder="Ej. Ingresa esta factura a bodega, crea producto, cambia precio, calcula impuestos..." onkeydown="if(event.key==='Enter') enviarPreguntaIA()" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white" />
         <button type="button" id="btn-enviar-ia" onclick="enviarPreguntaIA()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm">Enviar</button>
       </div>
     </div>
@@ -552,7 +571,7 @@
 
       <!-- ACCIONES RÁPIDAS DERECHA -->
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="abrirAsistenteIA()" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm">✨ Asistente IA</button>
+        <button type="button" id="btn-header-ia" onclick="abrirAsistenteIA()" class="manager-only hidden bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm">✨ Asistente IA</button>
         <button onclick="abrirModalAsistencia()" id="btn-timeclock-status" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">⏱️ Entrada / Salida</button>
         <button onclick="abrirModalCaja()" id="btn-cash-drawer-status" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">💵 Caja / Turno</button>
         <button onclick="abrirMiReporte()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">📊 Mi Reporte</button>
@@ -886,7 +905,6 @@
 
             <!-- CUADRÍCULA ESTILO SHIFT4 (3 COLUMNAS EN PANTALLA GRANDE) -->
             <div id="shift4-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-              <!-- Se llena dinámicamente con los 9 bloques financieros en español -->
             </div>
           </div>
 
@@ -1186,6 +1204,8 @@
     let ticketActualMostrar = null;
     let pendingEmpPhotoBase64 = null;
     let pendingProdPhotoBase64 = null;
+    let pendingInvoiceBase64 = null;
+    let pendingInvoiceMimeType = 'image/jpeg';
     let moneda = 'Q';
     let resumenHoyCache = { totalHoy: 0, ticketsHoy: 0, efectivoHoy: 0, otrosHoy: 0 };
     let resumenMesCache = { mesLabel: '', totalMes: 0, ticketsMes: 0, efectivoMes: 0, otrosMes: 0, porEmpleado: {} };
@@ -1210,13 +1230,17 @@
     ];
 
     // ==========================================
-    // ASISTENTE IA INTEGRADO EN BARRA SUPERIOR
+    // ASISTENTE IA EXCLUSIVO DE GERENTE + FACTURAS + SIMULACIÓN + TABLAS
     // ==========================================
     function abrirAsistenteIA() {
+      if (activeEmployee?.rol !== 'gerente') {
+        alert('Acceso restringido: únicamente un usuario con rol GERENTE puede usar el Asistente IA.');
+        return;
+      }
       const modal = document.getElementById('modal-asistente-ia');
       const sub = document.getElementById('ia-biz-subtitle');
       if (sub && currentBusiness) {
-        sub.textContent = `${currentBusiness.nombre_negocio} · Moneda: ${moneda}`;
+        sub.textContent = `Gerente: ${activeEmployee.nombre} · ${currentBusiness.nombre_negocio} (${moneda})`;
       }
       modal.classList.remove('hidden');
       setTimeout(() => document.getElementById('input-pregunta-ia')?.focus(), 100);
@@ -1226,27 +1250,235 @@
       document.getElementById('modal-asistente-ia').classList.add('hidden');
     }
 
+    function seleccionarFacturaIA(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      pendingInvoiceMimeType = 'image/jpeg';
+      document.getElementById('ia-invoice-filename').textContent = file.name;
+      compressImageToBase64(file, 1280, (b64) => {
+        pendingInvoiceBase64 = b64;
+        document.getElementById('ia-invoice-thumb').src = b64;
+        document.getElementById('ia-invoice-preview-bar').classList.remove('hidden');
+      });
+    }
+
+    function limpiarFacturaIA() {
+      pendingInvoiceBase64 = null;
+      const fileInput = document.getElementById('ia-invoice-file');
+      if (fileInput) fileInput.value = '';
+      document.getElementById('ia-invoice-preview-bar').classList.add('hidden');
+    }
+
     function usarPreguntaRapida(texto) {
+      if (activeEmployee?.rol !== 'gerente') return;
       document.getElementById('input-pregunta-ia').value = texto;
       enviarPreguntaIA();
     }
 
+    function escaparHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function formatearTextoInlineIA(texto) {
+      return escaparHtml(texto).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function renderRespuestaMarkdownIA(texto) {
+      const lineas = String(texto || '').split('\n');
+      let html = '';
+      let i = 0;
+
+      while (i < lineas.length) {
+        const linea = lineas[i].trim();
+
+        if (linea.startsWith('|') && i + 1 < lineas.length && /^\|[\s:|-]+\|$/.test(lineas[i + 1].trim())) {
+          const headers = linea.split('|').slice(1, -1).map(c => c.trim());
+          i += 2;
+          const rows = [];
+          while (i < lineas.length && lineas[i].trim().startsWith('|')) {
+            rows.push(lineas[i].trim().split('|').slice(1, -1).map(c => c.trim()));
+            i++;
+          }
+          html += `
+            <div class="overflow-x-auto my-2.5 border border-slate-300 rounded-xl bg-white shadow-sm">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-800 text-white">
+                  <tr>${headers.map(h => `<th class="px-3 py-2 font-bold border-b border-slate-300">${formatearTextoInlineIA(h)}</th>`).join('')}</tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${rows.map((r, idx) => `<tr class="${idx % 2 === 1 ? 'bg-slate-50' : 'bg-white'}">${r.map(c => `<td class="px-3 py-2 text-slate-800">${formatearTextoInlineIA(c)}</td>`).join('')}</tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+          continue;
+        }
+
+        if (linea === '') {
+          html += '<div class="h-1.5"></div>';
+        } else if (linea.startsWith('### ')) {
+          html += `<h4 class="font-bold text-sm text-indigo-900 mt-2">${formatearTextoInlineIA(linea.slice(4))}</h4>`;
+        } else if (linea.startsWith('## ')) {
+          html += `<h3 class="font-bold text-base text-slate-900 mt-2">${formatearTextoInlineIA(linea.slice(3))}</h3>`;
+        } else if (linea.startsWith('- ') || linea.startsWith('* ')) {
+          html += `<div class="pl-3 flex gap-1.5 text-xs sm:text-sm"><span>•</span><span>${formatearTextoInlineIA(linea.slice(2))}</span></div>`;
+        } else {
+          html += `<p class="text-xs sm:text-sm">${formatearTextoInlineIA(linea)}</p>`;
+        }
+        i++;
+      }
+
+      return html;
+    }
+
+    async function ejecutarAccionesIA(acciones) {
+      if (!Array.isArray(acciones) || acciones.length === 0 || activeEmployee?.rol !== 'gerente') return 0;
+      let ejecutadas = 0;
+
+      for (const acc of acciones) {
+        if (acc.tipo === 'ingresar_factura_bodega' && Array.isArray(acc.items)) {
+          let nuevos = 0;
+          let actualizados = 0;
+          for (const item of acc.items) {
+            const cant = Math.max(0, parseInt(item.cantidad_bodega, 10) || 0);
+            if (cant <= 0) continue;
+
+            const existente = (item.id_existente && products.find(p => p.id === item.id_existente))
+              || products.find(p => p.nombre.trim().toLowerCase() === String(item.nombre || '').trim().toLowerCase());
+
+            if (existente) {
+              const nuevaBodega = Number(existente.stock_bodega || 0) + cant;
+              await sb.from('productos').update({
+                stock_bodega: nuevaBodega,
+                ...(item.precio_venta ? { precio_venta: Number(item.precio_venta) } : {})
+              }).eq('id', existente.id);
+              actualizados++;
+            } else {
+              await sb.from('productos').insert([{
+                comercio_id: currentBusiness.id,
+                codigo_barras: item.codigo_barras || null,
+                nombre: String(item.nombre || 'Producto Factura').trim(),
+                categoria: String(item.categoria || 'General').trim(),
+                precio_venta: Number(item.precio_venta || item.costo_unitario || 0),
+                stock_actual: 0,
+                stock_bodega: cant
+              }]);
+              nuevos++;
+            }
+          }
+          await logAudit(
+            'IA ingresó factura/invoice a bodega',
+            `Proveedor: ${acc.proveedor || 'N/A'} · Factura: ${acc.numero_factura || 'N/A'} (${nuevos} nuevos, ${actualizados} sumados a bodega)`
+          );
+          ejecutadas++;
+        } else if (acc.tipo === 'crear_producto') {
+          const nombreProd = acc.es_simulacion && !String(acc.nombre).includes('[SIM]')
+            ? `[SIM] ${acc.nombre}`
+            : String(acc.nombre || 'Producto').trim();
+          const { error } = await sb.from('productos').insert([{
+            comercio_id: currentBusiness.id,
+            codigo_barras: acc.codigo_barras || null,
+            nombre: nombreProd,
+            categoria: String(acc.categoria || 'General').trim(),
+            precio_venta: Number(acc.precio_venta || 0),
+            stock_actual: parseInt(acc.stock_actual, 10) || 0,
+            stock_bodega: parseInt(acc.stock_bodega, 10) || 0
+          }]);
+          if (!error) {
+            await logAudit('IA creó producto', `${nombreProd} en ${acc.categoria || 'General'} (${moneda} ${Number(acc.precio_venta || 0).toFixed(2)})`);
+            ejecutadas++;
+          }
+        } else if (acc.tipo === 'actualizar_producto' && acc.id && acc.cambios) {
+          const { error } = await sb.from('productos').update(acc.cambios).eq('id', acc.id).eq('comercio_id', currentBusiness.id);
+          if (!error) {
+            await logAudit('IA actualizó producto', `${acc.nombre || acc.id}: ${JSON.stringify(acc.cambios)}`);
+            ejecutadas++;
+          }
+        } else if (acc.tipo === 'surtir_bodega' && acc.id) {
+          const prod = products.find(p => p.id === acc.id);
+          const qty = parseInt(acc.cantidad, 10) || 0;
+          if (prod && qty > 0 && Number(prod.stock_bodega || 0) >= qty) {
+            const nuevaBodega = Number(prod.stock_bodega || 0) - qty;
+            const nuevaTienda = Number(prod.stock_actual || 0) + qty;
+            await sb.from('productos').update({ stock_bodega: nuevaBodega, stock_actual: nuevaTienda }).eq('id', prod.id);
+            await logAudit('IA surtió bodega a tienda', `${qty} uds de "${prod.nombre}" (Bodega: ${prod.stock_bodega}→${nuevaBodega} | Tienda: ${prod.stock_actual}→${nuevaTienda})`);
+            ejecutadas++;
+          }
+        } else if (acc.tipo === 'simular_venta' && Array.isArray(acc.items)) {
+          const totalVenta = acc.items.reduce((s, it) => s + (Number(it.cantidad || 1) * Number(it.precio_unitario || 0)), 0);
+          const { data: vData, error: vErr } = await sb.from('ventas').insert([{
+            comercio_id: currentBusiness.id,
+            total: totalVenta,
+            descuento: Number(acc.descuento || 0),
+            tipo_orden: acc.tipo_orden || 'Para Llevar',
+            metodo_pago: acc.metodo_pago || 'Efectivo',
+            efectivo_recibido: totalVenta,
+            vuelto: 0,
+            empleado_nombre: `[SIM] ${activeEmployee.nombre}`
+          }]).select();
+          if (!vErr && vData?.[0]) {
+            const dets = acc.items.map(it => ({
+              venta_id: vData[0].id,
+              nombre_producto: `[SIM] ${it.nombre}`,
+              cantidad: Number(it.cantidad || 1),
+              precio_unitario: Number(it.precio_unitario || 0),
+              subtotal: Number(it.cantidad || 1) * Number(it.precio_unitario || 0)
+            }));
+            await sb.from('detalle_ventas').insert(dets);
+            await logAudit('IA simuló venta', `Venta simulada por ${moneda} ${totalVenta.toFixed(2)}`);
+            ejecutadas++;
+          }
+        } else if (acc.tipo === 'eliminar_producto' && acc.id) {
+          const { error } = await sb.from('productos').delete().eq('id', acc.id).eq('comercio_id', currentBusiness.id);
+          if (!error) {
+            await logAudit('IA eliminó producto', `Producto eliminado: ${acc.nombre || acc.id}`);
+            ejecutadas++;
+          }
+        } else if (acc.tipo === 'limpiar_simulacion') {
+          await sb.from('productos').delete().eq('comercio_id', currentBusiness.id).ilike('nombre', '[SIM]%');
+          await sb.from('ventas').delete().eq('comercio_id', currentBusiness.id).ilike('empleado_nombre', '[SIM]%');
+          await logAudit('IA limpió simulación', 'Se eliminaron los productos y ventas de prueba [SIM]');
+          ejecutadas++;
+        }
+      }
+
+      if (ejecutadas > 0) {
+        await loadProducts();
+        await loadSales();
+      }
+      return ejecutadas;
+    }
+
     async function enviarPreguntaIA() {
+      if (activeEmployee?.rol !== 'gerente') {
+        alert('Acceso restringido: únicamente un Gerente puede usar el Asistente IA.');
+        cerrarAsistenteIA();
+        return;
+      }
+
       const input = document.getElementById('input-pregunta-ia');
       const cajaRespuesta = document.getElementById('respuesta-asistente-ia');
       const btn = document.getElementById('btn-enviar-ia');
       const pregunta = input.value.trim();
+      const tieneFactura = Boolean(pendingInvoiceBase64);
 
-      if (!pregunta) return;
+      if (!pregunta && !tieneFactura) return;
       if (!currentBusiness) {
         cajaRespuesta.textContent = 'Primero inicia sesión y selecciona tu comercio.';
         return;
       }
 
+      const imagenParaEnviar = pendingInvoiceBase64;
+      const mimeParaEnviar = pendingInvoiceMimeType;
+
       input.value = '';
+      limpiarFacturaIA();
       btn.disabled = true;
       btn.textContent = '...';
-      cajaRespuesta.textContent = 'Analizando datos reales de ' + currentBusiness.nombre_negocio + '...';
+      cajaRespuesta.innerHTML = `<p class="text-indigo-700 font-semibold">${tieneFactura ? '📷 Leyendo factura/invoice e ingresando artículos a bodega...' : '✨ Procesando solicitud en ' + escaparHtml(currentBusiness.nombre_negocio) + '...'}</p>`;
 
       try {
         const hoyStr = new Date().toLocaleDateString();
@@ -1269,7 +1501,8 @@
           comercio: {
             nombre: currentBusiness.nombre_negocio,
             moneda: moneda,
-            usuario_consultando: activeEmployee ? `${activeEmployee.nombre} (${activeEmployee.rol})` : 'Gerente'
+            usuario_consultando: `${activeEmployee.nombre} (${activeEmployee.rol})`,
+            es_gerente: activeEmployee.rol === 'gerente'
           },
           fecha_hora_consulta: new Date().toLocaleString(),
           resumen_ventas_hoy: {
@@ -1294,6 +1527,7 @@
             por_empleado: resumenMesCache.porEmpleado
           },
           inventario_actual: products.map(p => ({
+            id: p.id,
             nombre: p.nombre,
             categoria: p.categoria || 'General',
             precio_venta: p.precio_venta,
@@ -1304,14 +1538,27 @@
           ultimos_movimientos_bitacora: resBitacora.data || []
         };
 
-        const { data, error } = await sb.functions.invoke('asistente-ia', {
-          body: { pregunta, contextoNegocio }
+        const { data, error } = await sb.functions.invoke('asistente-ia-', {
+          body: {
+            pregunta: pregunta || 'Analiza esta factura/invoice de proveedor, extrae todos los artículos, cantidades y precios e ingrésalos ordenados a bodega.',
+            contextoNegocio,
+            imagenBase64: imagenParaEnviar,
+            imagenMimeType: mimeParaEnviar
+          }
         });
 
         if (error) throw error;
-        cajaRespuesta.textContent = data?.respuesta || data?.error || 'No se recibió respuesta del servidor.';
+        if (data?.error) throw new Error(data.error);
+
+        const totalAcciones = await ejecutarAccionesIA(data?.acciones || []);
+        const textoFinal = data?.respuesta || 'Listo.';
+
+        cajaRespuesta.innerHTML = renderRespuestaMarkdownIA(textoFinal) +
+          (totalAcciones > 0
+            ? `<div class="mt-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3 py-2 text-xs font-bold">✅ Sistema actualizado automáticamente (${totalAcciones} operación(es) guardada(s) en Inventario, Bodega y Bitácora).</div>`
+            : '');
       } catch (err) {
-        cajaRespuesta.textContent = 'Error al consultar el Asistente IA: ' + (err.message || err);
+        cajaRespuesta.innerHTML = `<p class="text-rose-600 font-semibold">Error al consultar el Asistente IA: ${escaparHtml(err.message || err)}</p>`;
       } finally {
         btn.disabled = false;
         btn.textContent = 'Enviar';
@@ -2522,7 +2769,7 @@
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL('image/jpeg', 0.78));
+          callback(canvas.toDataURL('image/jpeg', 0.8));
         };
         img.src = e.target.result;
       };
@@ -2721,6 +2968,8 @@
     }
 
     function lockScreen() {
+      cerrarAsistenteIA();
+      limpiarFacturaIA();
       enteredPin = '';
       document.getElementById('pin-display').value = '';
       document.getElementById('pin-error').textContent = '';
@@ -2791,6 +3040,9 @@
       document.querySelectorAll('.manager-only').forEach(el => {
         el.classList.toggle('hidden', !isManager);
       });
+      if (!isManager) {
+        cerrarAsistenteIA();
+      }
       switchTab('pos');
       await verificarAsistenciaActiva();
       await verificarTurnoCajaEmpleado(true);
@@ -3862,4 +4114,3 @@
 
 </body>
 </html>
-
