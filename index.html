@@ -4111,6 +4111,54 @@
         .catch(err => console.error('Error al registrar Service Worker:', err));
     }
   </script>
+<style>
+  .et-folder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 14px 10px;
+    padding-top: 10px;
+  }
+  .et-folder-card {
+    position: relative;
+    border-radius: 0 14px 14px 14px;
+    padding: 10px 8px 9px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 106px;
+  }
+  .et-folder-card::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: -2px;
+    width: 44px;
+    height: 9px;
+    background: inherit;
+    border-top: 2px solid;
+    border-left: 2px solid;
+    border-right: 2px solid;
+    border-color: inherit;
+    border-radius: 8px 8px 0 0;
+  }
+  .et-folder-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+  }
+  .et-folder-card.is-active {
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    transform: translateY(-1px);
+  }
+</style>
+
+<script>
+  const ET_CUSTOM_FOLDERS = [
+    { name: 'Bebidas y Sodas', icon: '🥤', img: 'https://cdn-icons-png.flaticon.com/512/2405/2405479.png', badge: 'bg-sky-50 text-sky-700 border-sky-200', folderBg: 'bg-sky-50/90 border-sky-300 text-sky-900', accent: 'border-t-sky-500' },
+    { name: 'Limpieza', icon: '🧹', img: 'https://cdn-icons-png.flaticon.com/512/995/995016.png', badge: 'bg-cyan-50 text
 
 </body>
 </html>
