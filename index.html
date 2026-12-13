@@ -4282,6 +4282,13 @@
     });
   };
 
+   actualizarEtiquetasDepartamentos();
+  if (typeof renderPosFoldersBar === 'function') renderPosFoldersBar();
+  setInterval(() => {
+    const c = document.getElementById('folder-buttons-container');
+    if (c && !c.classList.contains('et-folder-grid')) renderPosFoldersBar();
+  }, 600);
+
   window.addEventListener('DOMContentLoaded', actualizarEtiquetasDepartamentos);
 </script>
 
