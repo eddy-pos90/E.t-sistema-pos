@@ -1,7 +1,7 @@
 {
   "name": "E.T. SISTEMA POS",
   "short_name": "E.T. SISTEMA",
-  "description": "Punto de Venta en la Nube. Control total de caja, mostrador y bodega desde cualquier parte del mundo.",
+  "description": "No pierdas más tu tiempo ni tu dinero en robo hormiga. Controla tu caja, mostrador y bodega desde cualquier parte del mundo a cualquier hora.",
   "start_url": "/E.t-sistema-pos/",
   "scope": "/E.t-sistema-pos/",
   "display": "standalone",
@@ -12,9 +12,15 @@
   "icons": [
     {
       "src": "icon-512.png",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }
