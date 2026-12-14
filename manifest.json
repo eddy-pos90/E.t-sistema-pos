@@ -1,14 +1,17 @@
 {
-  "name": "FB SisTema POS",
-  "short_name": "FB SisTema",
+  "name": "E.T. SISTEMA POS",
+  "short_name": "E.T. SISTEMA",
+  "description": "Punto de Venta en la Nube. Control total de caja, mostrador y bodega desde cualquier parte del mundo.",
   "start_url": "/E.t-sistema-pos/",
   "scope": "/E.t-sistema-pos/",
   "display": "standalone",
-  "background_color": "#f1f5f9",
-  "theme_color": "#2563eb",
+  "background_color": "#0f172a",
+  "theme_color": "#1d4ed8",
+  "orientation": "any",
+  "categories": ["business", "finance", "productivity"],
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/3144/3144456.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
