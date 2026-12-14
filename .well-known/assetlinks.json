@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.eddy_pos90.twa",
+    "sha256_cert_fingerprints": ["87:97:9F:DB:81:73:38:AC:D6:6F:6F:2C:32:35:8C:C0:08:D5:7F:DC:7B:38:1E:6B:86:AD:C4:86:22:30:61:37"]
+  }
+}]
