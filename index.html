@@ -3315,5 +3315,198 @@
       });
     }
   </script>
+
+  <!-- BIENVENIDA ANIMADA SOLO PARA NUEVOS APLICANTES - E.T. SISTEMA POS -->
+  <div id="et-portada-publicidad" style="
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: radial-gradient(circle at top, #172554 0%, #090d1a 65%, #05070f 100%);
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    overflow-y: auto;
+  ">
+    <div id="et-portada-tarjeta" style="
+      width: 100%;
+      max-width: 820px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.78), 0 0 38px rgba(37, 99, 235, 0.28);
+      opacity: 0;
+      transform: translateY(22px) scale(0.96);
+    ">
+      <div style="text-align: center; margin-bottom: 16px;">
+        <img
+          src="icon-512.png"
+          alt="E.T. SISTEMA POS"
+          style="
+            width: 88px;
+            height: 88px;
+            border-radius: 20px;
+            object-fit: cover;
+            border: 2px solid #facc15;
+            box-shadow: 0 0 24px rgba(250, 204, 21, 0.38);
+            margin: 0 auto 10px;
+            display: block;
+            animation: etFlotarEscudo 3.2s ease-in-out infinite;
+          "
+          onerror="this.style.display='none';"
+        />
+        <div style="font-size: 11px; font-weight: 800; letter-spacing: 2px; color: #facc15; text-transform: uppercase;">
+          E.T. SISTEMA POS • PLATAFORMA MULTI-NEGOCIO EN LA NUBE
+        </div>
+        <h1 style="margin: 4px 0 12px; font-size: clamp(24px, 4vw, 34px); font-weight: 900; color: #ffffff;">
+          ¡BIENVENIDO AL SISTEMA!
+        </h1>
+        <div style="
+          background: linear-gradient(90deg, rgba(30, 58, 138, 0.6), rgba(15, 23, 42, 0.92), rgba(30, 58, 138, 0.6));
+          border: 1px solid rgba(96, 165, 250, 0.55);
+          border-radius: 16px;
+          padding: 13px 16px;
+          font-size: clamp(13px, 2vw, 15px);
+          line-height: 1.5;
+          font-weight: 700;
+          color: #f1f5f9;
+        ">
+          Si tú te encuentras en cualquier otra parte del país, descarga la aplicación y controla tus empleados desde cualquier parte del mundo sin pérdida alguna.
+        </div>
+      </div>
+
+      <div style="
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 11px;
+        margin-bottom: 20px;
+      ">
+        <div class="et-anim-item" style="background: rgba(30, 41, 59, 0.82); border: 1px solid rgba(59, 130, 246, 0.38); border-radius: 14px; padding: 12px 14px; opacity: 0; transform: translateY(10px);">
+          <div style="font-size: 13px; font-weight: 800; color: #93c5fd; margin-bottom: 4px;">🛒 Caja POS y Comprobantes</div>
+          <p style="margin: 0; font-size: 12px; color: #cbd5e1; line-height: 1.4;">
+            Cobra rápido con cálculo de cambio y decide cuándo imprimir ticket o enviarlo por WhatsApp o SMS.
+          </p>
+        </div>
+
+        <div class="et-anim-item" style="background: rgba(30, 41, 59, 0.82); border: 1px solid rgba(16, 185, 129, 0.38); border-radius: 14px; padding: 12px 14px; opacity: 0; transform: translateY(10px);">
+          <div style="font-size: 13px; font-weight: 800; color: #6ee7b7; margin-bottom: 4px;">📦 Mostrador, Bodega y Facturas</div>
+          <p style="margin: 0; font-size: 12px; color: #cbd5e1; line-height: 1.4;">
+            Controla existencias separadas en mostrador y bodega, surte con un clic, recibe alertas de stock y organiza facturas directo a bodega.
+          </p>
+        </div>
+
+        <div class="et-anim-item" style="background: rgba(30, 41, 59, 0.82); border: 1px solid rgba(168, 85, 247, 0.38); border-radius: 14px; padding: 12px 14px; opacity: 0; transform: translateY(10px);">
+          <div style="font-size: 13px; font-weight: 800; color: #d8b4fe; margin-bottom: 4px;">✨ Asistente IA y Simulaciones</div>
+          <p style="margin: 0; font-size: 12px; color: #cbd5e1; line-height: 1.4;">
+            Simula negocios, consulta reportes del día y estadísticas, y aplica cambios de precios o inventario con respaldo en la nube.
+          </p>
+        </div>
+
+        <div class="et-anim-item" style="background: rgba(30, 41, 59, 0.82); border: 1px solid rgba(250, 204, 21, 0.38); border-radius: 14px; padding: 12px 14px; opacity: 0; transform: translateY(10px);">
+          <div style="font-size: 13px; font-weight: 800; color: #fde047; margin-bottom: 4px;">🔐 PIN, Caja, Nómina y Auditoría</div>
+          <p style="margin: 0; font-size: 12px; color: #cbd5e1; line-height: 1.4;">
+            Accesos por rol para gerente y cajeros, apertura y cierre de caja por turno, reloj de asistencia para nómina y bitácora de cambios.
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="cerrarPortadaPublicidad()"
+        style="
+          width: 100%;
+          padding: 15px 24px;
+          border: none;
+          border-radius: 14px;
+          background: linear-gradient(90deg, #2563eb, #1d4ed8);
+          color: #ffffff;
+          font-size: 15px;
+          font-weight: 900;
+          letter-spacing: 1px;
+          text-transform: uppercase;
+          cursor: pointer;
+          box-shadow: 0 10px 25px rgba(37, 99, 235, 0.45);
+        "
+      >
+        INGRESAR AL SISTEMA
+      </button>
+    </div>
+  </div>
+
+  <style>
+  @keyframes etTarjetaEntrar {
+    from { opacity: 0; transform: translateY(22px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes etBloqueSubir {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes etFlotarEscudo {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  </style>
+
+  <script>
+  (function iniciarBienvenidaNuevosAplicantes() {
+    const CLAVE_LISTO = "et_pos_onboarding_listo_v1";
+
+    function yaTieneTodoListo() {
+      if (localStorage.getItem(CLAVE_LISTO) === "true") return true;
+      if (localStorage.getItem("et_active_emp_id")) return true;
+      const tieneSesionSupabase = Object.keys(localStorage).some(
+        (k) => k.startsWith("sb-") && k.endsWith("-auth-token") && localStorage.getItem(k)
+      );
+      if (tieneSesionSupabase) return true;
+      const clavesConocidas = [
+        "comercio_activo",
+        "comercioActual",
+        "et_comercio",
+        "sesion_activa",
+        "usuario_activo",
+        "pin_verificado"
+      ];
+      return clavesConocidas.some((k) => {
+        const val = localStorage.getItem(k);
+        return val && val !== "null" && val !== "undefined" && val.trim() !== "";
+      });
+    }
+
+    function mostrarEntradaAnimada() {
+      const modal = document.getElementById("et-portada-publicidad");
+      const tarjeta = document.getElementById("et-portada-tarjeta");
+      if (!modal || !tarjeta) return;
+
+      modal.style.display = "flex";
+      tarjeta.style.animation = "etTarjetaEntrar 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+
+      const items = modal.querySelectorAll(".et-anim-item");
+      items.forEach((item, idx) => {
+        item.style.animation = `etBloqueSubir 0.4s ease forwards ${0.18 + idx * 0.09}s`;
+      });
+    }
+
+    window.cerrarPortadaPublicidad = function () {
+      localStorage.setItem(CLAVE_LISTO, "true");
+      const modal = document.getElementById("et-portada-publicidad");
+      if (!modal) return;
+      modal.style.transition = "opacity 0.25s ease";
+      modal.style.opacity = "0";
+      setTimeout(() => modal.remove(), 250);
+    };
+
+    if (!yaTieneTodoListo()) {
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", mostrarEntradaAnimada);
+      } else {
+        mostrarEntradaAnimada();
+      }
+    }
+  })();
+  </script>
 </body>
 </html>
