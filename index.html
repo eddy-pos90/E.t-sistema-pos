@@ -144,120 +144,22 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
 
-<!-- PANTALLA DE BIENVENIDA DINÁMICA -->
-<style>
-  @keyframes etEntradaLogo {
-    0% { opacity: 0; transform: scale(0.75) translateY(-15px); }
-    70% { opacity: 1; transform: scale(1.04) translateY(0); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
-  }
-  @keyframes etPulsoBorde {
-    0%, 100% { box-shadow: 0 16px 36px rgba(29, 78, 216, 0.35), 0 0 0 0 rgba(59, 130, 246, 0.45); }
-    50% { box-shadow: 0 20px 44px rgba(29, 78, 216, 0.45), 0 0 0 12px rgba(59, 130, 246, 0); }
-  }
-  @keyframes etSubirTexto {
-    0% { opacity: 0; transform: translateY(16px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-  .et-anim-logo { animation: etEntradaLogo 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards, etPulsoBorde 2.4s ease-in-out 0.8s infinite; }
-  .et-anim-titulo { opacity: 0; animation: etSubirTexto 0.65s ease-out 0.3s forwards; }
-  .et-anim-subtitulo { opacity: 0; animation: etSubirTexto 0.65s ease-out 0.5s forwards; }
-  .et-anim-mensaje { opacity: 0; animation: etSubirTexto 0.65s ease-out 0.7s forwards; }
-</style>
-
-<div id="pantalla-bienvenida" onclick="cerrarBienvenida()" style="position:fixed; inset:0; z-index:99999; background:linear-gradient(145deg,#0f172a 0%,#1e3a8a 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; font-family:system-ui,-apple-system,sans-serif; transition:opacity 0.5s ease, transform 0.5s ease; cursor:pointer;">
-  <div class="et-anim-logo" style="width:128px; height:128px; border-radius:28px; background:#1d4ed8; display:flex; align-items:center; justify-content:center; margin-bottom:22px; border:3px solid #60a5fa; overflow:hidden;">
-    <img id="et-logo-bienvenida" src="icon-512.png" alt="E.T. SISTEMA POS" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'color:#fff;font-weight:900;font-size:38px;\'>E.T.</span>';" />
-  </div>
-
-  <h1 id="et-titulo-bienvenida" class="et-anim-titulo" style="margin:0 0 8px; font-size:28px; font-weight:900; color:#ffffff; letter-spacing:-0.5px;">
-    ¡Bienvenidos a E.T. SISTEMA!
-  </h1>
-  <p id="et-subtitulo-bienvenida" class="et-anim-subtitulo" style="margin:0 0 12px; font-size:15px; font-weight:700; color:#38bdf8; letter-spacing:0.3px;">
-    Sistema Multicomercio · Tiendas, Farmacias, Talleres y Súper
-  </p>
-  <p class="et-anim-mensaje" style="margin:0 0 24px; font-size:13.5px; color:#e2e8f0; max-width:440px; line-height:1.5;">
-    Control total en la nube y sin internet. Personaliza tu marca, controla inventario, bodega y servicios desde cualquier parte del mundo.
-  </p>
-  <div style="width:250px; height:6px; background:rgba(255,255,255,0.2); border-radius:99px; overflow:hidden; margin-bottom:10px;">
-    <div id="barra-bienvenida" style="width:0%; height:100%; background:linear-gradient(90deg,#38bdf8,#f97316); transition:width 3.2s cubic-bezier(0.25,1,0.5,1);"></div>
-  </div>
-  <span style="font-size:12px; color:#94a3b8;">Tocar para continuar</span>
-</div>
-
-<script>
-  function detectarNegocioGuardado() {
-    try {
-      const biz = JSON.parse(localStorage.getItem('et_comercio_offline') || 'null');
-      if (biz && biz.nombre_negocio) return biz;
-    } catch (e) {}
-    return null;
-  }
-
-  function actualizarTextoBienvenida() {
-    const biz = detectarNegocioGuardado();
-    const titulo = document.getElementById('et-titulo-bienvenida');
-    const subtitulo = document.getElementById('et-subtitulo-bienvenida');
-    const logo = document.getElementById('et-logo-bienvenida');
-    if (biz && titulo && subtitulo) {
-      titulo.textContent = '¡Bienvenidos a ' + biz.nombre_negocio + '!';
-      subtitulo.textContent = 'Impulsado por E.T. SISTEMA POS · Modo Nube + Offline';
-      if (logo && biz.logo_url) logo.src = biz.logo_url;
-    }
-  }
-
-  function cerrarBienvenida() {
-    const pantalla = document.getElementById('pantalla-bienvenida');
-    if (!pantalla) return;
-    pantalla.style.opacity = '0';
-    pantalla.style.transform = 'scale(1.03)';
-    setTimeout(() => pantalla.remove(), 500);
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    actualizarTextoBienvenida();
-    setTimeout(() => {
-      const barra = document.getElementById('barra-bienvenida');
-      if (barra) barra.style.width = '100%';
-    }, 120);
-    setTimeout(cerrarBienvenida, 3200);
-  });
-</script>
-
-  <!-- PANTALLA DE LOGIN / REGISTRO -->
-  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950">
+  <!-- PANTALLA DE LOGIN / REGISTRO (SOLO SE USA LA PRIMERA VEZ EN EL DISPOSITIVO) -->
+  <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950">
     <div class="bg-white border border-slate-200 rounded-3xl p-7 w-full max-w-lg shadow-2xl">
       <div class="text-center mb-5">
         <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-blue-600 text-white text-2xl font-black mb-3 shadow-lg overflow-hidden border-2 border-blue-400">
           <img src="icon-512.png" alt="E.T. SISTEMA" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.textContent='E.T.';" />
         </div>
-        <h1 class="text-2xl font-black text-slate-900 tracking-tight">Bienvenidos a <span class="text-blue-600">E.T. SISTEMA</span></h1>
+        <h1 class="text-2xl font-black text-slate-900 tracking-tight">Vincular Terminal <span class="text-blue-600">E.T. SISTEMA</span></h1>
         <p class="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed">
-          Sistema POS adaptable para <strong>Supermercados, Farmacias, Talleres y Tiendas</strong>. Opera en la nube y sigue cobrando e inventariando incluso cuando se corta el internet.
+          Inicia sesión o registra tu cuenta una sola vez. Este dispositivo quedará vinculado permanentemente y entrará directo con tu <strong>PIN</strong>.
         </p>
-        <div class="mt-3 inline-flex items-center gap-1.5 bg-blue-50 text-blue-800 border border-blue-200 rounded-full px-3.5 py-1 text-[11px] font-bold">
-          <span>🌍 Marca Blanca · Funciona Online y Offline 24/7</span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-3 gap-2 mb-5 text-center text-[11px]">
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
-          <div class="font-bold text-slate-900">🏪 Multiusos</div>
-          <div class="text-slate-500">Tienda, taller, farmacia</div>
-        </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
-          <div class="font-bold text-slate-900">📡 Modo Offline</div>
-          <div class="text-slate-500">Opera sin internet</div>
-        </div>
-        <div class="bg-blue-50 border border-blue-200 rounded-xl p-2">
-          <div class="font-bold text-blue-800">🎨 Tu Marca</div>
-          <div class="text-blue-600">Logo y colores propios</div>
-        </div>
       </div>
 
       <form id="auth-form" class="space-y-3.5">
         <div>
-          <label class="block text-xs uppercase tracking-wider text-slate-500 font-semibold mb-1">Correo electrónico</label>
+          <label class="block text-xs uppercase tracking-wider text-slate-500 font-semibold mb-1">Correo electrónico del propietario</label>
           <input type="email" id="auth-email" required placeholder="tu@correo.com" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
         </div>
         <div>
@@ -265,8 +167,8 @@
           <input type="password" id="auth-password" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
         </div>
         <div class="flex gap-3 pt-2">
-          <button type="submit" id="btn-login" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition shadow-sm">Iniciar Sesión</button>
-          <button type="button" id="btn-register" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold py-3 rounded-xl transition">Registrarse</button>
+          <button type="submit" id="btn-login" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition shadow-sm">Entrar y Guardar Sesión</button>
+          <button type="button" id="btn-register" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold py-3 rounded-xl transition">Crear Cuenta</button>
         </div>
         <p id="auth-msg" class="text-center text-sm text-amber-600 font-medium mt-2"></p>
       </form>
@@ -291,15 +193,15 @@
   <div id="onboarding-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
     <div class="bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-lg shadow-xl">
       <div class="text-center mb-6">
-        <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold mb-2">CONFIGURACIÓN MARCA BLANCA</span>
-        <h2 class="text-2xl font-bold text-slate-900">Configura tu Nuevo Negocio</h2>
-        <p class="text-slate-500 text-sm mt-1">Adapta el sistema a tu giro comercial y sube tu logo</p>
+        <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold mb-2">CONFIGURACIÓN INICIAL</span>
+        <h2 class="text-2xl font-bold text-slate-900">Configura tu Negocio</h2>
+        <p class="text-slate-500 text-sm mt-1">Adapta el sistema a tu giro comercial y define tu PIN de Gerente</p>
       </div>
       <form id="onboarding-form" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-600 font-semibold mb-1">Nombre del Negocio *</label>
-            <input type="text" id="onb-biz-name" required placeholder="Ej. Taller El Rápido / Farmacia Vida" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600" />
+            <input type="text" id="onb-biz-name" required placeholder="Ej. Supermarkets Sipacapa" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600" />
           </div>
           <div>
             <label class="block text-xs text-slate-600 font-semibold mb-1">Tipo de Negocio (Giro) *</label>
@@ -307,7 +209,7 @@
               <option value="supermercado">🛒 Supermercado / Abarrotes</option>
               <option value="farmacia">💊 Farmacia / Salud</option>
               <option value="taller">🔧 Taller Mecánico / Servicios</option>
-              <option value="tienda">🏪 Tienda / Ropa / Comercio</option>
+              <option value="tienda">🏪 Tienda / Ropa / Boutique</option>
               <option value="general">📦 Multiusos / General</option>
             </select>
           </div>
@@ -343,17 +245,17 @@
         </div>
         <div>
           <label class="block text-xs text-slate-600 font-semibold mb-1">Dirección del Comercio</label>
-          <input type="text" id="onb-biz-address" placeholder="Ej. Calle Principal Zona 1, Ciudad" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none" />
+          <input type="text" id="onb-biz-address" placeholder="Ej. Sipacapa, San Marcos" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none" />
         </div>
         <hr class="border-slate-200 my-4" />
         <div class="text-center mb-3">
-          <h3 class="text-sm font-bold text-blue-700">Paso 2: Datos de Gerente Principal</h3>
-          <p class="text-[11px] text-slate-500">Este PIN protegerá tu inventario y reportes</p>
+          <h3 class="text-sm font-bold text-blue-700">Gerente Principal</h3>
+          <p class="text-[11px] text-slate-500">Con este PIN entrarás directamente cada vez que abras el sistema</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-600 font-semibold mb-1">Tu Nombre (Gerente) *</label>
-            <input type="text" id="onb-mgr-name" required placeholder="Ej. Pedro" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600" />
+            <input type="text" id="onb-mgr-name" required placeholder="Ej. Eddie" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600" />
           </div>
           <div>
             <label class="block text-xs text-slate-600 font-semibold mb-1">Elige tu PIN (4 a 6 números) *</label>
@@ -367,39 +269,81 @@
     </div>
   </div>
 
-  <!-- PANTALLA DE BLOQUEO / SELECCIÓN DE EMPLEADO Y PIN -->
-  <div id="pin-screen" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-md shadow-2xl">
-      <div id="pin-login-box">
-        <div class="text-center mb-4">
-          <img id="pin-business-logo" src="icon-512.png" alt="Logo" class="w-14 h-14 rounded-2xl object-cover mx-auto mb-2 border border-slate-200 shadow-sm" />
-          <h2 id="pin-business-name" class="text-xl font-bold text-slate-900">Comercio</h2>
-          <p class="text-slate-500 text-xs mt-1">Selecciona tu usuario y digita tu PIN</p>
-        </div>
+  <!-- PANTALLA DE BLOQUEO TIPO TERMINAL POS (ESTILO KIOSCO PROFESIONAL) -->
+  <div id="pin-screen" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 flex flex-col justify-between p-5 sm:p-8 select-none">
+    
+    <!-- Barra superior sutil con reloj en vivo y selector rápido de empleado -->
+    <div class="flex items-center justify-between text-slate-300 text-xs">
+      <div id="pin-live-clock" class="font-mono font-bold text-sm text-white/90">00:00</div>
+      <div id="employee-selector-grid" class="flex flex-wrap gap-2 justify-end max-w-xl"></div>
+    </div>
 
-        <div id="employee-selector-grid" class="grid grid-cols-2 gap-2 mb-4 max-h-44 overflow-y-auto"></div>
-
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3 text-center">
-          <div id="selected-emp-label" class="text-xs text-blue-700 font-bold mb-1">Selecciona un usuario arriba</div>
-          <input type="password" id="pin-display" readonly placeholder="••••" class="w-full bg-transparent text-center text-2xl tracking-[0.5em] text-slate-900 font-bold focus:outline-none" />
+    <!-- Centro: Izquierda Logo del Negocio | Derecha Teclado PIN + Reloj + Entrar -->
+    <div class="w-full max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 items-center my-auto">
+      
+      <!-- Columna Izquierda: Logo grande del negocio activo -->
+      <div class="md:col-span-5 flex flex-col items-center text-center">
+        <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-white/10 backdrop-blur-md p-2 border-2 border-white/20 shadow-2xl overflow-hidden mb-3 flex items-center justify-center">
+          <img id="pin-business-logo" src="icon-512.png" alt="Logo Negocio" class="w-full h-full object-cover rounded-2xl" />
         </div>
-
-        <div class="grid grid-cols-3 gap-2 mb-3">
-          <button type="button" onclick="pressPin('1')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">1</button>
-          <button type="button" onclick="pressPin('2')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">2</button>
-          <button type="button" onclick="pressPin('3')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">3</button>
-          <button type="button" onclick="pressPin('4')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">4</button>
-          <button type="button" onclick="pressPin('5')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">5</button>
-          <button type="button" onclick="pressPin('6')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">6</button>
-          <button type="button" onclick="pressPin('7')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">7</button>
-          <button type="button" onclick="pressPin('8')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">8</button>
-          <button type="button" onclick="pressPin('9')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">9</button>
-          <button type="button" onclick="clearPin()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 py-3 rounded-xl text-sm font-semibold">Borrar</button>
-          <button type="button" onclick="pressPin('0')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 py-3 rounded-xl text-lg font-bold">0</button>
-          <button type="button" onclick="submitPin()" class="bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl text-sm font-bold shadow-sm">Entrar</button>
-        </div>
-        <p id="pin-error" class="text-center text-xs text-rose-600 font-semibold min-h-[16px]"></p>
+        <h2 id="pin-business-name" class="text-2xl sm:text-3xl font-black text-white tracking-tight drop-shadow">Mi Negocio</h2>
+        <span id="selected-emp-label" class="mt-1.5 inline-block px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-sky-300 text-xs font-bold">
+          Selecciona usuario arriba
+        </span>
       </div>
+
+      <!-- Columna Derecha: Teclado numérico estilo terminal -->
+      <div class="md:col-span-7 bg-slate-900/75 backdrop-blur-md border border-white/15 rounded-3xl p-5 sm:p-6 shadow-2xl">
+        <div class="text-center mb-3">
+          <p class="text-white/90 text-sm sm:text-base font-semibold">Digita tu PIN de acceso</p>
+          <input type="password" id="pin-display" readonly placeholder="• • • •" class="w-full bg-transparent text-center text-3xl tracking-[0.6em] text-sky-400 font-black mt-1 focus:outline-none" />
+          <p id="pin-error" class="text-center text-xs text-rose-400 font-bold min-h-[16px] mt-1"></p>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2.5">
+          <!-- Números (3 columnas) + Botones laterales (4ta columna) -->
+          <button type="button" onclick="pressPin('1')" class="bg-sky-200/90 hover:bg-white text-slate-900 py-3.5 rounded-xl text-xl font-black shadow active:scale-95 transition">1</button>
+          <button type="button" onclick="pressPin('2')" class="bg-sky-200/90 hover:bg-white text-slate-900 py-3.5 rounded-xl text-xl font-black shadow active:scale-95 transition">2</button>
+          <button type="button" onclick="pressPin('3')" class="bg-sky-200/90 hover:bg-white text-slate-900 py-3.5 rounded-xl text-xl font-black shadow active:scale-95 transition">3</button>
+          <button type="button" onclick="clearPin()" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 py-3.5 rounded-xl text-xs font-bold flex flex-col items-center justify-center active:scale-95 transition">
+            <span>✕</span><span>Limpiar</span>
+          </button>
+
+          <button type="button" onclick="pressPin('4')" class="bg-sky-200/90 hover:bg-white text-slate-900 py-3.5 rounded-xl text-xl font-black shadow active:scale-95 transition">4</button>
+          <button type="button" onclick="pressPin('5')" class="bg-sky-200/90 hover:bg-white text-slate-900 py-3.5 rounded-xl text-xl font-black shadow active:scale-95 transition">5</button>
+          <button type="button" onclick="pressPin('6')" class="bg-sky-200/90 hover:bg-white text-slate-900 py-3.5 rounded-xl text-xl font-black shadow active:scale-95 transition">6</button>
+          <button type="button" onclick="backspacePin()" class="bg-slate-700/80 hover:bg-slate-600 border border-white/15 text-white py-3.5 rounded-xl text-lg font-bold active:scale-95 transition">⌫</button>
+
+          <button type="button" onclick="pressPin('7')" class="bg-sky-200/90 hover:bg-white text-slate-900 py-3.5 rounded-xl text-xl font-black shadow active:scale-95 transition">7</button>
+          <button type="button" onclick="pressPin('8')" class="bg-sky-200/90 hover:bg-white text-slate-900 py-3.5 rounded-xl text-xl font-black shadow active:scale-95 transition">8</button>
+          <button type="button" onclick="pressPin('9')" class="bg-sky-200/90 hover:bg-white text-slate-900 py-3.5 rounded-xl text-xl font-black shadow active:scale-95 transition">9</button>
+          <button type="button" onclick="accesoDirectoRelojDesdePin()" class="bg-indigo-500/30 hover:bg-indigo-500/50 border border-indigo-400/50 text-indigo-100 py-2 rounded-xl text-xs font-bold flex flex-col items-center justify-center active:scale-95 transition">
+            <span class="text-base">⏳</span><span>Reloj</span>
+          </button>
+
+          <div class="col-span-1 flex items-center justify-center">
+            <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+              <input type="checkbox" id="chk-keep-pin-open" checked class="w-3.5 h-3.5 accent-sky-400" />
+              <span>Recordar</span>
+            </label>
+          </div>
+          <button type="button" onclick="pressPin('0')" class="bg-sky-200/90 hover:bg-white text-slate-900 py-3.5 rounded-xl text-xl font-black shadow active:scale-95 transition">0</button>
+          <button type="button" onclick="submitPin()" class="col-span-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-3.5 rounded-xl text-sm font-black shadow-lg flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <span>➔</span><span>Entrar al Sistema</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Esquina Inferior Izquierda: Marca pequeña E.T. SISTEMA POS -->
+    <div class="flex items-center justify-between pt-2">
+      <div class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5">
+        <img src="icon-512.png" alt="E.T." class="w-5 h-5 rounded-md object-cover" />
+        <span class="text-[11px] font-bold text-slate-300 tracking-wide">
+          E.T. SISTEMA POS 2.0 · <span class="text-sky-400">Terminal Multicomercio</span>
+        </span>
+      </div>
+      <span id="pin-net-status" class="text-[11px] text-emerald-400 font-semibold">● Nube Activa</span>
     </div>
   </div>
 
@@ -442,10 +386,6 @@
             <span class="font-bold text-slate-800">Efectivo que debe haber en caja:</span>
             <span id="cd-stat-expected" class="font-bold text-blue-700">Q 0.00</span>
           </div>
-          <div class="flex justify-between text-[11px] text-slate-500 pt-1">
-            <span>Ventas Tarjeta / Transferencia (aparte):</span>
-            <span id="cd-stat-card-sales" class="font-semibold">Q 0.00</span>
-          </div>
         </div>
 
         <form id="close-drawer-form" class="space-y-3">
@@ -460,12 +400,12 @@
 
           <div>
             <label class="block text-xs text-slate-600 font-semibold mb-1">Observaciones / Notas (Opcional)</label>
-            <input type="text" id="close-drawer-notes" placeholder="Ej. Todo cuadrado, cambio en monedas..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
+            <input type="text" id="close-drawer-notes" placeholder="Ej. Todo cuadrado..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
           </div>
 
           <div class="flex flex-col gap-2 pt-2">
             <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-sm shadow-sm">
-              🖨️ Cerrar Caja, Guardar e Imprimir Entrega
+              🖨️ Cerrar Caja y Guardar Entrega
             </button>
             <button type="button" onclick="cerrarModalCaja()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-xl text-xs font-semibold">
               Seguir trabajando en este turno
@@ -631,7 +571,7 @@
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center font-bold shadow-sm">✨</div>
           <div>
             <h3 class="text-base font-bold text-slate-900">Asistente IA Ejecutivo — E.T. SISTEMA</h3>
-            <p id="ia-biz-subtitle" class="text-xs text-slate-500">Acceso exclusivo de Gerente · Facturas, inventario, simulaciones y tablas</p>
+            <p id="ia-biz-subtitle" class="text-xs text-slate-500">Acceso exclusivo de Gerente</p>
           </div>
         </div>
         <button type="button" onclick="cerrarAsistenteIA()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
@@ -660,11 +600,11 @@
 
       <div id="respuesta-asistente-ia" class="flex-1 overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-4 min-h-[190px] max-h-[380px] text-sm text-slate-800 leading-relaxed space-y-2">
         <p class="font-semibold text-slate-900">Hola Gerente, soy tu asistente exclusivo.</p>
-        <p class="text-xs text-slate-600">Puedes tomar o subir la <strong>foto de una factura/invoice</strong> para ingresar artículos directo a tu <strong>Bodega</strong>, crear catálogo de taller/farmacia/tienda o pedir reportes en tablas.</p>
+        <p class="text-xs text-slate-600">Puedes tomar o subir la <strong>foto de una factura/invoice</strong> para ingresar artículos directo a tu <strong>Bodega</strong>, crear catálogo o pedir reportes en tablas.</p>
       </div>
 
       <div class="flex gap-2 mt-3 pt-3 border-t border-slate-200">
-        <input type="text" id="input-pregunta-ia" placeholder="Ej. Ingresa esta factura a bodega, crea servicios de taller, cambia precio..." onkeydown="if(event.key==='Enter') enviarPreguntaIA()" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white" />
+        <input type="text" id="input-pregunta-ia" placeholder="Ej. Ingresa esta factura a bodega, crea servicios, cambia precio..." onkeydown="if(event.key==='Enter') enviarPreguntaIA()" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white" />
         <button type="button" id="btn-enviar-ia" onclick="enviarPreguntaIA()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm">Enviar</button>
       </div>
     </div>
@@ -697,8 +637,7 @@
         <button onclick="abrirModalAsistencia()" id="btn-timeclock-status" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">⏱️ Entrada / Salida</button>
         <button onclick="abrirModalCaja()" id="btn-cash-drawer-status" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">💵 Caja / Turno</button>
         <button onclick="abrirMiReporte()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">📊 Mi Reporte</button>
-        <button onclick="lockScreen()" id="active-user-badge" class="flex items-center gap-2 bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 px-3 py-1.5 rounded-xl text-xs font-bold">Turno ⇄</button>
-        <button id="btn-logout" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-xl text-xs font-semibold">Salir</button>
+        <button onclick="lockScreen()" id="active-user-badge" title="Bloquear pantalla o cambiar empleado con PIN" class="flex items-center gap-2 bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 px-3 py-1.5 rounded-xl text-xs font-bold">🔒 Bloquear / PIN</button>
       </div>
     </header>
 
@@ -766,6 +705,9 @@
           </button>
           <button type="button" onclick="openChangePin(); toggleSidebar(false);" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
             <span>🔑</span> <span>Cambiar mi PIN</span>
+          </button>
+          <button type="button" id="btn-logout" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50">
+            <span>🚪</span> <span>Desvincular Correo</span>
           </button>
         </div>
       </aside>
@@ -876,7 +818,7 @@
           <div class="lg:col-span-2 space-y-4">
             <div class="bg-white border border-slate-300 rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row gap-2.5 items-center">
               <div class="relative flex-1 w-full">
-                <input type="text" id="pos-search" placeholder="🔍 Buscar por nombre, código, lote o referencia..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
+                <input type="text" id="pos-search" placeholder="🔍 Buscar por nombre, código, talla, lote o referencia..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
               </div>
 
               <button type="button" onclick="abrirModalCobroRapido()" class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition shrink-0 flex items-center justify-center gap-1.5">
@@ -984,7 +926,7 @@
         <section id="tab-inventario" class="tab-section hidden space-y-4">
           <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
             <h2 id="inv-form-title" class="font-bold text-lg text-slate-900 mb-1">Agregar Producto o Servicio con Foto</h2>
-            <p class="text-xs text-slate-500 mb-4">Funciona tanto conectado a internet como sin internet. Marca <strong>"Es Servicio / Mano de Obra"</strong> si no requiere stock físico (ideal para talleres o consultas).</p>
+            <p class="text-xs text-slate-500 mb-4">Funciona tanto conectado a internet como sin internet. Marca <strong>"Es Servicio / Mano de Obra"</strong> si no requiere stock físico.</p>
             <form id="product-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <input type="text" id="prod-code" placeholder="Código de barras / SKU" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
               <input type="text" id="prod-name" required placeholder="Nombre del artículo o servicio *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
@@ -995,7 +937,7 @@
               <input type="number" step="0.01" id="prod-price" required placeholder="Precio Venta (Q) *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
               <input type="number" id="prod-stock" value="1" placeholder="Stock en Mostrador" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
               <input type="number" id="prod-stock-bodega" value="0" placeholder="Stock en Bodega" class="bg-indigo-50/60 border border-indigo-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-semibold" />
-              <input type="text" id="prod-extra-info" placeholder="Detalle extra (Lote, Vencimiento, Vehículo...)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+              <input type="text" id="prod-extra-info" placeholder="Detalle extra (Talla, Color, Lote, Placa...)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
               <label class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5 text-xs font-bold text-amber-900 cursor-pointer">
                 <input type="checkbox" id="prod-es-servicio" class="w-4 h-4 accent-blue-600" />
                 <span>🔧 Es Servicio / Mano de Obra (Sin stock)</span>
@@ -1248,7 +1190,7 @@
           <div class="bg-white border border-slate-200 rounded-2xl p-6 max-w-2xl shadow-sm space-y-5">
             <div>
               <h2 class="font-bold text-lg text-slate-900">Identidad de Marca, Giro de Negocio y SAT (FEL)</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Personaliza el sistema para cualquier negocio (Taller, Farmacia, Supermercado, Tienda) con su propio logo y colores.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Personaliza el sistema para cualquier negocio (Taller, Farmacia, Supermercado, Tienda/Boutique) con su propio logo y colores.</p>
             </div>
             <form id="business-form" class="space-y-4">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1262,7 +1204,7 @@
                     <option value="supermercado">🛒 Supermercado / Abarrotes</option>
                     <option value="farmacia">💊 Farmacia / Salud</option>
                     <option value="taller">🔧 Taller Mecánico / Servicios</option>
-                    <option value="tienda">🏪 Tienda / Ropa / Comercio</option>
+                    <option value="tienda">🏪 Tienda / Ropa / Boutique</option>
                     <option value="general">📦 Multiusos / General</option>
                   </select>
                 </div>
@@ -1353,7 +1295,15 @@
     const SUPABASE_URL = 'https://pmftmvcvtllocxielqzq.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBtZnRtdmN2dGxsb2N4aWVscXpxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjEyOTIsImV4cCI6MjExMjQ5NzI5Mn0.DrMjxXJ2euBjCiSO6nFKxUxkmpHk8jLVxk-1k0CWRXo';
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // Cliente Supabase con sesión persistente permanente en el dispositivo
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        storage: window.localStorage
+      }
+    });
 
     let currentUser = null;
     let currentBusiness = null;
@@ -1385,6 +1335,14 @@
 
     let selectedPosFolder = 'ALL';
     let posViewMode = 'folders';
+
+    function detectarNegocioGuardado() {
+      try {
+        const biz = JSON.parse(localStorage.getItem('et_comercio_offline') || 'null');
+        if (biz && biz.nombre_negocio) return biz;
+      } catch (e) {}
+      return null;
+    }
 
     // =========================================================
     // CONFIGURACIÓN DINÁMICA MULTI-GIRO (MARCA BLANCA)
@@ -1436,7 +1394,7 @@
         ]
       },
       tienda: {
-        etiqueta: 'Tienda / Comercio',
+        etiqueta: 'Tienda / Boutique',
         icono: '🏪',
         tituloCarpetas: 'Secciones de Tienda',
         labelInventario: 'Artículos y Bodega',
@@ -1587,7 +1545,7 @@
 
     async function sincronizarTodoConNube(mostrarAlerta = false) {
       if (!navigator.onLine) {
-        if (mostrarAlerta) alert('Sigues sin conexión a internet. Tus datos están seguros en la memoria del dispositivo y se subirán en cuanto vuelva la señal.');
+        if (mostrarAlerta) alert('Sigues sin conexión a internet. Tus datos están seguros en el dispositivo.');
         return;
       }
 
@@ -2309,7 +2267,9 @@
       return `<div class="${sizeClass} rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-base shrink-0">${getFolderMeta(prod?.categoria).icon}</div>`;
     }
 
-    // INICIALIZACIÓN (CON RESPALDO OFFLINE AUTOMÁTICO)
+    // =========================================================
+    // INICIALIZACIÓN DIRECTA (SIN RE-PEDIR CORREO NI PANTALLA DE RELLENO)
+    // =========================================================
     async function init() {
       actualizarEstadoConexionUI(navigator.onLine);
       await actualizarBadgeColaOffline();
@@ -2323,33 +2283,30 @@
       if (document.getElementById('payroll-date-from')) document.getElementById('payroll-date-from').value = `${yyyy}-${mm}-01`;
       if (document.getElementById('payroll-date-to')) document.getElementById('payroll-date-to').value = todayStr;
 
-      // Si no hay internet al abrir la app, entrar directo con los datos locales respaldados
-      if (!navigator.onLine) {
-        const bizOffline = detectarNegocioGuardado();
-        if (bizOffline) {
-          currentBusiness = bizOffline;
-          moneda = currentBusiness.moneda || 'Q';
-          document.getElementById('auth-screen').classList.add('hidden');
-          await bootApp();
-          return;
-        }
-      }
+      const bizGuardado = detectarNegocioGuardado();
 
       try {
         const { data: { session } } = await sb.auth.getSession();
-        if (session) { currentUser = session.user; await checkBusinessOnboarding(); }
-        else document.getElementById('auth-screen').classList.remove('hidden');
-      } catch (err) {
-        const bizOffline = detectarNegocioGuardado();
-        if (bizOffline) {
-          currentBusiness = bizOffline;
-          moneda = currentBusiness.moneda || 'Q';
-          document.getElementById('auth-screen').classList.add('hidden');
-          await bootApp();
-        } else {
-          document.getElementById('auth-screen').classList.remove('hidden');
+        if (session) {
+          currentUser = session.user;
+          await checkBusinessOnboarding();
+          return;
         }
+      } catch (err) {
+        console.warn('Verificando respaldo local...', err);
       }
+
+      // Si el dispositivo ya fue vinculado anteriormente (incluso offline), entrar directo a PIN
+      if (bizGuardado) {
+        currentBusiness = bizGuardado;
+        moneda = currentBusiness.moneda || 'Q';
+        document.getElementById('auth-screen').classList.add('hidden');
+        await bootApp();
+        return;
+      }
+
+      // Solo mostrar correo/contraseña la primera vez que se instala en un equipo nuevo
+      document.getElementById('auth-screen').classList.remove('hidden');
     }
 
     document.getElementById('auth-form').addEventListener('submit', async (e) => {
@@ -2357,11 +2314,11 @@
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
       const btn = document.getElementById('btn-login');
-      btn.disabled = true; btn.textContent = 'Verificando...';
+      btn.disabled = true; btn.textContent = 'Vinculando terminal...';
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) {
         document.getElementById('auth-msg').textContent = error.message;
-        btn.disabled = false; btn.textContent = 'Iniciar Sesión';
+        btn.disabled = false; btn.textContent = 'Entrar y Guardar Sesión';
       } else {
         currentUser = data.user;
         document.getElementById('auth-screen').classList.add('hidden');
@@ -2372,11 +2329,30 @@
     document.getElementById('btn-register').addEventListener('click', async () => {
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
-      const { error } = await sb.auth.signUp({ email, password });
-      document.getElementById('auth-msg').textContent = error ? error.message : 'Cuenta creada. Presiona Iniciar Sesión.';
+      const btnReg = document.getElementById('btn-register');
+      if (!email || !password) {
+        document.getElementById('auth-msg').textContent = 'Escribe tu correo y contraseña arriba primero.';
+        return;
+      }
+      btnReg.disabled = true; btnReg.textContent = 'Creando...';
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) {
+        document.getElementById('auth-msg').textContent = error.message;
+        btnReg.disabled = false; btnReg.textContent = 'Crear Cuenta';
+      } else if (data?.session) {
+        currentUser = data.user;
+        document.getElementById('auth-screen').classList.add('hidden');
+        await checkBusinessOnboarding();
+      } else {
+        document.getElementById('auth-msg').textContent = '✅ Cuenta creada. Presiona "Entrar y Guardar Sesión".';
+        btnReg.disabled = false; btnReg.textContent = 'Crear Cuenta';
+      }
     });
 
     document.getElementById('btn-logout').addEventListener('click', async () => {
+      if (!confirm('¿Desvincular este correo de esta terminal? Tendrás que volver a escribir tu correo y contraseña.')) return;
+      localStorage.removeItem('et_comercio_offline');
+      localStorage.removeItem('et_active_emp_id');
       if (navigator.onLine) await sb.auth.signOut();
       location.reload();
     });
@@ -2450,15 +2426,29 @@
       await loadSales();
       if (navigator.onLine) sincronizarTodoConNube(false);
       document.getElementById('app-screen').classList.remove('hidden');
+
+      const savedEmpId = localStorage.getItem('et_active_emp_id');
+      if (savedEmpId) {
+        const empRecordado = employees.find(e => String(e.id) === String(savedEmpId));
+        if (empRecordado) {
+          await activateEmployeeSession(empRecordado, false);
+          return;
+        }
+      }
+
       lockScreen();
     }
 
     async function loadEmployees() {
       if (navigator.onLine) {
-        const { data } = await sb.from('empleados').select('*').eq('comercio_id', currentBusiness.id).eq('activo', true).order('created_at');
-        if (data) {
-          employees = data;
-          await idbGuardarTodo('empleados', employees);
+        try {
+          const { data } = await sb.from('empleados').select('*').eq('comercio_id', currentBusiness.id).eq('activo', true).order('created_at');
+          if (data) {
+            employees = data;
+            await idbGuardarTodo('empleados', employees);
+          }
+        } catch (e) {
+          employees = await idbLeerTodo('empleados');
         }
       } else {
         employees = await idbLeerTodo('empleados');
@@ -2469,6 +2459,7 @@
 
     function lockScreen() {
       cerrarAsistenteIA();
+      localStorage.removeItem('et_active_emp_id');
       enteredPin = '';
       document.getElementById('pin-display').value = '';
       document.getElementById('pin-screen').classList.remove('hidden');
@@ -2483,31 +2474,46 @@
         const isSel = selectedEmployeeForPin && selectedEmployeeForPin.id === emp.id;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `p-2.5 rounded-xl border text-left transition flex items-center gap-2.5 ${isSel ? 'bg-blue-50 border-blue-500 text-slate-900 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-700'}`;
-        btn.innerHTML = `${getAvatarHtml(emp, 'w-9 h-9')}<div class="min-w-0"><div class="font-bold text-sm truncate">${emp.nombre}</div><div class="text-[11px] font-semibold uppercase ${emp.rol === 'gerente' ? 'text-amber-600' : 'text-slate-500'}">${emp.rol}</div></div>`;
+        btn.className = `px-3 py-1.5 rounded-xl border text-left transition flex items-center gap-2 ${isSel ? 'bg-sky-400/20 border-sky-400 text-white shadow-sm' : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'}`;
+        btn.innerHTML = `${getAvatarHtml(emp, 'w-7 h-7')}<div class="min-w-0"><div class="font-bold text-xs truncate">${emp.nombre}</div><div class="text-[10px] font-semibold uppercase ${emp.rol === 'gerente' ? 'text-amber-300' : 'text-slate-400'}">${emp.rol}</div></div>`;
         btn.onclick = () => { selectedEmployeeForPin = emp; enteredPin = ''; document.getElementById('pin-display').value = ''; renderEmployeeSelector(); };
         grid.appendChild(btn);
       });
-      if (selectedEmployeeForPin) document.getElementById('selected-emp-label').textContent = `Usuario: ${selectedEmployeeForPin.nombre}`;
+      if (selectedEmployeeForPin) document.getElementById('selected-emp-label').textContent = `Usuario: ${selectedEmployeeForPin.nombre} (${selectedEmployeeForPin.rol.toUpperCase()})`;
     }
 
-    function pressPin(num) { if (enteredPin.length < 6) { enteredPin += num; document.getElementById('pin-display').value = '•'.repeat(enteredPin.length); } }
-    function clearPin() { enteredPin = ''; document.getElementById('pin-display').value = ''; }
+    function pressPin(num) {
+      if (enteredPin.length < 6) {
+        enteredPin += num;
+        document.getElementById('pin-display').value = '•'.repeat(enteredPin.length);
+        if (selectedEmployeeForPin && enteredPin === selectedEmployeeForPin.pin) {
+          setTimeout(submitPin, 120);
+        }
+      }
+    }
+    function clearPin() { enteredPin = ''; document.getElementById('pin-display').value = ''; document.getElementById('pin-error').textContent = ''; }
     function submitPin() {
-      if (selectedEmployeeForPin && enteredPin === selectedEmployeeForPin.pin) activateEmployeeSession(selectedEmployeeForPin);
-      else { document.getElementById('pin-error').textContent = 'PIN incorrecto.'; clearPin(); }
+      if (selectedEmployeeForPin && enteredPin === selectedEmployeeForPin.pin) {
+        const keepOpen = document.getElementById('chk-keep-pin-open')?.checked;
+        if (keepOpen) localStorage.setItem('et_active_emp_id', selectedEmployeeForPin.id);
+        activateEmployeeSession(selectedEmployeeForPin, true);
+      } else {
+        document.getElementById('pin-error').textContent = 'PIN incorrecto.';
+        clearPin();
+      }
     }
 
-    async function activateEmployeeSession(emp) {
+    async function activateEmployeeSession(emp, preguntarCaja = true) {
       activeEmployee = emp;
       document.getElementById('pin-screen').classList.add('hidden');
-      document.getElementById('active-user-badge').innerHTML = `${getAvatarHtml(emp, 'w-5 h-5')} <span>${emp.nombre} (${emp.rol}) ⇄</span>`;
+      document.getElementById('active-user-badge').innerHTML = `${getAvatarHtml(emp, 'w-5 h-5')} <span>${emp.nombre} (${emp.rol}) 🔒</span>`;
       const isManager = emp.rol === 'gerente';
       document.querySelectorAll('.manager-only').forEach(el => el.classList.toggle('hidden', !isManager));
       switchTab('pos');
+      reiniciarTemporizadorBloqueo();
       if (navigator.onLine) {
         await verificarAsistenciaActiva();
-        await verificarTurnoCajaEmpleado(true);
+        await verificarTurnoCajaEmpleado(preguntarCaja);
       }
     }
 
@@ -2578,7 +2584,6 @@
       if (tabName === 'auditoria') loadAuditLogs();
     }
 
-    // GUARDAR MARCA BLANCA (NOMBRE, GIRO, LOGO, COLOR Y SAT)
     document.getElementById('business-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (activeEmployee?.rol !== 'gerente') return;
@@ -2607,7 +2612,6 @@
       alert('Identidad de marca y datos guardados.');
     });
 
-    // CARGAR PRODUCTOS (NUBE CON FALLBACK AUTOMÁTICO A INDEXEDDB OFFLINE)
     async function loadProducts() {
       if (navigator.onLine) {
         try {
@@ -2636,7 +2640,6 @@
         : bajos.map(p => `<div class="flex justify-between items-center text-xs bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl"><span class="font-semibold text-slate-800">${p.nombre} (Bod: ${p.stock_bodega || 0})</span><span class="font-bold text-rose-600">Mostrador: ${p.stock_actual}</span></div>`).join('');
     }
 
-    // CREAR PRODUCTO / SERVICIO (FUNCIONA ONLINE Y OFFLINE)
     document.getElementById('product-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (activeEmployee?.rol !== 'gerente') return;
@@ -2770,10 +2773,13 @@
           colsContainer.appendChild(col);
           const listDiv = col.querySelector('div:last-child');
           folderProducts.forEach(p => {
+            const agotado = !p.es_servicio && Number(p.stock_actual || 0) <= 0;
             const itemBtn = document.createElement('button');
             itemBtn.type = 'button';
-            itemBtn.className = 'w-full flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 text-left transition gap-2';
-            itemBtn.innerHTML = `<div class="flex items-center gap-2 min-w-0">${getProductThumbHtml(p, 'w-9 h-9')}<div class="min-w-0"><div class="font-semibold text-xs text-slate-900 truncate">${p.nombre}</div><div class="text-[11px] text-slate-500">${p.es_servicio ? 'Servicio' : 'Stock: ' + p.stock_actual}</div></div></div><span class="font-bold text-xs text-blue-600 shrink-0">${moneda} ${Number(p.precio_venta).toFixed(2)}</span>`;
+            itemBtn.className = agotado
+              ? 'w-full flex items-center justify-between p-2 rounded-xl bg-slate-100 opacity-60 border border-rose-200 text-left gap-2 cursor-not-allowed'
+              : 'w-full flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 text-left transition gap-2';
+            itemBtn.innerHTML = `<div class="flex items-center gap-2 min-w-0">${getProductThumbHtml(p, 'w-9 h-9')}<div class="min-w-0"><div class="font-semibold text-xs text-slate-900 truncate">${p.nombre}</div><div class="text-[11px] ${agotado ? 'text-rose-600 font-bold' : 'text-slate-500'}">${p.es_servicio ? 'Servicio' : (agotado ? 'AGOTADO' : 'Stock: ' + p.stock_actual)}</div></div></div><span class="font-bold text-xs text-blue-600 shrink-0">${moneda} ${Number(p.precio_venta).toFixed(2)}</span>`;
             itemBtn.onclick = () => addToCart(p);
             listDiv.appendChild(itemBtn);
           });
@@ -2789,9 +2795,12 @@
 
       byFolder.forEach(p => {
         const meta = getFolderMeta(p.categoria);
+        const agotado = !p.es_servicio && Number(p.stock_actual || 0) <= 0;
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = 'bg-white hover:bg-blue-50/40 border border-slate-300 hover:border-blue-500 rounded-2xl p-3 text-left transition shadow-sm flex flex-col justify-between';
+        card.className = agotado
+          ? 'bg-slate-100 opacity-65 border border-rose-300 rounded-2xl p-3 text-left transition flex flex-col justify-between cursor-not-allowed'
+          : 'bg-white hover:bg-blue-50/40 border border-slate-300 hover:border-blue-500 rounded-2xl p-3 text-left transition shadow-sm flex flex-col justify-between';
         card.innerHTML = `
           <div>
             ${p.imagen_url
@@ -2803,7 +2812,9 @@
           </div>
           <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
             <span class="text-blue-600 font-bold text-sm">${moneda} ${Number(p.precio_venta).toFixed(2)}</span>
-            <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-lg bg-slate-100 text-slate-600">${p.es_servicio ? 'Servicio' : 'Stock: ' + p.stock_actual}</span>
+            <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-lg ${agotado ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">
+              ${p.es_servicio ? 'Servicio' : (agotado ? 'AGOTADO' : 'Stock: ' + p.stock_actual)}
+            </span>
           </div>
         `;
         card.onclick = () => addToCart(p);
@@ -2812,15 +2823,39 @@
     }
 
     function addToCart(prod) {
+      const esServicio = Boolean(prod.es_servicio || prod.esLibre);
+      const stockDisponible = Number(prod.stock_actual || 0);
+
+      if (!esServicio && stockDisponible <= 0) {
+        alert(`⚠️ Producto agotado en mostrador: "${prod.nombre}".\nSi tienes unidades en Bodega (${prod.stock_bodega || 0}), súrtelo primero desde Inventario.`);
+        return;
+      }
+
       const existing = cart.find(i => String(i.id) === String(prod.id));
-      if (existing) existing.qty += 1;
-      else cart.push({ ...prod, qty: 1, esLibre: false });
+      if (existing) {
+        if (!esServicio && existing.qty + 1 > stockDisponible) {
+          alert(`⚠️ Stock máximo alcanzado para "${prod.nombre}". Solo hay ${stockDisponible} unidad(es) disponibles.`);
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        cart.push({ ...prod, qty: 1, esLibre: false });
+      }
       renderCart();
     }
 
     async function updateCartQty(id, delta) {
       const item = cart.find(i => String(i.id) === String(id));
       if (!item) return;
+
+      const esServicio = Boolean(item.es_servicio || item.esLibre);
+      const stockDisponible = Number(item.stock_actual || 0);
+
+      if (delta > 0 && !esServicio && item.qty + delta > stockDisponible) {
+        alert(`⚠️ No puedes agregar más de ${stockDisponible} unidad(es) de "${item.nombre}".`);
+        return;
+      }
+
       item.qty += delta;
       if (item.qty <= 0) {
         await logAudit('Quitó producto del ticket', item.nombre);
@@ -2877,7 +2912,6 @@
       document.getElementById('pos-change').textContent = `${moneda} ${Math.max(0, cash - total).toFixed(2)}`;
     }
 
-    // PROCESAR COBRO (ONLINE Y MODO OFFLINE CON DESCUENTO DE INVENTARIO LOCAL)
     async function procesarCobro() {
       if (cart.length === 0) return alert('El carrito está vacío.');
       const btn = document.getElementById('btn-cobrar');
@@ -2942,7 +2976,6 @@
             itemsStock: cart.map(i => ({ id: i.id, qty: i.qty, esLibre: i.esLibre, es_servicio: i.es_servicio }))
           });
 
-          // Descontar inventario local inmediatamente
           cart.forEach(item => {
             if (!item.esLibre && !item.es_servicio) {
               const pLocal = products.find(p => String(p.id) === String(item.id));
@@ -3140,6 +3173,58 @@
       renderShift4Report();
       renderizarGraficosDashboard(ventasCache, detalles);
     }
+
+    // =========================================================
+    // FUNCIONES EXTRA PARA TERMINAL KIOSCO Y BLOQUEO AUTOMÁTICO
+    // =========================================================
+    function backspacePin() {
+      if (enteredPin.length > 0) {
+        enteredPin = enteredPin.slice(0, -1);
+        document.getElementById('pin-display').value = '•'.repeat(enteredPin.length);
+      }
+    }
+
+    async function accesoDirectoRelojDesdePin() {
+      if (!selectedEmployeeForPin || enteredPin !== selectedEmployeeForPin.pin) {
+        document.getElementById('pin-error').textContent = 'Digita tu PIN primero y luego toca Reloj.';
+        return;
+      }
+      await activateEmployeeSession(selectedEmployeeForPin, false);
+      await abrirModalAsistencia();
+    }
+
+    setInterval(() => {
+      const clockEl = document.getElementById('pin-live-clock');
+      if (clockEl) {
+        clockEl.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+      const pinNet = document.getElementById('pin-net-status');
+      if (pinNet) {
+        pinNet.textContent = navigator.onLine ? '● Nube Conectada' : '● Modo Offline Activo';
+        pinNet.className = navigator.onLine ? 'text-[11px] text-emerald-400 font-semibold' : 'text-[11px] text-amber-400 font-bold';
+      }
+    }, 1000);
+
+    let temporizadorInactividad = null;
+    function reiniciarTemporizadorBloqueo() {
+      clearTimeout(temporizadorInactividad);
+      temporizadorInactividad = setTimeout(() => {
+        const pinScreen = document.getElementById('pin-screen');
+        if (currentBusiness && pinScreen && pinScreen.classList.contains('hidden')) {
+          lockScreen();
+        }
+      }, 180000); // 3 minutos sin tocar la pantalla
+    }
+
+    ['click', 'touchstart', 'keydown'].forEach(evt => {
+      document.addEventListener(evt, reiniciarTemporizadorBloqueo, { passive: true });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && currentBusiness) {
+        aplicarIdentidadMarca(currentBusiness);
+      }
+    });
 
     init();
   </script>
