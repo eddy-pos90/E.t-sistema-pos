@@ -1539,7 +1539,7 @@
         });
         if (!error && data && data.certificada) {
           await sb.from('ventas').update({
-            cliente_nit: nitCliente || 'CF', fel_uuid: data.uuid, fel_serie: data.serie, fel_numero: data.numero, fel_fecha_certificacion: new Date().toISOString()
+            fel_uuid: data.uuid, fel_serie: data.serie, fel_numero: data.numero, fel_fecha_certificacion: new Date().toISOString()
           }).eq('id', ventaId);
           return data;
         }
@@ -2760,7 +2760,6 @@
           comercio_id: currentBusiness.id,
           total, descuento, tipo_orden: tipoOrden, metodo_pago: metodo,
           efectivo_recibido: recibido, vuelto,
-          cliente_nit: nitCliente,
           empleado_nombre: activeEmployee ? activeEmployee.nombre : 'General'
         };
 
@@ -2858,7 +2857,7 @@
         </div>
         <div class="text-xs text-slate-600 mb-2 border-b border-dashed border-slate-300 pb-2">
           Ticket #${datos.venta.numero_ticket || datos.venta.id?.substring(0, 8)}<br/>
-          NIT / ID Cliente: <strong>${datos.nitCliente || datos.venta.cliente_nit || 'CF'}</strong><br/>
+          NIT / ID Cliente: <strong>${datos.nitCliente || 'CF'}</strong><br/>
           Fecha: ${datos.fecha} · Pago: ${datos.metodo}
           ${datos.felRes?.uuid ? `<br/><strong>FEL DTE:</strong> ${datos.felRes.serie}-${datos.felRes.numero}<br/><strong>Autorización:</strong> ${datos.felRes.uuid}` : ''}
         </div>
@@ -2886,7 +2885,7 @@
       ticketActualMostrar = {
         venta, items: (detalles || []).map(d => ({ nombre: d.nombre_producto, qty: d.cantidad, precio_venta: d.precio_unitario })),
         total: Number(venta.total), recibido: Number(venta.efectivo_recibido), vuelto: Number(venta.vuelto),
-        metodo: venta.metodo_pago, nitCliente: venta.cliente_nit || 'CF', fecha: new Date(venta.fecha).toLocaleString()
+        metodo: venta.metodo_pago, nitCliente: 'CF', fecha: new Date(venta.fecha).toLocaleString()
       };
       abrirPrevisualizadorTicket();
     }
@@ -2946,7 +2945,7 @@
         <tr>
           <td class="font-bold text-slate-900">#${v.numero_ticket || v.id?.substring(0, 8)}</td>
           <td class="text-slate-500 text-xs">${new Date(v.fecha).toLocaleString()}</td>
-          <td class="text-xs font-bold">${v.cliente_nit || 'CF'}</td>
+          <td class="text-xs font-bold">CF</td>
           <td class="font-medium text-slate-700">${v.empleado_nombre || 'General'}</td>
           <td>${v.metodo_pago}</td>
           <td class="text-right font-bold text-blue-600">${moneda} ${Number(v.total).toFixed(2)}</td>
