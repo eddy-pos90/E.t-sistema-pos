@@ -1601,7 +1601,7 @@
             for (const item of op.payload.itemsStock) {
               if (!item.esLibre && !item.es_servicio && item.id && !String(item.id).startsWith('OFF-')) {
                 const { error: errRpc } = await sb.rpc('restar_inventario_pos', {
-                  p_producto_id: item.id,
+                  p_producto_id: String(item.id),
                   p_cantidad: Number(item.qty || 0)
                 });
                 if (errRpc) {
@@ -2959,6 +2959,9 @@
       const btn = document.getElementById('btn-cobrar');
       btn.disabled = true; btn.textContent = 'Cobrando...';
 
+      let stockActualizadoEnNube = false;
+      let guardadaOffline = false;
+
       try {
         const { descuento, total } = getCartTotals();
         const metodo = document.getElementById('pos-payment-method').value;
@@ -2985,7 +2988,6 @@
 
         let venta = null;
         let felRes = null;
-        let guardadaOffline = false;
 
         if (navigator.onLine) {
           try {
@@ -3003,13 +3005,25 @@
                 const prodEnMemoria = products.find(p => String(p.id) === String(item.id));
                 if (prodEnMemoria) prodEnMemoria.stock_actual = nuevoStock;
 
-                const { error: errRpc } = await sb.rpc('restar_inventario_pos', {
-                  p_producto_id: item.id,
+                const { data: rpcData, error: errRpc } = await sb.rpc('restar_inventario_pos', {
+                  p_producto_id: String(item.id),
                   p_cantidad: Number(item.qty || 0)
                 });
 
-                if (errRpc) {
-                  await sb.from('productos').update({ stock_actual: nuevoStock }).eq('id', item.id);
+                if (!errRpc && rpcData !== null && rpcData !== undefined) {
+                  if (prodEnMemoria) prodEnMemoria.stock_actual = Number(rpcData);
+                  stockActualizadoEnNube = true;
+                } else {
+                  const { data: updData, error: errUpd } = await sb
+                    .from('productos')
+                    .update({ stock_actual: nuevoStock })
+                    .eq('id', item.id)
+                    .select();
+                  if (!errUpd && updData && updData.length > 0) {
+                    stockActualizadoEnNube = true;
+                  } else {
+                    console.warn('No se pudo persistir en BD el stock de', item.nombre, errRpc || errUpd);
+                  }
                 }
               }
             }
@@ -3059,8 +3073,16 @@
         document.getElementById('pos-cash-received').value = '';
         if (document.getElementById('input-nit-cliente')) document.getElementById('input-nit-cliente').value = 'CF';
         renderCart();
-        await loadProducts();
-        evaluarAlertasInventarioGerente(true);
+
+        if (stockActualizadoEnNube || guardadaOffline) {
+          await loadProducts();
+        } else {
+          renderPosFoldersBar();
+          renderPosProducts();
+          renderInventoryTable();
+          evaluarAlertasInventarioGerente(true);
+        }
+
         await loadSales();
         abrirPrevisualizadorTicket();
       } finally {
