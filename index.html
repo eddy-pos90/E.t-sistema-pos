@@ -573,11 +573,12 @@
 
       <div class="flex flex-wrap gap-1.5 mb-2.5">
         <label class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1 shadow-sm">
-          <span>📷 Foto Invoice / Factura → Bodega</span>
+          <span>📷 Foto Factura → Bodega</span>
           <input type="file" id="ia-invoice-file" accept="image/*" class="hidden" onchange="seleccionarFacturaIA(this)" />
         </label>
-        <button type="button" onclick="usarPreguntaRapida('Simula un negocio completo de mi giro con 10 productos/servicios organizados por categoría y 3 ventas de ejemplo, y muéstrame todo en tablas.')" class="bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">🎭 Simular negocio</button>
-        <button type="button" onclick="usarPreguntaRapida('Muéstrame una tabla con mi inventario actual en mostrador y bodega, precios y valor total.')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">📋 Tabla inventario</button>
+        <button type="button" onclick="usarPreguntaRapida('Simula un negocio completo de mi giro con 10 productos/servicios organizados por categoría (con stock en mostrador y bodega) y 3 ventas de ejemplo, y muéstrame todo en tablas.')" class="bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">🎭 Simular negocio</button>
+        <button type="button" onclick="usarPreguntaRapida('Dame el reporte del día completo, estadísticas de ventas, métodos de pago y una tabla con mi inventario en mostrador y bodega.')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">📊 Reporte del día</button>
+        <button type="button" onclick="usarPreguntaRapida('Muéstrame una tabla con mi inventario actual en mostrador y bodega, precios y valor total.')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">📋 Tabla bodega y stock</button>
         <button type="button" onclick="usarPreguntaRapida('Elimina todos los productos y ventas de prueba de la simulación para dejar el sistema limpio.')" class="bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">🧹 Limpiar simulación</button>
       </div>
 
@@ -585,8 +586,8 @@
         <div class="flex items-center gap-2 min-w-0">
           <img id="ia-invoice-thumb" src="" alt="Factura" class="w-10 h-10 rounded-lg object-cover border border-blue-300 shrink-0" />
           <div class="min-w-0">
-            <div id="ia-invoice-filename" class="font-bold text-blue-900 truncate">Factura lista para escanear</div>
-            <div class="text-[11px] text-blue-700">Presiona Enviar para extraer artículos e ingresarlos a bodega</div>
+            <div id="ia-invoice-filename" class="font-bold text-blue-900 truncate">Factura lista para ingresar a bodega</div>
+            <div class="text-[11px] text-blue-700">Presiona Enviar para organizar los artículos directo en Bodega</div>
           </div>
         </div>
         <button type="button" onclick="limpiarFacturaIA()" class="text-rose-600 font-bold px-2 py-1 hover:underline shrink-0">Quitar</button>
@@ -594,11 +595,11 @@
 
       <div id="respuesta-asistente-ia" class="flex-1 overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-4 min-h-[190px] max-h-[380px] text-sm text-slate-800 leading-relaxed space-y-2">
         <p class="font-semibold text-slate-900">Hola Gerente, soy tu asistente con permisos completos.</p>
-        <p class="text-xs text-slate-600">Puedes subir la <strong>foto de una factura/invoice</strong> para ingresar artículos directo a tu <strong>Bodega</strong>, pedir que <strong>cambie precios o stock</strong>, <strong>añada o elimine productos</strong>, <strong>simule un negocio</strong> o muestre <strong>tablas</strong>.</p>
+        <p class="text-xs text-slate-600">Puedes subir la <strong>foto de una factura</strong> para organizarla de una vez en <strong>Bodega</strong>, pedir <strong>reportes del día y estadísticas</strong>, <strong>simular negocios</strong> o <strong>modificar precios, stock y productos</strong>.</p>
       </div>
 
       <div class="flex gap-2 mt-3 pt-3 border-t border-slate-200">
-        <input type="text" id="input-pregunta-ia" placeholder="Ej. Cambia el precio de COKE a 4.00, agrega 5 refrescos, simula negocio..." onkeydown="if(event.key==='Enter') enviarPreguntaIA()" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white" />
+        <input type="text" id="input-pregunta-ia" placeholder="Ej. Sube factura a bodega, cambia precio, reporte del día, simula negocio..." onkeydown="if(event.key==='Enter') enviarPreguntaIA()" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white" />
         <button type="button" id="btn-enviar-ia" onclick="enviarPreguntaIA()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm">Enviar</button>
       </div>
     </div>
@@ -1644,6 +1645,33 @@
       return html;
     }
 
+    function construirReporteDiaYEstadisticas() {
+      const hoyStr = new Date().toLocaleDateString();
+      const ventasHoy = ventasCache.filter(v => !v.anulada && new Date(v.fecha).toLocaleDateString() === hoyStr);
+      const totalHoy = ventasHoy.reduce((s, v) => s + Number(v.total || 0), 0);
+      const efectivoHoy = ventasHoy.filter(v => v.metodo_pago === 'Efectivo').reduce((s, v) => s + Number(v.total || 0), 0);
+      const otrosHoy = Math.max(0, totalHoy - efectivoHoy);
+
+      const totalUnidadesMostrador = products.reduce((s, p) => s + (p.es_servicio ? 0 : Number(p.stock_actual || 0)), 0);
+      const totalUnidadesBodega = products.reduce((s, p) => s + (p.es_servicio ? 0 : Number(p.stock_bodega || 0)), 0);
+      const valorInventarioMostrador = products.reduce((s, p) => s + (p.es_servicio ? 0 : Number(p.stock_actual || 0) * Number(p.precio_venta || 0)), 0);
+      const valorInventarioBodega = products.reduce((s, p) => s + (p.es_servicio ? 0 : Number(p.stock_bodega || 0) * Number(p.precio_venta || 0)), 0);
+
+      return {
+        fecha: hoyStr,
+        tickets_hoy: ventasHoy.length,
+        total_ventas_hoy: Number(totalHoy.toFixed(2)),
+        efectivo_hoy: Number(efectivoHoy.toFixed(2)),
+        otros_metodos_hoy: Number(otrosHoy.toFixed(2)),
+        total_productos: products.length,
+        unidades_mostrador: totalUnidadesMostrador,
+        unidades_bodega: totalUnidadesBodega,
+        valor_mostrador: Number(valorInventarioMostrador.toFixed(2)),
+        valor_bodega: Number(valorInventarioBodega.toFixed(2)),
+        alertas_stock: alertasActivasGerente.length
+      };
+    }
+
     async function ejecutarAccionesIA(acciones) {
       if (!Array.isArray(acciones) || acciones.length === 0 || activeEmployee?.rol !== 'gerente') return 0;
       let ejecutadas = 0;
@@ -1651,14 +1679,18 @@
       for (const acc of acciones) {
         if (acc.tipo === 'ingresar_factura_bodega' && Array.isArray(acc.items)) {
           for (const item of acc.items) {
-            const cant = Math.max(0, parseInt(item.cantidad_bodega, 10) || 0);
+            const cant = Math.max(0, parseInt(item.cantidad_bodega ?? item.cantidad ?? item.stock_bodega, 10) || 0);
             if (cant <= 0) continue;
             const existente = products.find(p => p.nombre.trim().toLowerCase() === String(item.nombre || '').trim().toLowerCase());
             if (existente) {
-              await sb.from('productos').update({
-                stock_bodega: Number(existente.stock_bodega || 0) + cant,
-                ...(item.precio_venta ? { precio_venta: Number(item.precio_venta) } : {})
-              }).eq('id', existente.id);
+              const updateFields = { stock_bodega: Number(existente.stock_bodega || 0) + cant };
+              if (item.precio_venta !== undefined && Number(item.precio_venta) > 0) {
+                updateFields.precio_venta = Number(item.precio_venta);
+              }
+              if (item.categoria) {
+                updateFields.categoria = String(item.categoria).trim();
+              }
+              await sb.from('productos').update(updateFields).eq('id', existente.id);
             } else {
               await sb.from('productos').insert([{
                 comercio_id: currentBusiness.id,
@@ -1666,12 +1698,44 @@
                 nombre: String(item.nombre || 'Producto').trim(),
                 categoria: String(item.categoria || 'General').trim(),
                 precio_venta: Number(item.precio_venta || item.costo_unitario || 0),
-                stock_actual: 0,
+                stock_actual: parseInt(item.stock_actual, 10) || 0,
                 stock_bodega: cant
               }]);
             }
           }
           ejecutadas++;
+        } else if (acc.tipo === 'simular_negocio') {
+          const itemsSim = Array.isArray(acc.productos) ? acc.productos : [];
+          for (const item of itemsSim) {
+            const nombreLimpio = String(item.nombre || 'Artículo').trim();
+            const nombreProd = nombreLimpio.startsWith('[SIM]') ? nombreLimpio : `[SIM] ${nombreLimpio}`;
+            const { error } = await sb.from('productos').insert([{
+              comercio_id: currentBusiness.id,
+              codigo_barras: item.codigo_barras || null,
+              nombre: nombreProd,
+              categoria: String(item.categoria || 'General').trim(),
+              precio_venta: Number(item.precio_venta || 0),
+              stock_actual: parseInt(item.stock_actual ?? item.stock_tienda, 10) || 0,
+              stock_bodega: parseInt(item.stock_bodega, 10) || 0,
+              es_servicio: Boolean(item.es_servicio)
+            }]);
+            if (!error) ejecutadas++;
+          }
+          if (Array.isArray(acc.ventas)) {
+            for (const v of acc.ventas) {
+              const { error } = await sb.from('ventas').insert([{
+                comercio_id: currentBusiness.id,
+                total: Number(v.total || 0),
+                descuento: Number(v.descuento || 0),
+                tipo_orden: v.tipo_orden || 'Mostrador',
+                metodo_pago: v.metodo_pago || 'Efectivo',
+                efectivo_recibido: Number(v.efectivo_recibido ?? v.total ?? 0),
+                vuelto: Number(v.vuelto || 0),
+                empleado_nombre: '[SIM] ' + (v.empleado_nombre || activeEmployee.nombre)
+              }]);
+              if (!error) ejecutadas++;
+            }
+          }
         } else if (acc.tipo === 'crear_producto') {
           const nombreProd = acc.es_simulacion && !String(acc.nombre).includes('[SIM]')
             ? `[SIM] ${acc.nombre}`
@@ -1757,8 +1821,9 @@
       input.value = '';
       limpiarFacturaIA();
       btn.disabled = true; btn.textContent = '...';
-      cajaRespuesta.innerHTML = `<p class="text-indigo-700 font-semibold">✨ Procesando solicitud...</p>`;
+      cajaRespuesta.innerHTML = `<p class="text-indigo-700 font-semibold">✨ Procesando solicitud en el sistema...</p>`;
       try {
+        const reporteDia = construirReporteDiaYEstadisticas();
         const contextoNegocio = {
           comercio: {
             id: currentBusiness.id,
@@ -1774,6 +1839,7 @@
             nombre: activeEmployee.nombre,
             rol: activeEmployee.rol
           },
+          reporte_del_dia: reporteDia,
           inventario_actual: products.map(p => ({
             id: p.id,
             nombre: p.nombre,
@@ -1786,7 +1852,7 @@
         };
         const { data, error } = await sb.functions.invoke('asistente-ia-', {
           body: {
-            pregunta: pregunta || 'Extrae artículos e ingrésalos a bodega.',
+            pregunta: pregunta || 'Organiza esta factura en bodega y muéstrame el inventario actualizado en tabla.',
             rol: activeEmployee.rol,
             contextoNegocio,
             imagenBase64: imagenParaEnviar,
