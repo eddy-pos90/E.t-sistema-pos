@@ -1565,7 +1565,7 @@
 
     async function aplicarDescuentoEnSupabase(prodId, cantidadRestar, stockBaseFallback = 0) {
       const qty = Number(cantidadRestar || 0);
-      if (!prodId || qty <= 0) return null;
+      if (!prodId || qty <= 0) return { ok: false, error: 'Cantidad o ID inválido' };
 
       const { data: prodActual, error: errSel } = await sb
         .from('productos')
@@ -1573,8 +1573,12 @@
         .eq('id', prodId)
         .single();
 
-      const baseActual = (!errSel && prodActual && prodActual.stock_actual !== undefined)
-        ? Number(prodActual.stock_actual ?? stockBaseFallback)
+      if (errSel) {
+        return { ok: false, error: `Error leyendo stock: ${errSel.message}` };
+      }
+
+      const baseActual = (prodActual && prodActual.stock_actual !== undefined && prodActual.stock_actual !== null)
+        ? Number(prodActual.stock_actual)
         : Number(stockBaseFallback);
 
       const nuevoStock = Math.max(0, baseActual - qty);
@@ -1587,11 +1591,10 @@
         .single();
 
       if (errUpd || !updData) {
-        console.error('Error real guardando stock en Supabase:', errUpd);
-        return nuevoStock;
+        return { ok: false, error: errUpd ? errUpd.message : 'No se pudo confirmar la fila actualizada en productos.' };
       }
 
-      return Number(updData.stock_actual);
+      return { ok: true, stock: Number(updData.stock_actual) };
     }
 
     async function sincronizarTodoConNube(mostrarAlerta = false) {
@@ -1624,7 +1627,8 @@
 
             for (const item of op.payload.itemsStock) {
               if (!item.esLibre && !item.es_servicio && item.id && !String(item.id).startsWith('OFF-')) {
-                await aplicarDescuentoEnSupabase(item.id, item.qty, item.stock_actual || 0);
+                const resStock = await aplicarDescuentoEnSupabase(item.id, item.qty, item.stock_actual || 0);
+                if (!resStock.ok) throw new Error(resStock.error);
               }
             }
           } else if (op.tipo === 'NUEVO_PRODUCTO') {
@@ -3006,31 +3010,19 @@
             for (const item of cart) {
               if (!item.esLibre && !item.es_servicio && item.id && !String(item.id).startsWith('OFF-')) {
                 const prodEnMemoria = products.find(p => String(p.id) === String(item.id));
-                const { data: filaActual, error: errSel } = await sb
-                  .from('productos')
-                  .select('stock_actual')
-                  .eq('id', item.id)
-                  .single();
+                const resStock = await aplicarDescuentoEnSupabase(
+                  item.id,
+                  item.qty,
+                  prodEnMemoria ? Number(prodEnMemoria.stock_actual || 0) : Number(item.stock_actual || 0)
+                );
 
-                const stockBase = (!errSel && filaActual && filaActual.stock_actual !== undefined)
-                  ? Number(filaActual.stock_actual || 0)
-                  : (prodEnMemoria ? Number(prodEnMemoria.stock_actual || 0) : Number(item.stock_actual || 0));
-
-                const nuevoStock = Math.max(0, stockBase - Number(item.qty || 0));
-
-                const { data: filaGuardada, error: errUpd } = await sb
-                  .from('productos')
-                  .update({ stock_actual: nuevoStock })
-                  .eq('id', item.id)
-                  .select('stock_actual')
-                  .single();
-
-                const stockConfirmado = (!errUpd && filaGuardada && filaGuardada.stock_actual !== undefined)
-                  ? Number(filaGuardada.stock_actual)
-                  : nuevoStock;
+                if (!resStock.ok) {
+                  alert(`⚠️ No se pudo actualizar el stock de "${item.nombre}" en Supabase:\n${resStock.error}`);
+                  continue;
+                }
 
                 if (prodEnMemoria) {
-                  prodEnMemoria.stock_actual = stockConfirmado;
+                  prodEnMemoria.stock_actual = resStock.stock;
                 }
               }
             }
@@ -3407,7 +3399,11 @@
   </script>
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js');
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        for (const reg of registrations) {
+          reg.unregister();
+        }
+      });
     }
   </script>
 </body>
