@@ -2296,7 +2296,6 @@
         console.warn('Verificando respaldo local...', err);
       }
 
-      // Si el dispositivo ya fue vinculado anteriormente (incluso offline), entrar directo a PIN
       if (bizGuardado) {
         currentBusiness = bizGuardado;
         moneda = currentBusiness.moneda || 'Q';
@@ -2305,7 +2304,6 @@
         return;
       }
 
-      // Solo mostrar correo/contraseña la primera vez que se instala en un equipo nuevo
       document.getElementById('auth-screen').classList.remove('hidden');
     }
 
@@ -2773,13 +2771,15 @@
           colsContainer.appendChild(col);
           const listDiv = col.querySelector('div:last-child');
           folderProducts.forEach(p => {
-            const agotado = !p.es_servicio && Number(p.stock_actual || 0) <= 0;
+            const enCarrito = cart.find(i => String(i.id) === String(p.id))?.qty || 0;
+            const stockRestante = Math.max(0, Number(p.stock_actual || 0) - enCarrito);
+            const agotado = !p.es_servicio && stockRestante <= 0;
             const itemBtn = document.createElement('button');
             itemBtn.type = 'button';
             itemBtn.className = agotado
               ? 'w-full flex items-center justify-between p-2 rounded-xl bg-slate-100 opacity-60 border border-rose-200 text-left gap-2 cursor-not-allowed'
               : 'w-full flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 text-left transition gap-2';
-            itemBtn.innerHTML = `<div class="flex items-center gap-2 min-w-0">${getProductThumbHtml(p, 'w-9 h-9')}<div class="min-w-0"><div class="font-semibold text-xs text-slate-900 truncate">${p.nombre}</div><div class="text-[11px] ${agotado ? 'text-rose-600 font-bold' : 'text-slate-500'}">${p.es_servicio ? 'Servicio' : (agotado ? 'AGOTADO' : 'Stock: ' + p.stock_actual)}</div></div></div><span class="font-bold text-xs text-blue-600 shrink-0">${moneda} ${Number(p.precio_venta).toFixed(2)}</span>`;
+            itemBtn.innerHTML = `<div class="flex items-center gap-2 min-w-0">${getProductThumbHtml(p, 'w-9 h-9')}<div class="min-w-0"><div class="font-semibold text-xs text-slate-900 truncate">${p.nombre}</div><div class="text-[11px] ${agotado ? 'text-rose-600 font-bold' : 'text-slate-500'}">${p.es_servicio ? 'Servicio' : (agotado ? 'AGOTADO' : 'Stock: ' + stockRestante)}</div></div></div><span class="font-bold text-xs text-blue-600 shrink-0">${moneda} ${Number(p.precio_venta).toFixed(2)}</span>`;
             itemBtn.onclick = () => addToCart(p);
             listDiv.appendChild(itemBtn);
           });
@@ -2795,7 +2795,9 @@
 
       byFolder.forEach(p => {
         const meta = getFolderMeta(p.categoria);
-        const agotado = !p.es_servicio && Number(p.stock_actual || 0) <= 0;
+        const enCarrito = cart.find(i => String(i.id) === String(p.id))?.qty || 0;
+        const stockRestante = Math.max(0, Number(p.stock_actual || 0) - enCarrito);
+        const agotado = !p.es_servicio && stockRestante <= 0;
         const card = document.createElement('button');
         card.type = 'button';
         card.className = agotado
@@ -2813,7 +2815,7 @@
           <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
             <span class="text-blue-600 font-bold text-sm">${moneda} ${Number(p.precio_venta).toFixed(2)}</span>
             <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-lg ${agotado ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">
-              ${p.es_servicio ? 'Servicio' : (agotado ? 'AGOTADO' : 'Stock: ' + p.stock_actual)}
+              ${p.es_servicio ? 'Servicio' : (agotado ? 'AGOTADO' : 'Stock: ' + stockRestante)}
             </span>
           </div>
         `;
@@ -2883,6 +2885,7 @@
         container.innerHTML = '<p class="text-slate-400 text-sm text-center py-6">Agrega artículos o servicios para cobrar</p>';
         document.getElementById('cart-total').textContent = `${moneda} 0.00`;
         calculateChange();
+        renderPosProducts();
         return;
       }
       container.innerHTML = '';
@@ -2903,6 +2906,7 @@
       });
       document.getElementById('cart-total').textContent = `${moneda} ${getCartTotals().total.toFixed(2)}`;
       calculateChange();
+      renderPosProducts();
     }
 
     document.getElementById('pos-cash-received').addEventListener('input', calculateChange);
@@ -2956,7 +2960,15 @@
 
             for (const item of cart) {
               if (!item.esLibre && !item.es_servicio && item.id && !String(item.id).startsWith('OFF-')) {
-                await sb.from('productos').update({ stock_actual: Math.max(0, item.stock_actual - item.qty) }).eq('id', item.id);
+                const nuevoStock = Math.max(0, Number(item.stock_actual || 0) - Number(item.qty || 0));
+                const { error: errStock } = await sb
+                  .from('productos')
+                  .update({ stock_actual: nuevoStock })
+                  .eq('id', item.id);
+                if (errStock) {
+                  console.error('Error descontando stock:', errStock);
+                  alert('Aviso: No se pudo actualizar el stock en la nube: ' + errStock.message);
+                }
               }
             }
             felRes = await procesarFacturaSatFel(venta.id, nitCliente, detallesConVenta, total);
