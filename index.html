@@ -1322,7 +1322,6 @@
     const SUPABASE_URL = 'https://pmftmvcvtllocxielqzq.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBtZnRtdmN2dGxsb2N4aWVscXpxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjEyOTIsImV4cCI6MjExMjQ5NzI5Mn0.DrMjxXJ2euBjCiSO6nFKxUxkmpHk8jLVxk-1k0CWRXo';
 
-    // Cliente Supabase con sesión persistente permanente en el dispositivo
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
         persistSession: true,
@@ -1371,9 +1370,6 @@
       return null;
     }
 
-    // =========================================================
-    // CONFIGURACIÓN DINÁMICA MULTI-GIRO (MARCA BLANCA)
-    // =========================================================
     const GIROS_CONFIG = {
       supermercado: {
         etiqueta: 'Supermercado',
@@ -1492,9 +1488,6 @@
       if (checkServicio && biz.giro_negocio === 'taller') checkServicio.checked = true;
     }
 
-    // =========================================================
-    // BASE DE DATOS OFFLINE INDEXEDDB (TRABAJA SIN INTERNET)
-    // =========================================================
     const OFFLINE_DB_NAME = 'ET_Sistema_Offline_v2';
     const OFFLINE_DB_VERSION = 1;
 
@@ -1570,6 +1563,50 @@
       }
     }
 
+    async function aplicarDescuentoEnSupabase(prodId, cantidadRestar, stockBaseFallback = 0) {
+      const qty = Number(cantidadRestar || 0);
+      if (!prodId || qty <= 0) return null;
+
+      const { data: rpcData, error: errRpc } = await sb.rpc('restar_inventario_pos', {
+        p_producto_id: String(prodId),
+        p_cantidad: qty
+      });
+
+      if (!errRpc && rpcData !== null && rpcData !== undefined) {
+        if (Array.isArray(rpcData) && rpcData.length > 0) {
+          const firstRow = rpcData[0];
+          const val = typeof firstRow === 'object' ? Object.values(firstRow)[0] : firstRow;
+          const num = Number(val);
+          if (!Number.isNaN(num)) return num;
+        } else {
+          const num = Number(rpcData);
+          if (!Number.isNaN(num)) return num;
+        }
+      }
+
+      const { data: prodActual } = await sb
+        .from('productos')
+        .select('stock_actual')
+        .eq('id', prodId)
+        .single();
+
+      const baseActual = prodActual ? Number(prodActual.stock_actual ?? stockBaseFallback) : Number(stockBaseFallback);
+      const nuevoStock = Math.max(0, baseActual - qty);
+
+      const { data: updData, error: errUpd } = await sb
+        .from('productos')
+        .update({ stock_actual: nuevoStock })
+        .eq('id', prodId)
+        .select('stock_actual')
+        .single();
+
+      if (!errUpd && updData && updData.stock_actual !== undefined) {
+        return Number(updData.stock_actual);
+      }
+
+      return nuevoStock;
+    }
+
     async function sincronizarTodoConNube(mostrarAlerta = false) {
       if (!navigator.onLine) {
         if (mostrarAlerta) alert('Sigues sin conexión a internet. Tus datos están seguros en el dispositivo.');
@@ -1600,18 +1637,7 @@
 
             for (const item of op.payload.itemsStock) {
               if (!item.esLibre && !item.es_servicio && item.id && !String(item.id).startsWith('OFF-')) {
-                const { error: errRpc } = await sb.rpc('restar_inventario_pos', {
-                  p_producto_id: String(item.id),
-                  p_cantidad: Number(item.qty || 0)
-                });
-                if (errRpc) {
-                  const { data: prodActual } = await sb.from('productos').select('stock_actual').eq('id', item.id).single();
-                  if (prodActual) {
-                    await sb.from('productos').update({
-                      stock_actual: Math.max(0, Number(prodActual.stock_actual || 0) - item.qty)
-                    }).eq('id', item.id);
-                  }
-                }
+                await aplicarDescuentoEnSupabase(item.id, item.qty, item.stock_actual || 0);
               }
             }
           } else if (op.tipo === 'NUEVO_PRODUCTO') {
@@ -1766,7 +1792,6 @@
       }
     }
 
-    // ASISTENTE IA
     function abrirAsistenteIA() {
       if (activeEmployee?.rol !== 'gerente') return alert('Solo Gerentes.');
       const modal = document.getElementById('modal-asistente-ia');
@@ -1885,7 +1910,6 @@
       finally { btn.disabled = false; btn.textContent = 'Enviar'; }
     }
 
-    // ASISTENCIA / NÓMINA
     async function verificarAsistenciaActiva() {
       if (!activeEmployee || !currentBusiness || !navigator.onLine) return;
       try {
@@ -1973,7 +1997,6 @@
     }
     function imprimirReporteNomina() { if (payrollReportHtmlPrint) ejecutarImpresionSegura(payrollReportHtmlPrint); }
 
-    // CONTROL DE CAJA
     async function verificarTurnoCajaEmpleado(autoAbrirSiNoTiene = false) {
       if (!activeEmployee || !currentBusiness || !navigator.onLine) return;
       try {
@@ -2067,7 +2090,6 @@
     }
     function imprimirReporteShift4() { renderShift4Report(); ejecutarImpresionSegura(shift4ReportHtmlPrint); }
 
-    // SURTIR BODEGA Y COBRO RÁPIDO
     function abrirModalSurtirBodega(prodId) {
       const prod = products.find(p => String(p.id) === String(prodId));
       if (!prod || Number(prod.stock_bodega || 0) <= 0) return alert('Sin stock en Bodega.');
@@ -2301,9 +2323,6 @@
       return `<div class="${sizeClass} rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-base shrink-0">${getFolderMeta(prod?.categoria).icon}</div>`;
     }
 
-    // =========================================================
-    // INICIALIZACIÓN DIRECTA (SIN RE-PEDIR CORREO NI PANTALLA DE RELLENO)
-    // =========================================================
     async function init() {
       actualizarEstadoConexionUI(navigator.onLine);
       await actualizarBadgeColaOffline();
@@ -2959,7 +2978,6 @@
       const btn = document.getElementById('btn-cobrar');
       btn.disabled = true; btn.textContent = 'Cobrando...';
 
-      let stockActualizadoEnNube = false;
       let guardadaOffline = false;
 
       try {
@@ -3000,30 +3018,13 @@
 
             for (const item of cart) {
               if (!item.esLibre && !item.es_servicio && item.id && !String(item.id).startsWith('OFF-')) {
-                const nuevoStock = Math.max(0, Number(item.stock_actual || 0) - Number(item.qty || 0));
-
                 const prodEnMemoria = products.find(p => String(p.id) === String(item.id));
-                if (prodEnMemoria) prodEnMemoria.stock_actual = nuevoStock;
-
-                const { data: rpcData, error: errRpc } = await sb.rpc('restar_inventario_pos', {
-                  p_producto_id: String(item.id),
-                  p_cantidad: Number(item.qty || 0)
-                });
-
-                if (!errRpc && rpcData !== null && rpcData !== undefined) {
-                  if (prodEnMemoria) prodEnMemoria.stock_actual = Number(rpcData);
-                  stockActualizadoEnNube = true;
-                } else {
-                  const { data: updData, error: errUpd } = await sb
-                    .from('productos')
-                    .update({ stock_actual: nuevoStock })
-                    .eq('id', item.id)
-                    .select();
-                  if (!errUpd && updData && updData.length > 0) {
-                    stockActualizadoEnNube = true;
-                  } else {
-                    console.warn('No se pudo persistir en BD el stock de', item.nombre, errRpc || errUpd);
-                  }
+                const baseStock = prodEnMemoria ? Number(prodEnMemoria.stock_actual || 0) : Number(item.stock_actual || 0);
+                const nuevoStock = await aplicarDescuentoEnSupabase(item.id, item.qty, baseStock);
+                if (nuevoStock !== null && prodEnMemoria) {
+                  prodEnMemoria.stock_actual = Number(nuevoStock);
+                } else if (prodEnMemoria) {
+                  prodEnMemoria.stock_actual = Math.max(0, baseStock - Number(item.qty || 0));
                 }
               }
             }
@@ -3042,7 +3043,7 @@
           await idbEncolarOperacion('VENTA', {
             venta: datosVenta,
             detalles: detallesBase,
-            itemsStock: cart.map(i => ({ id: i.id, qty: i.qty, esLibre: i.esLibre, es_servicio: i.es_servicio }))
+            itemsStock: cart.map(i => ({ id: i.id, qty: i.qty, esLibre: i.esLibre, es_servicio: i.es_servicio, stock_actual: i.stock_actual }))
           });
 
           cart.forEach(item => {
@@ -3073,15 +3074,10 @@
         document.getElementById('pos-cash-received').value = '';
         if (document.getElementById('input-nit-cliente')) document.getElementById('input-nit-cliente').value = 'CF';
         renderCart();
-
-        if (stockActualizadoEnNube || guardadaOffline) {
-          await loadProducts();
-        } else {
-          renderPosFoldersBar();
-          renderPosProducts();
-          renderInventoryTable();
-          evaluarAlertasInventarioGerente(true);
-        }
+        renderPosFoldersBar();
+        renderPosProducts();
+        renderInventoryTable();
+        evaluarAlertasInventarioGerente(true);
 
         await loadSales();
         abrirPrevisualizadorTicket();
@@ -3252,9 +3248,6 @@
       renderizarGraficosDashboard(ventasCache, detalles);
     }
 
-    // =========================================================
-    // FUNCIONES EXTRA PARA TERMINAL KIOSCO Y BLOQUEO AUTOMÁTICO
-    // =========================================================
     function backspacePin() {
       if (enteredPin.length > 0) {
         enteredPin = enteredPin.slice(0, -1);
@@ -3291,7 +3284,7 @@
         if (currentBusiness && pinScreen && pinScreen.classList.contains('hidden')) {
           lockScreen();
         }
-      }, 180000); // 3 minutos sin tocar la pantalla
+      }, 180000);
     }
 
     ['click', 'touchstart', 'keydown'].forEach(evt => {
@@ -3304,9 +3297,6 @@
       }
     });
 
-    // =========================================================
-    // SISTEMA DE ALERTAS AUTOMÁTICAS DE STOCK PARA EL GERENTE
-    // =========================================================
     let alertasActivasGerente = [];
 
     function evaluarAlertasInventarioGerente(notificarEnVivo = false) {
