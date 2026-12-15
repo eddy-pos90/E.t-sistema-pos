@@ -144,7 +144,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
 
-  <!-- PANTALLA DE LOGIN / REGISTRO (SOLO SE USA LA PRIMERA VEZ EN EL DISPOSITIVO) -->
+  <!-- PANTALLA DE LOGIN / REGISTRO -->
   <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950">
     <div class="bg-white border border-slate-200 rounded-3xl p-7 w-full max-w-lg shadow-2xl">
       <div class="text-center mb-5">
@@ -153,7 +153,7 @@
         </div>
         <h1 class="text-2xl font-black text-slate-900 tracking-tight">Vincular Terminal <span class="text-blue-600">E.T. SISTEMA</span></h1>
         <p class="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed">
-          Inicia sesión o registra tu cuenta una sola vez. Este dispositivo quedará vinculado permanentemente y entrará directo con tu <strong>PIN</strong>.
+          Inicia sesión o registra tu cuenta para conectar tu terminal directamente a la nube y entrar con tu <strong>PIN</strong>.
         </p>
       </div>
 
@@ -181,7 +181,7 @@
       <img src="icon-512.png" alt="E.T. SISTEMA" style="width:76px; height:76px; border-radius:18px; margin:0 auto 14px; object-fit:cover; box-shadow:0 8px 16px rgba(29,78,216,0.25);" onerror="this.style.display='none'" />
       <h2 style="font-size:21px; font-weight:900; color:#0f172a; margin-bottom:8px;">Tu mes gratis ha terminado</h2>
       <p style="font-size:13.5px; color:#475569; margin-bottom:16px; line-height:1.45;">
-        Activa tu suscripción mensual para seguir operando tu negocio con control total en la nube y modo offline.
+        Activa tu suscripción mensual para seguir operando tu negocio en la nube.
       </p>
       <button type="button" onclick="iniciarSuscripcionPlayStore(currentBusiness?.id)" style="width:100%; background:#1d4ed8; color:#ffffff; font-weight:700; padding:14px; border:none; border-radius:12px; font-size:15px; cursor:pointer;">
         Suscribirme ahora (Google Play)
@@ -269,19 +269,16 @@
     </div>
   </div>
 
-  <!-- PANTALLA DE BLOQUEO TIPO TERMINAL POS (ESTILO KIOSCO PROFESIONAL) -->
+  <!-- PANTALLA DE BLOQUEO TIPO TERMINAL POS -->
   <div id="pin-screen" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 flex flex-col justify-between p-5 sm:p-8 select-none">
 
-    <!-- Barra superior sutil con reloj en vivo y selector rápido de empleado -->
     <div class="flex items-center justify-between text-slate-300 text-xs">
       <div id="pin-live-clock" class="font-mono font-bold text-sm text-white/90">00:00</div>
       <div id="employee-selector-grid" class="flex flex-wrap gap-2 justify-end max-w-xl"></div>
     </div>
 
-    <!-- Centro: Izquierda Logo del Negocio | Derecha Teclado PIN + Reloj + Entrar -->
     <div class="w-full max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 items-center my-auto">
 
-      <!-- Columna Izquierda: Logo grande del negocio activo -->
       <div class="md:col-span-5 flex flex-col items-center text-center">
         <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-white/10 backdrop-blur-md p-2 border-2 border-white/20 shadow-2xl overflow-hidden mb-3 flex items-center justify-center">
           <img id="pin-business-logo" src="icon-512.png" alt="Logo Negocio" class="w-full h-full object-cover rounded-2xl" />
@@ -292,7 +289,6 @@
         </span>
       </div>
 
-      <!-- Columna Derecha: Teclado numérico estilo terminal -->
       <div class="md:col-span-7 bg-slate-900/75 backdrop-blur-md border border-white/15 rounded-3xl p-5 sm:p-6 shadow-2xl">
         <div class="text-center mb-3">
           <p class="text-white/90 text-sm sm:text-base font-semibold">Digita tu PIN de acceso</p>
@@ -334,7 +330,6 @@
       </div>
     </div>
 
-    <!-- Esquina Inferior Izquierda: Marca pequeña E.T. SISTEMA POS -->
     <div class="flex items-center justify-between pt-2">
       <div class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5">
         <img src="icon-512.png" alt="E.T." class="w-5 h-5 rounded-md object-cover" />
@@ -650,7 +645,6 @@
           </div>
           <div class="flex items-center gap-2">
             <span id="estado-red" class="text-[11px] text-emerald-600 font-semibold">● Nube Conectada</span>
-            <span id="badge-cola-offline" class="hidden text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">0 pendientes</span>
           </div>
         </div>
       </div>
@@ -721,8 +715,8 @@
         </div>
 
         <div class="p-3 border-t border-slate-200 space-y-2">
-          <button type="button" onclick="sincronizarTodoConNube(true)" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200">
-            <span>🔄</span> <span>Sincronizar Nube Ahora</span>
+          <button type="button" onclick="actualizarTodoDesdeNube(true)" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200">
+            <span>🔄</span> <span>Actualizar desde Nube</span>
           </button>
           <button type="button" onclick="abrirModalAsistencia(); toggleSidebar(false);" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200">
             <span>⏱️</span> <span>Reloj Entrada / Salida</span>
@@ -953,7 +947,7 @@
         <section id="tab-inventario" class="tab-section hidden space-y-4">
           <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
             <h2 id="inv-form-title" class="font-bold text-lg text-slate-900 mb-1">Agregar Producto o Servicio con Foto</h2>
-            <p class="text-xs text-slate-500 mb-4">Funciona tanto conectado a internet como sin internet. Marca <strong>"Es Servicio / Mano de Obra"</strong> si no requiere stock físico.</p>
+            <p class="text-xs text-slate-500 mb-4">Conectado directamente a la nube. Marca <strong>"Es Servicio / Mano de Obra"</strong> si no requiere stock físico.</p>
             <form id="product-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <input type="text" id="prod-code" placeholder="Código de barras / SKU" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
               <input type="text" id="prod-name" required placeholder="Nombre del artículo o servicio *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
@@ -974,7 +968,7 @@
                 <input type="file" id="prod-photo-file" accept="image/*" class="hidden" onchange="previewProdFile(this)" />
               </label>
               <input type="url" id="prod-image-url" placeholder="O pegar URL de imagen (opcional)" class="sm:col-span-2 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
-              <button type="submit" class="sm:col-span-2 lg:col-span-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl shadow-sm">+ Guardar en Catálogo (Online / Offline)</button>
+              <button type="submit" class="sm:col-span-2 lg:col-span-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl shadow-sm">+ Guardar en Catálogo</button>
             </form>
           </div>
 
@@ -1155,7 +1149,7 @@
             <div class="flex items-center justify-between mb-3">
               <div>
                 <h2 class="font-bold text-lg text-slate-900">🛡️ Bitácora de Auditoría (Eliminaciones y Cambios)</h2>
-                <p class="text-xs text-slate-500">Registra movimientos de inventario, ventas offline sincronizadas y cambios de tarifa.</p>
+                <p class="text-xs text-slate-500">Registra movimientos de inventario y cambios de tarifa.</p>
               </div>
               <button onclick="loadAuditLogs()" class="bg-slate-100 hover:bg-slate-200 text-blue-700 border border-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg">↻ Actualizar</button>
             </div>
@@ -1347,28 +1341,18 @@
     let pendingProdPhotoBase64 = null;
     let pendingBizLogoBase64 = null;
     let pendingInvoiceBase64 = null;
-    let pendingInvoiceMimeType = 'image/jpeg';
     let moneda = 'Q';
     let resumenHoyCache = { totalHoy: 0, ticketsHoy: 0, efectivoHoy: 0, otrosHoy: 0 };
-    let resumenMesCache = { mesLabel: '', totalMes: 0, ticketsMes: 0, efectivoMes: 0, otrosMes: 0, porEmpleado: {} };
+    let resumenMesCache = { mesLabel: '', totalMes: 0, ticketsMes: 0, efectivoMes: 0, otrosMes: 0 };
     let ventasCache = [];
     let detallesCache = [];
     let turnosCajaCache = [];
-    let payrollLogsCache = [];
     let miReporteImpresionHtml = '';
     let shift4ReportHtmlPrint = '';
     let payrollReportHtmlPrint = '';
 
     let selectedPosFolder = 'ALL';
     let posViewMode = 'folders';
-
-    function detectarNegocioGuardado() {
-      try {
-        const biz = JSON.parse(localStorage.getItem('et_comercio_offline') || 'null');
-        if (biz && biz.nombre_negocio) return biz;
-      } catch (e) {}
-      return null;
-    }
 
     const GIROS_CONFIG = {
       supermercado: {
@@ -1453,7 +1437,6 @@
 
     function aplicarIdentidadMarca(biz) {
       if (!biz) return;
-      localStorage.setItem('et_comercio_offline', JSON.stringify(biz));
       const giro = getGiroActivo();
       const color = biz.color_tema || '#1d4ed8';
       const logoSrc = biz.logo_url || 'icon-512.png';
@@ -1488,185 +1471,13 @@
       if (checkServicio && biz.giro_negocio === 'taller') checkServicio.checked = true;
     }
 
-    const OFFLINE_DB_NAME = 'ET_Sistema_Offline_v2';
-    const OFFLINE_DB_VERSION = 1;
-
-    function abrirIndexedDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(OFFLINE_DB_NAME, OFFLINE_DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains('productos')) db.createObjectStore('productos', { keyPath: 'id' });
-          if (!db.objectStoreNames.contains('empleados')) db.createObjectStore('empleados', { keyPath: 'id' });
-          if (!db.objectStoreNames.contains('ventas')) db.createObjectStore('ventas', { keyPath: 'id' });
-          if (!db.objectStoreNames.contains('cola_sync')) db.createObjectStore('cola_sync', { keyPath: 'id_local', autoIncrement: true });
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
+    async function actualizarTodoDesdeNube(mostrarAlerta = false) {
+      if (!currentBusiness) return;
+      await loadEmployees();
+      await loadProducts();
+      await loadSales();
+      if (mostrarAlerta) alert('✅ Datos actualizados directamente desde la nube.');
     }
-
-    async function idbGuardarTodo(storeName, items) {
-      try {
-        const db = await abrirIndexedDB();
-        const tx = db.transaction(storeName, 'readwrite');
-        const store = tx.objectStore(storeName);
-        store.clear();
-        (items || []).forEach(it => { if (it && it.id !== undefined) store.put(it); });
-      } catch (e) { console.warn('IDB save error:', e); }
-    }
-
-    async function idbLeerTodo(storeName) {
-      try {
-        const db = await abrirIndexedDB();
-        return await new Promise((resolve) => {
-          const tx = db.transaction(storeName, 'readonly');
-          const req = tx.objectStore(storeName).getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => resolve([]);
-        });
-      } catch (e) { return []; }
-    }
-
-    async function idbEncolarOperacion(tipo, payload) {
-      const db = await abrirIndexedDB();
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction('cola_sync', 'readwrite');
-        tx.objectStore('cola_sync').add({ tipo, payload, fecha: new Date().toISOString() });
-        tx.oncomplete = resolve;
-        tx.onerror = () => reject(tx.error);
-      });
-      await actualizarBadgeColaOffline();
-    }
-
-    async function actualizarBadgeColaOffline() {
-      const cola = await idbLeerTodo('cola_sync');
-      const badge = document.getElementById('badge-cola-offline');
-      if (!badge) return;
-      if (cola.length > 0) {
-        badge.textContent = `${cola.length} pendiente(s) por subir`;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    function actualizarEstadoConexionUI(online) {
-      const el = document.getElementById('estado-red');
-      if (!el) return;
-      if (online) {
-        el.textContent = '● Nube Conectada';
-        el.className = 'text-[11px] text-emerald-600 font-semibold';
-      } else {
-        el.textContent = '● Modo Offline (Guardando local)';
-        el.className = 'text-[11px] text-amber-600 font-bold';
-      }
-    }
-
-    async function aplicarDescuentoEnSupabase(prodId, cantidadRestar, stockBaseFallback = 0) {
-      const qty = Number(cantidadRestar || 0);
-      if (!prodId || qty <= 0) return { ok: false, error: 'Cantidad o ID inválido' };
-
-      const { data: prodActual, error: errSel } = await sb
-        .from('productos')
-        .select('stock_actual')
-        .eq('id', prodId)
-        .single();
-
-      if (errSel) {
-        return { ok: false, error: `Error leyendo stock: ${errSel.message}` };
-      }
-
-      const baseActual = (prodActual && prodActual.stock_actual !== undefined && prodActual.stock_actual !== null)
-        ? Number(prodActual.stock_actual)
-        : Number(stockBaseFallback);
-
-      const nuevoStock = Math.max(0, baseActual - qty);
-
-      const { data: updData, error: errUpd } = await sb
-        .from('productos')
-        .update({ stock_actual: nuevoStock })
-        .eq('id', prodId)
-        .select('stock_actual')
-        .single();
-
-      if (errUpd || !updData) {
-        return { ok: false, error: errUpd ? errUpd.message : 'No se pudo confirmar la fila actualizada en productos.' };
-      }
-
-      return { ok: true, stock: Number(updData.stock_actual) };
-    }
-
-    async function sincronizarTodoConNube(mostrarAlerta = false) {
-      if (!navigator.onLine) {
-        if (mostrarAlerta) alert('Sigues sin conexión a internet. Tus datos están seguros en el dispositivo.');
-        return;
-      }
-
-      const cola = await idbLeerTodo('cola_sync');
-      if (cola.length === 0) {
-        if (mostrarAlerta) alert('✅ Todo está al día y sincronizado con la nube.');
-        return;
-      }
-
-      let subidas = 0;
-      for (const op of cola) {
-        try {
-          if (op.tipo === 'VENTA') {
-            const { data: ventaInsertada, error: errVenta } = await sb.from('ventas').insert([op.payload.venta]).select();
-            if (errVenta) throw errVenta;
-            const ventaReal = ventaInsertada[0];
-
-            const detalles = op.payload.detalles.map(d => ({
-              ...d,
-              venta_id: ventaReal.id,
-              producto_id: String(d.producto_id || '').startsWith('OFF-') ? null : d.producto_id
-            }));
-            const { error: errDet } = await sb.from('detalle_ventas').insert(detalles);
-            if (errDet) throw errDet;
-
-            for (const item of op.payload.itemsStock) {
-              if (!item.esLibre && !item.es_servicio && item.id && !String(item.id).startsWith('OFF-')) {
-                const resStock = await aplicarDescuentoEnSupabase(item.id, item.qty, item.stock_actual || 0);
-                if (!resStock.ok) throw new Error(resStock.error);
-              }
-            }
-          } else if (op.tipo === 'NUEVO_PRODUCTO') {
-            const prodLimpio = { ...op.payload };
-            delete prodLimpio.id;
-            const { error } = await sb.from('productos').insert([prodLimpio]);
-            if (error) throw error;
-          } else if (op.tipo === 'EDITAR_PRODUCTO') {
-            const { error } = await sb.from('productos').update(op.payload.cambios).eq('id', op.payload.id);
-            if (error) throw error;
-          }
-
-          const db = await abrirIndexedDB();
-          await new Promise((resolve) => {
-            const tx = db.transaction('cola_sync', 'readwrite');
-            tx.objectStore('cola_sync').delete(op.id_local);
-            tx.oncomplete = resolve;
-          });
-          subidas++;
-        } catch (err) {
-          console.warn('Error sincronizando operación:', op, err);
-        }
-      }
-
-      await actualizarBadgeColaOffline();
-      if (subidas > 0) {
-        await loadProducts();
-        await loadSales();
-        if (mostrarAlerta) alert(`✅ Se sincronizaron ${subidas} operación(es) guardadas sin internet.`);
-      }
-    }
-
-    window.addEventListener('online', () => {
-      actualizarEstadoConexionUI(true);
-      sincronizarTodoConNube(false);
-    });
-    window.addEventListener('offline', () => actualizarEstadoConexionUI(false));
-    setInterval(() => { if (navigator.onLine) sincronizarTodoConNube(false); }, 30000);
 
     const ET_DEPT_PHOTOS = {
       "todos": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=300&q=75",
@@ -1722,7 +1533,6 @@
     }
 
     async function procesarFacturaSatFel(ventaId, nitCliente, items, total) {
-      if (!navigator.onLine || String(ventaId).startsWith('OFF-')) return null;
       try {
         const { data, error } = await sb.functions.invoke('emitir-fel', {
           body: { ventaId, nitCliente: nitCliente || 'CF', nombreCliente: (!nitCliente || nitCliente === 'CF') ? 'Consumidor Final' : nitCliente, items, total }
@@ -1874,7 +1684,6 @@
     }
 
     async function enviarPreguntaIA() {
-      if (!navigator.onLine) return alert('El Asistente IA requiere conexión a internet.');
       const input = document.getElementById('input-pregunta-ia');
       const cajaRespuesta = document.getElementById('respuesta-asistente-ia');
       const btn = document.getElementById('btn-enviar-ia');
@@ -1902,7 +1711,7 @@
     }
 
     async function verificarAsistenciaActiva() {
-      if (!activeEmployee || !currentBusiness || !navigator.onLine) return;
+      if (!activeEmployee || !currentBusiness) return;
       try {
         const { data } = await sb.from('asistencia_empleados').select('*').eq('comercio_id', currentBusiness.id).eq('empleado_id', activeEmployee.id).eq('estado', 'activo').order('hora_entrada', { ascending: false }).limit(1);
         activeAttendance = (data && data.length > 0) ? data[0] : null;
@@ -1968,7 +1777,7 @@
     async function loadPayrollLogs() {
       const tbody = document.getElementById('payroll-table-body');
       const cardsBox = document.getElementById('payroll-summary-cards');
-      if (!tbody || !currentBusiness || !navigator.onLine) return;
+      if (!tbody || !currentBusiness) return;
       const fromVal = document.getElementById('payroll-date-from')?.value;
       const toVal = document.getElementById('payroll-date-to')?.value;
       const { data } = await sb.from('asistencia_empleados').select('*').eq('comercio_id', currentBusiness.id).order('hora_entrada', { ascending: false }).limit(200);
@@ -1989,7 +1798,7 @@
     function imprimirReporteNomina() { if (payrollReportHtmlPrint) ejecutarImpresionSegura(payrollReportHtmlPrint); }
 
     async function verificarTurnoCajaEmpleado(autoAbrirSiNoTiene = false) {
-      if (!activeEmployee || !currentBusiness || !navigator.onLine) return;
+      if (!activeEmployee || !currentBusiness) return;
       try {
         const { data } = await sb.from('turnos_caja').select('*').eq('comercio_id', currentBusiness.id).eq('empleado_nombre', activeEmployee.nombre).eq('estado', 'abierto').order('fecha_apertura', { ascending: false }).limit(1);
         activeShift = (data && data.length > 0) ? data[0] : null;
@@ -2053,7 +1862,7 @@
 
     async function loadShiftHistory() {
       const tbody = document.getElementById('shifts-table-body');
-      if (!tbody || !navigator.onLine) return;
+      if (!tbody) return;
       const { data } = await sb.from('turnos_caja').select('*').eq('comercio_id', currentBusiness.id).order('fecha_apertura', { ascending: false }).limit(50);
       turnosCajaCache = data || [];
       tbody.innerHTML = turnosCajaCache.map(t => `<tr><td class="font-bold">${t.empleado_nombre}</td><td>${t.estado}</td><td>${moneda} ${Number(t.monto_apertura).toFixed(2)}</td><td>+${moneda} ${Number(t.efectivo_ventas).toFixed(2)}</td><td>${moneda} ${Number(t.efectivo_esperado).toFixed(2)}</td><td>${t.efectivo_entregado ? moneda + ' ' + Number(t.efectivo_entregado).toFixed(2) : '—'}</td><td>${t.estado === 'abierto' ? 'Activo' : moneda + ' ' + Number(t.diferencia || 0).toFixed(2)}</td></tr>`).join('');
@@ -2100,17 +1909,10 @@
       const prod = products.find(p => String(p.id) === String(prodId));
       if (!prod || isNaN(qty) || qty <= 0 || qty > Number(prod.stock_bodega || 0)) return;
       const cambios = { stock_bodega: Number(prod.stock_bodega) - qty, stock_actual: Number(prod.stock_actual) + qty };
-      Object.assign(prod, cambios);
-      await idbGuardarTodo('productos', products);
-      if (navigator.onLine && !String(prod.id).startsWith('OFF-')) {
-        await sb.from('productos').update(cambios).eq('id', prod.id);
-      } else {
-        await idbEncolarOperacion('EDITAR_PRODUCTO', { id: prod.id, cambios });
-      }
+      const { error } = await sb.from('productos').update(cambios).eq('id', prod.id);
+      if (error) return alert('Error al surtir en nube: ' + error.message);
       cerrarModalSurtirBodega();
-      renderInventoryTable();
-      renderPosProducts();
-      evaluarAlertasInventarioGerente(false);
+      await loadProducts();
     });
 
     function abrirModalCobroRapido() {
@@ -2244,7 +2046,7 @@
     function imprimirMiReporteIndividual() { if (miReporteImpresionHtml) ejecutarImpresionSegura(miReporteImpresionHtml); }
 
     async function logAudit(accion, detalle) {
-      if (!currentBusiness || !navigator.onLine) return;
+      if (!currentBusiness) return;
       try {
         await sb.from('bitacora_acciones').insert([{
           comercio_id: currentBusiness.id, empleado_nombre: activeEmployee ? `${activeEmployee.nombre} (${activeEmployee.rol})` : 'Sistema', accion, detalle
@@ -2253,7 +2055,6 @@
     }
 
     async function loadAuditLogs() {
-      if (!navigator.onLine) return;
       const tbody = document.getElementById('audit-table-body');
       const { data } = await sb.from('bitacora_acciones').select('*').eq('comercio_id', currentBusiness.id).order('fecha', { ascending: false }).limit(100);
       tbody.innerHTML = (data || []).map(item => `<tr><td class="text-slate-500 text-xs">${new Date(item.fecha).toLocaleString()}</td><td class="font-semibold">${item.empleado_nombre}</td><td class="font-bold text-amber-700 text-xs">${item.accion}</td><td class="text-slate-600 text-xs">${item.detalle || ''}</td></tr>`).join('');
@@ -2315,9 +2116,6 @@
     }
 
     async function init() {
-      actualizarEstadoConexionUI(navigator.onLine);
-      await actualizarBadgeColaOffline();
-
       const now = new Date();
       const yyyy = now.getFullYear(), mm = String(now.getMonth() + 1).padStart(2, '0');
       const todayStr = now.toISOString().split('T')[0];
@@ -2327,8 +2125,6 @@
       if (document.getElementById('payroll-date-from')) document.getElementById('payroll-date-from').value = `${yyyy}-${mm}-01`;
       if (document.getElementById('payroll-date-to')) document.getElementById('payroll-date-to').value = todayStr;
 
-      const bizGuardado = detectarNegocioGuardado();
-
       try {
         const { data: { session } } = await sb.auth.getSession();
         if (session) {
@@ -2337,15 +2133,7 @@
           return;
         }
       } catch (err) {
-        console.warn('Verificando respaldo local...', err);
-      }
-
-      if (bizGuardado) {
-        currentBusiness = bizGuardado;
-        moneda = currentBusiness.moneda || 'Q';
-        document.getElementById('auth-screen').classList.add('hidden');
-        await bootApp();
-        return;
+        console.error('Error verificando sesión:', err);
       }
 
       document.getElementById('auth-screen').classList.remove('hidden');
@@ -2356,7 +2144,7 @@
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
       const btn = document.getElementById('btn-login');
-      btn.disabled = true; btn.textContent = 'Vinculando terminal...';
+      btn.disabled = true; btn.textContent = 'Conectando...';
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) {
         document.getElementById('auth-msg').textContent = error.message;
@@ -2392,15 +2180,18 @@
     });
 
     document.getElementById('btn-logout').addEventListener('click', async () => {
-      if (!confirm('¿Desvincular este correo de esta terminal? Tendrás que volver a escribir tu correo y contraseña.')) return;
-      localStorage.removeItem('et_comercio_offline');
+      if (!confirm('¿Desvincular este correo de esta terminal?')) return;
       localStorage.removeItem('et_active_emp_id');
-      if (navigator.onLine) await sb.auth.signOut();
+      await sb.auth.signOut();
       location.reload();
     });
 
     async function checkBusinessOnboarding() {
-      const { data } = await sb.from('comercios').select('*').eq('user_id', currentUser.id).limit(1);
+      const { data, error } = await sb.from('comercios').select('*').eq('user_id', currentUser.id).limit(1);
+      if (error) {
+        alert('Error cargando comercio: ' + error.message);
+        return;
+      }
       if (data && data.length > 0) {
         currentBusiness = data[0];
         moneda = currentBusiness.moneda || 'Q';
@@ -2466,7 +2257,6 @@
       await loadEmployees();
       await loadProducts();
       await loadSales();
-      if (navigator.onLine) sincronizarTodoConNube(false);
       document.getElementById('app-screen').classList.remove('hidden');
 
       const savedEmpId = localStorage.getItem('et_active_emp_id');
@@ -2482,18 +2272,18 @@
     }
 
     async function loadEmployees() {
-      if (navigator.onLine) {
-        try {
-          const { data } = await sb.from('empleados').select('*').eq('comercio_id', currentBusiness.id).eq('activo', true).order('created_at');
-          if (data) {
-            employees = data;
-            await idbGuardarTodo('empleados', employees);
-          }
-        } catch (e) {
-          employees = await idbLeerTodo('empleados');
-        }
+      const { data, error } = await sb
+        .from('empleados')
+        .select('*')
+        .eq('comercio_id', currentBusiness.id)
+        .eq('activo', true)
+        .order('created_at');
+
+      if (error) {
+        console.error('Error cargando empleados:', error);
+        employees = [];
       } else {
-        employees = await idbLeerTodo('empleados');
+        employees = data || [];
       }
       renderEmployeesTable();
       document.getElementById('dash-emp-count').textContent = employees.length;
@@ -2555,10 +2345,8 @@
       evaluarAlertasInventarioGerente(false);
       switchTab('pos');
       reiniciarTemporizadorBloqueo();
-      if (navigator.onLine) {
-        await verificarAsistenciaActiva();
-        await verificarTurnoCajaEmpleado(preguntarCaja);
-      }
+      await verificarAsistenciaActiva();
+      await verificarTurnoCajaEmpleado(preguntarCaja);
     }
 
     function openChangePin() { if (activeEmployee) document.getElementById('change-pin-modal').classList.remove('hidden'); }
@@ -2644,9 +2432,8 @@
         direccion: document.getElementById('biz-address').value.trim(),
         telefono: document.getElementById('biz-phone').value.trim()
       };
-      if (navigator.onLine) {
-        await sb.from('comercios').update(updates).eq('id', currentBusiness.id);
-      }
+      const { error } = await sb.from('comercios').update(updates).eq('id', currentBusiness.id);
+      if (error) return alert('Error guardando comercio: ' + error.message);
       currentBusiness = { ...currentBusiness, ...updates };
       moneda = currentBusiness.moneda || 'Q';
       pendingBizLogoBase64 = null;
@@ -2657,23 +2444,17 @@
     });
 
     async function loadProducts() {
-      if (navigator.onLine) {
-        try {
-          const { data, error } = await sb
-            .from('productos')
-            .select('*')
-            .eq('comercio_id', currentBusiness.id)
-            .order('nombre');
+      const { data, error } = await sb
+        .from('productos')
+        .select('*')
+        .eq('comercio_id', currentBusiness.id)
+        .order('nombre');
 
-          if (error) throw error;
-          products = data || [];
-          await idbGuardarTodo('productos', products);
-        } catch (e) {
-          console.warn('No se pudo leer productos frescos de la nube, usando respaldo local:', e);
-          products = await idbLeerTodo('productos');
-        }
+      if (error) {
+        alert('Error cargando productos desde la nube: ' + error.message);
+        products = [];
       } else {
-        products = await idbLeerTodo('productos');
+        products = data || [];
       }
 
       renderPosFoldersBar();
@@ -2710,16 +2491,8 @@
         imagen_url: pendingProdPhotoBase64 || urlInput || null
       };
 
-      if (navigator.onLine) {
-        const { error } = await sb.from('productos').insert([nuevo]);
-        if (error) return alert('Error: ' + error.message);
-      } else {
-        const localItem = { ...nuevo, id: 'OFF-' + Date.now() };
-        products.push(localItem);
-        await idbGuardarTodo('productos', products);
-        await idbEncolarOperacion('NUEVO_PRODUCTO', nuevo);
-        alert('Guardado en modo offline. Se subirá a la nube al volver el internet.');
-      }
+      const { error } = await sb.from('productos').insert([nuevo]);
+      if (error) return alert('Error: ' + error.message);
 
       document.getElementById('product-form').reset();
       document.getElementById('prod-photo-label').textContent = '📷 Subir Foto desde dispositivo';
@@ -2728,14 +2501,15 @@
     });
 
     function changeProductPhoto(prodId) {
-      if (activeEmployee?.rol !== 'gerente' || !navigator.onLine) return;
+      if (activeEmployee?.rol !== 'gerente') return;
       const input = document.createElement('input');
       input.type = 'file'; input.accept = 'image/*';
       input.onchange = (e) => {
         const file = e.target.files[0];
         if (!file) return;
         compressImageToBase64(file, 260, async (b64) => {
-          await sb.from('productos').update({ imagen_url: b64 }).eq('id', prodId);
+          const { error } = await sb.from('productos').update({ imagen_url: b64 }).eq('id', prodId);
+          if (error) return alert('Error actualizando foto: ' + error.message);
           await loadProducts();
         });
       };
@@ -2754,22 +2528,23 @@
       const newBodega = prompt('Stock BODEGA:', currentBodega);
       if (newBodega === null) return;
 
-      const cambios = { categoria: newCat.trim() || 'General', precio_venta: parseFloat(newPrice), stock_actual: parseInt(newStock, 10), stock_bodega: parseInt(newBodega, 10) || 0 };
-      if (prod) Object.assign(prod, cambios);
-      await idbGuardarTodo('productos', products);
+      const cambios = {
+        categoria: newCat.trim() || 'General',
+        precio_venta: parseFloat(newPrice),
+        stock_actual: parseInt(newStock, 10),
+        stock_bodega: parseInt(newBodega, 10) || 0
+      };
 
-      if (navigator.onLine && !String(id).startsWith('OFF-')) {
-        await sb.from('productos').update(cambios).eq('id', id);
-      } else {
-        await idbEncolarOperacion('EDITAR_PRODUCTO', { id, cambios });
-      }
+      const { error } = await sb.from('productos').update(cambios).eq('id', id);
+      if (error) return alert('Error actualizando producto: ' + error.message);
       await loadProducts();
     }
 
     async function deleteProduct(id) {
-      if (activeEmployee?.rol !== 'gerente' || !navigator.onLine) return;
+      if (activeEmployee?.rol !== 'gerente') return;
       if (!confirm('¿Eliminar este artículo?')) return;
-      await sb.from('productos').delete().eq('id', id);
+      const { error } = await sb.from('productos').delete().eq('id', id);
+      if (error) return alert('Error eliminando producto: ' + error.message);
       await loadProducts();
     }
 
@@ -2973,8 +2748,6 @@
       const btn = document.getElementById('btn-cobrar');
       btn.disabled = true; btn.textContent = 'Cobrando...';
 
-      let guardadaOffline = false;
-
       try {
         const { descuento, total } = getCartTotals();
         const metodo = document.getElementById('pos-payment-method').value;
@@ -2992,81 +2765,62 @@
         };
 
         const detallesBase = cart.map(item => ({
-          producto_id: (item.esLibre || String(item.id).startsWith('OFF-')) ? null : item.id,
+          producto_id: item.esLibre ? null : item.id,
           nombre_producto: item.nombre,
           cantidad: item.qty,
           precio_unitario: Number(item.precio_venta),
           subtotal: item.qty * Number(item.precio_venta)
         }));
 
-        let venta = null;
-        let felRes = null;
+        const { data: ventaData, error: errVenta } = await sb.from('ventas').insert([datosVenta]).select();
+        if (errVenta || !ventaData || !ventaData[0]) {
+          alert('Error guardando la venta en la nube: ' + (errVenta?.message || 'Sin respuesta'));
+          return;
+        }
+        const venta = ventaData[0];
 
-        if (navigator.onLine) {
-          try {
-            const { data: ventaData, error } = await sb.from('ventas').insert([datosVenta]).select();
-            if (error) throw error;
-            venta = ventaData[0];
+        const detallesConVenta = detallesBase.map(d => ({ ...d, venta_id: venta.id }));
+        const { error: errDet } = await sb.from('detalle_ventas').insert(detallesConVenta);
+        if (errDet) {
+          alert('Error guardando detalle de venta: ' + errDet.message);
+          return;
+        }
 
-            const detallesConVenta = detallesBase.map(d => ({ ...d, venta_id: venta.id }));
-            const { error: errDet } = await sb.from('detalle_ventas').insert(detallesConVenta);
-            if (errDet) throw errDet;
+        for (const item of cart) {
+          if (!item.esLibre && !item.es_servicio && item.id) {
+            const { data: filaActual, error: errSel } = await sb
+              .from('productos')
+              .select('stock_actual')
+              .eq('id', item.id)
+              .single();
 
-            for (const item of cart) {
-              if (!item.esLibre && !item.es_servicio && item.id && !String(item.id).startsWith('OFF-')) {
-                const prodEnMemoria = products.find(p => String(p.id) === String(item.id));
-                const resStock = await aplicarDescuentoEnSupabase(
-                  item.id,
-                  item.qty,
-                  prodEnMemoria ? Number(prodEnMemoria.stock_actual || 0) : Number(item.stock_actual || 0)
-                );
-
-                if (!resStock.ok) {
-                  alert(`⚠️ No se pudo actualizar el stock de "${item.nombre}" en Supabase:\n${resStock.error}`);
-                  continue;
-                }
-
-                if (prodEnMemoria) {
-                  prodEnMemoria.stock_actual = resStock.stock;
-                }
-              }
+            if (errSel) {
+              alert(`Error leyendo stock de "${item.nombre}": ${errSel.message}`);
+              continue;
             }
-            await idbGuardarTodo('productos', products);
 
-            try {
-              felRes = await procesarFacturaSatFel(venta.id, nitCliente, detallesConVenta, total);
-            } catch (errFel) {
-              console.warn('Factura FEL no emitida:', errFel);
+            const baseStock = Number(filaActual?.stock_actual ?? item.stock_actual ?? 0);
+            const nuevoStock = Math.max(0, baseStock - Number(item.qty || 0));
+
+            const { error: errUpd } = await sb
+              .from('productos')
+              .update({ stock_actual: nuevoStock })
+              .eq('id', item.id);
+
+            if (errUpd) {
+              alert(`Error actualizando stock de "${item.nombre}": ${errUpd.message}`);
             }
-          } catch (errNube) {
-            console.warn('Error en nube, guardando venta offline:', errNube);
-            guardadaOffline = true;
           }
-        } else {
-          guardadaOffline = true;
         }
 
-        if (guardadaOffline) {
-          venta = { ...datosVenta, id: 'OFF-' + Date.now(), fecha: new Date().toISOString() };
-          await idbEncolarOperacion('VENTA', {
-            venta: datosVenta,
-            detalles: detallesBase,
-            itemsStock: cart.map(i => ({ id: i.id, qty: i.qty, esLibre: i.esLibre, es_servicio: i.es_servicio, stock_actual: i.stock_actual }))
-          });
-
-          cart.forEach(item => {
-            if (!item.esLibre && !item.es_servicio) {
-              const pLocal = products.find(p => String(p.id) === String(item.id));
-              if (pLocal) pLocal.stock_actual = Math.max(0, Number(pLocal.stock_actual || 0) - item.qty);
-            }
-          });
-          await idbGuardarTodo('productos', products);
-
-          ventasCache.unshift(venta);
-          await idbGuardarTodo('ventas', ventasCache);
+        let felRes = null;
+        try {
+          felRes = await procesarFacturaSatFel(venta.id, nitCliente, detallesConVenta, total);
+        } catch (errFel) {
+          console.warn('Factura FEL no emitida:', errFel);
         }
 
-        if (activeShift && navigator.onLine) {
+        if (activeShift) {
           const nuevaEfec = Number(activeShift.efectivo_ventas || 0) + (metodo === 'Efectivo' ? total : 0);
           const nuevaOtros = Number(activeShift.otros_ventas || 0) + (metodo !== 'Efectivo' ? total : 0);
           const { data: updatedShift } = await sb.from('turnos_caja').update({
@@ -3075,19 +2829,17 @@
           if (updatedShift?.[0]) activeShift = updatedShift[0];
         }
 
-        ultimoTicket = { venta, items: [...cart], descuento, total, recibido, vuelto, metodo, tipoOrden, nitCliente, felRes, offline: guardadaOffline, fecha: new Date().toLocaleString() };
+        ultimoTicket = { venta, items: [...cart], descuento, total, recibido, vuelto, metodo, tipoOrden, nitCliente, felRes, fecha: new Date().toLocaleString() };
         ticketActualMostrar = ultimoTicket;
 
         cart = [];
         document.getElementById('pos-cash-received').value = '';
         if (document.getElementById('input-nit-cliente')) document.getElementById('input-nit-cliente').value = 'CF';
         renderCart();
-        renderPosFoldersBar();
-        renderPosProducts();
-        renderInventoryTable();
-        evaluarAlertasInventarioGerente(true);
 
+        await loadProducts();
         await loadSales();
+        evaluarAlertasInventarioGerente(true);
         abrirPrevisualizadorTicket();
       } finally {
         btn.disabled = false; btn.textContent = 'Cobrar';
@@ -3105,7 +2857,7 @@
           <span class="text-xs font-normal normal-case text-slate-600">NIT Emisor: ${currentBusiness.nit || 'CF'}<br/>${currentBusiness.direccion || ''}</span>
         </div>
         <div class="text-xs text-slate-600 mb-2 border-b border-dashed border-slate-300 pb-2">
-          Ticket #${datos.venta.numero_ticket || datos.venta.id?.substring(0, 8)} ${datos.offline ? '(OFFLINE)' : ''}<br/>
+          Ticket #${datos.venta.numero_ticket || datos.venta.id?.substring(0, 8)}<br/>
           NIT / ID Cliente: <strong>${datos.nitCliente || datos.venta.cliente_nit || 'CF'}</strong><br/>
           Fecha: ${datos.fecha} · Pago: ${datos.metodo}
           ${datos.felRes?.uuid ? `<br/><strong>FEL DTE:</strong> ${datos.felRes.serie}-${datos.felRes.numero}<br/><strong>Autorización:</strong> ${datos.felRes.uuid}` : ''}
@@ -3128,7 +2880,6 @@
     function imprimirTicketFisico() { if (ticketActualMostrar) ejecutarImpresionSegura(document.getElementById('ticket-preview-content').innerHTML); }
 
     async function reimprimirTicketDesdeHistorial(ventaId) {
-      if (!navigator.onLine) return alert('La reimpresión de tickets antiguos requiere conexión a internet.');
       const { data: venta } = await sb.from('ventas').select('*').eq('id', ventaId).single();
       if (!venta) return;
       const { data: detalles } = await sb.from('detalle_ventas').select('*').eq('venta_id', ventaId);
@@ -3211,18 +2962,18 @@
     }
 
     async function loadSales() {
-      if (navigator.onLine) {
-        try {
-          const { data: salesData } = await sb.from('ventas').select('*').eq('comercio_id', currentBusiness.id).order('fecha', { ascending: false }).limit(500);
-          if (salesData) {
-            ventasCache = salesData;
-            await idbGuardarTodo('ventas', ventasCache);
-          }
-        } catch (e) {
-          ventasCache = await idbLeerTodo('ventas');
-        }
+      const { data: salesData, error } = await sb
+        .from('ventas')
+        .select('*')
+        .eq('comercio_id', currentBusiness.id)
+        .order('fecha', { ascending: false })
+        .limit(500);
+
+      if (error) {
+        console.error('Error cargando ventas:', error);
+        ventasCache = [];
       } else {
-        ventasCache = await idbLeerTodo('ventas');
+        ventasCache = salesData || [];
       }
 
       const hoyStr = new Date().toLocaleDateString();
@@ -3244,12 +2995,10 @@
       filtrarHistorialPorEmpleado();
 
       let detalles = [];
-      if (navigator.onLine) {
-        const ventaIds = ventasCache.slice(0, 200).map(v => v.id).filter(id => !String(id).startsWith('OFF-'));
-        if (ventaIds.length > 0) {
-          const { data: detData } = await sb.from('detalle_ventas').select('venta_id, producto_id, nombre_producto, cantidad, subtotal').in('venta_id', ventaIds);
-          detalles = detData || [];
-        }
+      const ventaIds = ventasCache.slice(0, 200).map(v => v.id);
+      if (ventaIds.length > 0) {
+        const { data: detData } = await sb.from('detalle_ventas').select('venta_id, producto_id, nombre_producto, cantidad, subtotal').in('venta_id', ventaIds);
+        detalles = detData || [];
       }
       detallesCache = detalles;
       renderShift4Report();
@@ -3276,11 +3025,6 @@
       const clockEl = document.getElementById('pin-live-clock');
       if (clockEl) {
         clockEl.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      }
-      const pinNet = document.getElementById('pin-net-status');
-      if (pinNet) {
-        pinNet.textContent = navigator.onLine ? '● Nube Conectada' : '● Modo Offline Activo';
-        pinNet.className = navigator.onLine ? 'text-[11px] text-emerald-400 font-semibold' : 'text-[11px] text-amber-400 font-bold';
       }
     }, 1000);
 
