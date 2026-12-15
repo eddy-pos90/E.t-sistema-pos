@@ -1573,14 +1573,19 @@
       });
 
       if (!errRpc && rpcData !== null && rpcData !== undefined) {
-        if (Array.isArray(rpcData) && rpcData.length > 0) {
-          const firstRow = rpcData[0];
-          const val = typeof firstRow === 'object' ? Object.values(firstRow)[0] : firstRow;
-          const num = Number(val);
-          if (!Number.isNaN(num)) return num;
-        } else {
-          const num = Number(rpcData);
-          if (!Number.isNaN(num)) return num;
+        const rawVal = Array.isArray(rpcData)
+          ? (typeof rpcData[0] === 'object' ? Object.values(rpcData[0] || {})[0] : rpcData[0])
+          : rpcData;
+        const numRpc = Number(rawVal);
+        if (!Number.isNaN(numRpc)) {
+          const { data: checkRow } = await sb
+            .from('productos')
+            .select('stock_actual')
+            .eq('id', prodId)
+            .single();
+          if (checkRow && Number(checkRow.stock_actual) === numRpc) {
+            return numRpc;
+          }
         }
       }
 
@@ -1600,11 +1605,12 @@
         .select('stock_actual')
         .single();
 
-      if (!errUpd && updData && updData.stock_actual !== undefined) {
-        return Number(updData.stock_actual);
+      if (errUpd || !updData) {
+        console.error('Error real guardando stock en Supabase:', errRpc || errUpd);
+        return nuevoStock;
       }
 
-      return nuevoStock;
+      return Number(updData.stock_actual);
     }
 
     async function sincronizarTodoConNube(mostrarAlerta = false) {
