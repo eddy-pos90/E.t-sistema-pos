@@ -5,13 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>E.T. SISTEMA | Punto de Venta Multicomercio</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon-512.png" />
+  <link id="favicon-dinamico" rel="icon" type="image/png" href="icon-512.png" />
   <meta name="theme-color" content="#1d4ed8" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    /* === DISEÑO EJECUTIVO DE COLUMNAS Y TARJETAS E.T. SISTEMA === */
+    :root {
+      --color-primario: #1d4ed8;
+    }
+
     body {
       background-color: #f1f5f9 !important;
       color: #0f172a;
@@ -48,14 +51,14 @@
 
     .et-folder-card:hover {
       transform: translateY(-2px);
-      border-color: #2563eb;
+      border-color: var(--color-primario);
       box-shadow: 0 8px 18px rgba(37, 99, 235, 0.12);
     }
 
     .et-folder-card.is-active {
-      background: linear-gradient(135deg, #1d4ed8, #2563eb) !important;
+      background: var(--color-primario) !important;
       color: #ffffff !important;
-      border-color: #1e40af !important;
+      border-color: var(--color-primario) !important;
       box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28);
     }
 
@@ -68,20 +71,18 @@
       background: #e2e8f0;
     }
 
-    /* Columna Derecha: Ticket Actual con separación ejecutiva */
     .columna-ticket-pro {
       background: #ffffff !important;
       border: 1.5px solid #94a3b8 !important;
-      border-top: 5px solid #1d4ed8 !important;
+      border-top: 5px solid var(--color-primario) !important;
       border-radius: 18px !important;
       box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.1) !important;
     }
 
-    /* Tarjetas KPI y Tablas Profesionales */
     .kpi-card-pro {
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      border-left: 5px solid #1d4ed8;
+      border-left: 5px solid var(--color-primario);
       border-radius: 16px;
       padding: 16px 18px;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
@@ -143,7 +144,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
 
-<!-- PANTALLA DE BIENVENIDA DINÁMICA CON NUEVO LOGO Y MENSAJE -->
+<!-- PANTALLA DE BIENVENIDA DINÁMICA -->
 <style>
   @keyframes etEntradaLogo {
     0% { opacity: 0; transform: scale(0.75) translateY(-15px); }
@@ -166,17 +167,17 @@
 
 <div id="pantalla-bienvenida" onclick="cerrarBienvenida()" style="position:fixed; inset:0; z-index:99999; background:linear-gradient(145deg,#0f172a 0%,#1e3a8a 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; font-family:system-ui,-apple-system,sans-serif; transition:opacity 0.5s ease, transform 0.5s ease; cursor:pointer;">
   <div class="et-anim-logo" style="width:128px; height:128px; border-radius:28px; background:#1d4ed8; display:flex; align-items:center; justify-content:center; margin-bottom:22px; border:3px solid #60a5fa; overflow:hidden;">
-    <img src="icon-512.png" alt="E.T. SISTEMA POS" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'color:#fff;font-weight:900;font-size:38px;\'>E.T.</span>';" />
+    <img id="et-logo-bienvenida" src="icon-512.png" alt="E.T. SISTEMA POS" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=\'color:#fff;font-weight:900;font-size:38px;\'>E.T.</span>';" />
   </div>
 
   <h1 id="et-titulo-bienvenida" class="et-anim-titulo" style="margin:0 0 8px; font-size:28px; font-weight:900; color:#ffffff; letter-spacing:-0.5px;">
     ¡Bienvenidos a E.T. SISTEMA!
   </h1>
   <p id="et-subtitulo-bienvenida" class="et-anim-subtitulo" style="margin:0 0 12px; font-size:15px; font-weight:700; color:#38bdf8; letter-spacing:0.3px;">
-    Control Total de Caja, Mostrador y Bodega en la Nube
+    Sistema Multicomercio · Tiendas, Farmacias, Talleres y Súper
   </p>
   <p class="et-anim-mensaje" style="margin:0 0 24px; font-size:13.5px; color:#e2e8f0; max-width:440px; line-height:1.5;">
-    No pierdas más tu tiempo ni tu dinero en robo hormiga. Escanea tus facturas y verifica tu negocio desde cualquier parte del mundo a cualquier hora.
+    Control total en la nube y sin internet. Personaliza tu marca, controla inventario, bodega y servicios desde cualquier parte del mundo.
   </p>
   <div style="width:250px; height:6px; background:rgba(255,255,255,0.2); border-radius:99px; overflow:hidden; margin-bottom:10px;">
     <div id="barra-bienvenida" style="width:0%; height:100%; background:linear-gradient(90deg,#38bdf8,#f97316); transition:width 3.2s cubic-bezier(0.25,1,0.5,1);"></div>
@@ -185,30 +186,23 @@
 </div>
 
 <script>
-  function detectarNombreNegocio() {
-    const claves = ['nombre_negocio', 'negocio', 'empresa', 'tienda', 'store_name', 'business_name', 'config_negocio'];
-    for (const c of claves) {
-      const val = localStorage.getItem(c);
-      if (val) {
-        try {
-          const obj = JSON.parse(val);
-          const nombre = obj.nombre || obj.nombre_negocio || obj.empresa || obj.tienda;
-          if (nombre && nombre.trim()) return nombre.trim();
-        } catch (e) {
-          if (val.trim().length > 1 && val.trim().length < 50) return val.trim();
-        }
-      }
-    }
+  function detectarNegocioGuardado() {
+    try {
+      const biz = JSON.parse(localStorage.getItem('et_comercio_offline') || 'null');
+      if (biz && biz.nombre_negocio) return biz;
+    } catch (e) {}
     return null;
   }
 
   function actualizarTextoBienvenida() {
-    const negocio = detectarNombreNegocio();
+    const biz = detectarNegocioGuardado();
     const titulo = document.getElementById('et-titulo-bienvenida');
     const subtitulo = document.getElementById('et-subtitulo-bienvenida');
-    if (negocio && titulo && subtitulo) {
-      titulo.textContent = '¡Bienvenidos a ' + negocio + '!';
-      subtitulo.textContent = 'Impulsado por E.T. SISTEMA POS';
+    const logo = document.getElementById('et-logo-bienvenida');
+    if (biz && titulo && subtitulo) {
+      titulo.textContent = '¡Bienvenidos a ' + biz.nombre_negocio + '!';
+      subtitulo.textContent = 'Impulsado por E.T. SISTEMA POS · Modo Nube + Offline';
+      if (logo && biz.logo_url) logo.src = biz.logo_url;
     }
   }
 
@@ -226,11 +220,11 @@
       const barra = document.getElementById('barra-bienvenida');
       if (barra) barra.style.width = '100%';
     }, 120);
-    setTimeout(cerrarBienvenida, 3500);
+    setTimeout(cerrarBienvenida, 3200);
   });
 </script>
 
-  <!-- PANTALLA DE LOGIN / REGISTRO CON LOGO Y PUBLICIDAD NUEVA -->
+  <!-- PANTALLA DE LOGIN / REGISTRO -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950">
     <div class="bg-white border border-slate-200 rounded-3xl p-7 w-full max-w-lg shadow-2xl">
       <div class="text-center mb-5">
@@ -239,25 +233,25 @@
         </div>
         <h1 class="text-2xl font-black text-slate-900 tracking-tight">Bienvenidos a <span class="text-blue-600">E.T. SISTEMA</span></h1>
         <p class="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed">
-          ¡No pierdas más tu tiempo, ni tus porcentajes, ni tu dinero en robo hormiga! La aplicación trabaja por ti: escanea tus facturas y controla tanto tu <strong>caja y mostrador</strong> como tu <strong>bodega</strong> sin margen para robos.
+          Sistema POS adaptable para <strong>Supermercados, Farmacias, Talleres y Tiendas</strong>. Opera en la nube y sigue cobrando e inventariando incluso cuando se corta el internet.
         </p>
         <div class="mt-3 inline-flex items-center gap-1.5 bg-blue-50 text-blue-800 border border-blue-200 rounded-full px-3.5 py-1 text-[11px] font-bold">
-          <span>🌍 Verifica tu negocio desde cualquier parte del mundo, a cualquier hora</span>
+          <span>🌍 Marca Blanca · Funciona Online y Offline 24/7</span>
         </div>
       </div>
 
       <div class="grid grid-cols-3 gap-2 mb-5 text-center text-[11px]">
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
-          <div class="font-bold text-slate-900">📦 Bodega + Caja</div>
-          <div class="text-slate-500">Conteo exacto</div>
+          <div class="font-bold text-slate-900">🏪 Multiusos</div>
+          <div class="text-slate-500">Tienda, taller, farmacia</div>
         </div>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
-          <div class="font-bold text-slate-900">🛡️ Cero Robos</div>
-          <div class="text-slate-500">Auditoría total</div>
+          <div class="font-bold text-slate-900">📡 Modo Offline</div>
+          <div class="text-slate-500">Opera sin internet</div>
         </div>
         <div class="bg-blue-50 border border-blue-200 rounded-xl p-2">
-          <div class="font-bold text-blue-800">🎁 30 Días Gratis</div>
-          <div class="text-blue-600">Prueba incluida</div>
+          <div class="font-bold text-blue-800">🎨 Tu Marca</div>
+          <div class="text-blue-600">Logo y colores propios</div>
         </div>
       </div>
 
@@ -279,51 +273,71 @@
     </div>
   </div>
 
-  <!-- MODAL DE SUSCRIPCIÓN GOOGLE PLAY (1 MES GRATIS + PAGO MENSUAL) -->
+  <!-- MODAL DE SUSCRIPCIÓN GOOGLE PLAY -->
   <div id="modal-suscripcion-vencida" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.92); z-index:99998; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#ffffff; border-radius:22px; max-width:430px; width:100%; padding:26px; text-align:center; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);">
       <img src="icon-512.png" alt="E.T. SISTEMA" style="width:76px; height:76px; border-radius:18px; margin:0 auto 14px; object-fit:cover; box-shadow:0 8px 16px rgba(29,78,216,0.25);" onerror="this.style.display='none'" />
       <h2 style="font-size:21px; font-weight:900; color:#0f172a; margin-bottom:8px;">Tu mes gratis ha terminado</h2>
       <p style="font-size:13.5px; color:#475569; margin-bottom:16px; line-height:1.45;">
-        Sigue protegiendo tu inversión contra pérdidas y robo hormiga. Activa tu suscripción mensual en Google Play para seguir monitoreando tu caja y bodega desde cualquier parte del mundo.
+        Activa tu suscripción mensual para seguir operando tu negocio con control total en la nube y modo offline.
       </p>
-      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:18px; text-align:left; font-size:12.5px; color:#334155;">
-        <div style="margin-bottom:5px;">✔ Control total de caja, mostrador y bodega</div>
-        <div style="margin-bottom:5px;">✔ Escaneo de facturas con IA y bitácora antirrobo</div>
-        <div>✔ Facturación FEL / SAT y acceso 24/7 en la nube</div>
-      </div>
       <button type="button" onclick="iniciarSuscripcionPlayStore(currentBusiness?.id)" style="width:100%; background:#1d4ed8; color:#ffffff; font-weight:700; padding:14px; border:none; border-radius:12px; font-size:15px; cursor:pointer;">
         Suscribirme ahora (Google Play)
       </button>
     </div>
   </div>
 
-  <!-- PANTALLA DE ONBOARDING: CREACIÓN DE NUEVO COMERCIO -->
+  <!-- PANTALLA DE ONBOARDING: CREACIÓN DE NUEVO COMERCIO MULTI-GIRO -->
   <div id="onboarding-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
     <div class="bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-lg shadow-xl">
       <div class="text-center mb-6">
-        <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold mb-2">30 DÍAS GRATIS INCLUIDOS</span>
-        <h2 class="text-2xl font-bold text-slate-900">Configura tu Nuevo Comercio</h2>
-        <p class="text-slate-500 text-sm mt-1">Crea el espacio exclusivo para tu negocio</p>
+        <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold mb-2">CONFIGURACIÓN MARCA BLANCA</span>
+        <h2 class="text-2xl font-bold text-slate-900">Configura tu Nuevo Negocio</h2>
+        <p class="text-slate-500 text-sm mt-1">Adapta el sistema a tu giro comercial y sube tu logo</p>
       </div>
       <form id="onboarding-form" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-600 font-semibold mb-1">Nombre del Comercio *</label>
-            <input type="text" id="onb-biz-name" required placeholder="Ej. Abarrotes Don Pedro" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600" />
+            <label class="block text-xs text-slate-600 font-semibold mb-1">Nombre del Negocio *</label>
+            <input type="text" id="onb-biz-name" required placeholder="Ej. Taller El Rápido / Farmacia Vida" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600" />
           </div>
           <div>
-            <label class="block text-xs text-slate-600 font-semibold mb-1">Símbolo de Moneda *</label>
-            <input type="text" id="onb-currency" required placeholder="Ej. Q, $, Mex$, L, C$" value="Q" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600 text-center font-bold" />
+            <label class="block text-xs text-slate-600 font-semibold mb-1">Tipo de Negocio (Giro) *</label>
+            <select id="onb-biz-giro" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 font-semibold focus:outline-none focus:border-blue-600">
+              <option value="supermercado">🛒 Supermercado / Abarrotes</option>
+              <option value="farmacia">💊 Farmacia / Salud</option>
+              <option value="taller">🔧 Taller Mecánico / Servicios</option>
+              <option value="tienda">🏪 Tienda / Ropa / Comercio</option>
+              <option value="general">📦 Multiusos / General</option>
+            </select>
           </div>
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+          <div>
+            <label class="block text-xs text-slate-600 font-semibold mb-1">Moneda *</label>
+            <input type="text" id="onb-currency" required value="Q" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 text-center font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 font-semibold mb-1">Color de Marca</label>
+            <input type="color" id="onb-biz-color" value="#1d4ed8" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-1 py-1 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 font-semibold mb-1">Logo del Negocio</label>
+            <label class="w-full bg-slate-50 border border-dashed border-slate-400 hover:border-blue-600 rounded-xl px-3 py-2 text-xs text-slate-700 cursor-pointer text-center truncate font-semibold block">
+              <span id="onb-logo-label">📷 Subir Logo</span>
+              <input type="file" id="onb-logo-file" accept="image/*" class="hidden" onchange="previewBizLogoFile(this, 'onb-logo-label', true)" />
+            </label>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-600 font-semibold mb-1">NIT / ID Tributario (SAT)</label>
+            <label class="block text-xs text-slate-600 font-semibold mb-1">NIT / ID Tributario</label>
             <input type="text" id="onb-biz-nit" placeholder="Ej. 123456-7 o CF" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs text-slate-600 font-semibold mb-1">Teléfono del Comercio</label>
+            <label class="block text-xs text-slate-600 font-semibold mb-1">Teléfono</label>
             <input type="text" id="onb-biz-phone" placeholder="Ej. +502 5555-4444" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none" />
           </div>
         </div>
@@ -347,7 +361,7 @@
           </div>
         </div>
         <button type="submit" id="btn-create-biz" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl transition mt-2 shadow-sm">
-          Crear mi Comercio y Entrar
+          Crear mi Negocio y Entrar
         </button>
       </form>
     </div>
@@ -358,6 +372,7 @@
     <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-md shadow-2xl">
       <div id="pin-login-box">
         <div class="text-center mb-4">
+          <img id="pin-business-logo" src="icon-512.png" alt="Logo" class="w-14 h-14 rounded-2xl object-cover mx-auto mb-2 border border-slate-200 shadow-sm" />
           <h2 id="pin-business-name" class="text-xl font-bold text-slate-900">Comercio</h2>
           <p class="text-slate-500 text-xs mt-1">Selecciona tu usuario y digita tu PIN</p>
         </div>
@@ -461,7 +476,7 @@
     </div>
   </div>
 
-  <!-- MODAL RELOJ DE ENTRADA Y SALIDA (ASISTENCIA / NÓMINA) -->
+  <!-- MODAL RELOJ DE ENTRADA Y SALIDA -->
   <div id="timeclock-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-md shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
@@ -495,14 +510,14 @@
     <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
         <div>
-          <h3 class="text-lg font-bold text-slate-900">📦 Surtir de Bodega a Tienda</h3>
+          <h3 class="text-lg font-bold text-slate-900">📦 Surtir de Bodega a Mostrador</h3>
           <p id="tb-prod-name" class="text-xs text-blue-700 font-bold">Producto</p>
         </div>
         <button type="button" onclick="cerrarModalSurtirBodega()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
       </div>
       <div class="grid grid-cols-2 gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3 mb-4 text-center text-xs">
         <div>
-          <span class="text-slate-500 block">En Tienda Actual:</span>
+          <span class="text-slate-500 block">En Mostrador:</span>
           <span id="tb-stock-tienda" class="text-lg font-bold text-slate-900">0</span>
         </div>
         <div>
@@ -513,31 +528,31 @@
       <form id="transfer-bodega-form" class="space-y-3">
         <input type="hidden" id="tb-prod-id" />
         <div>
-          <label class="block text-xs text-slate-600 font-bold mb-1">Cantidad a pasar a Tienda *</label>
+          <label class="block text-xs text-slate-600 font-bold mb-1">Cantidad a mover *</label>
           <input type="number" min="1" id="tb-qty" required placeholder="Ej. 12" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-lg font-bold text-center text-slate-900 focus:outline-none focus:border-blue-600" />
         </div>
         <div class="flex gap-2 pt-2">
           <button type="button" onclick="cerrarModalSurtirBodega()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl text-xs font-semibold">Cancelar</button>
-          <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm">✅ Mover a Tienda</button>
+          <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm">✅ Mover a Mostrador</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL COBRO RÁPIDO / ARTÍCULO SIN INVENTARIO -->
+  <!-- MODAL COBRO RÁPIDO / SERVICIO / ARTÍCULO LIBRE -->
   <div id="custom-item-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
         <div>
-          <h3 class="text-lg font-bold text-slate-900">⚡ Cobro Rápido</h3>
-          <p class="text-xs text-slate-500">Para artículos sueltos o sin inventario</p>
+          <h3 class="text-lg font-bold text-slate-900">⚡ Cobro Rápido / Servicio</h3>
+          <p class="text-xs text-slate-500">Para mano de obra, reparación o artículo suelto</p>
         </div>
         <button type="button" onclick="cerrarModalCobroRapido()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
       </div>
       <form id="custom-item-form" class="space-y-3.5">
         <div>
-          <label class="block text-xs text-slate-600 font-semibold mb-1">¿Qué se vendió? (Descripción)</label>
-          <input type="text" id="custom-item-name" placeholder="Ej. Dulce suelto, Bolsa, Recarga..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
+          <label class="block text-xs text-slate-600 font-semibold mb-1">Descripción *</label>
+          <input type="text" id="custom-item-name" placeholder="Ej. Cambio de aceite, Inyección, Bolsa..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -608,7 +623,7 @@
     </div>
   </div>
 
-  <!-- MODAL ASISTENTE IA INTEGRADO (EXCLUSIVO GERENTE) -->
+  <!-- MODAL ASISTENTE IA INTEGRADO -->
   <div id="modal-asistente-ia" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
@@ -627,9 +642,8 @@
           <span>📷 Foto Invoice / Factura → Bodega</span>
           <input type="file" id="ia-invoice-file" accept="image/*" class="hidden" onchange="seleccionarFacturaIA(this)" />
         </label>
-        <button type="button" onclick="usarPreguntaRapida('Simula una tienda completa con 10 productos organizados por categoría y 3 ventas de ejemplo, y muéstrame todo en tablas.')" class="bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">🎭 Simular tienda</button>
-        <button type="button" onclick="usarPreguntaRapida('Muéstrame una tabla con mi inventario actual en tienda y bodega, precios y valor total de mercancía.')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">📋 Tabla inventario</button>
-        <button type="button" onclick="usarPreguntaRapida('Muéstrame en tablas las ventas de hoy, desglose de impuestos y recomendación de precios.')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">📊 Ventas e impuestos</button>
+        <button type="button" onclick="usarPreguntaRapida('Simula un negocio completo de mi giro con 10 productos/servicios organizados por categoría y 3 ventas de ejemplo, y muéstrame todo en tablas.')" class="bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">🎭 Simular negocio</button>
+        <button type="button" onclick="usarPreguntaRapida('Muéstrame una tabla con mi inventario actual en mostrador y bodega, precios y valor total.')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">📋 Tabla inventario</button>
         <button type="button" onclick="usarPreguntaRapida('Elimina todos los productos y ventas de prueba de la simulación para dejar el sistema limpio.')" class="bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">🧹 Limpiar simulación</button>
       </div>
 
@@ -645,12 +659,12 @@
       </div>
 
       <div id="respuesta-asistente-ia" class="flex-1 overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-4 min-h-[190px] max-h-[380px] text-sm text-slate-800 leading-relaxed space-y-2">
-        <p class="font-semibold text-slate-900">Hola Gerente, soy tu asistente exclusivo de E.T. SISTEMA.</p>
-        <p class="text-xs text-slate-600">Puedes tomar o subir la <strong>foto de una factura/invoice de proveedor</strong> para que lea cada artículo y lo ingrese directo a tu <strong>Bodega</strong> en su carpeta correspondiente, simular ventas o inventario, editar precios o pedirme reportes en tablas.</p>
+        <p class="font-semibold text-slate-900">Hola Gerente, soy tu asistente exclusivo.</p>
+        <p class="text-xs text-slate-600">Puedes tomar o subir la <strong>foto de una factura/invoice</strong> para ingresar artículos directo a tu <strong>Bodega</strong>, crear catálogo de taller/farmacia/tienda o pedir reportes en tablas.</p>
       </div>
 
       <div class="flex gap-2 mt-3 pt-3 border-t border-slate-200">
-        <input type="text" id="input-pregunta-ia" placeholder="Ej. Ingresa esta factura a bodega, crea producto, cambia precio, calcula impuestos..." onkeydown="if(event.key==='Enter') enviarPreguntaIA()" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white" />
+        <input type="text" id="input-pregunta-ia" placeholder="Ej. Ingresa esta factura a bodega, crea servicios de taller, cambia precio..." onkeydown="if(event.key==='Enter') enviarPreguntaIA()" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white" />
         <button type="button" id="btn-enviar-ia" onclick="enviarPreguntaIA()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm">Enviar</button>
       </div>
     </div>
@@ -658,22 +672,26 @@
 
   <!-- APLICACIÓN PRINCIPAL -->
   <div id="app-screen" class="hidden min-h-screen flex flex-col">
-    <!-- BARRA SUPERIOR CON LOGO NUEVO -->
     <header class="bg-white border-b border-slate-200 px-4 py-2.5 flex items-center justify-between gap-3 shadow-sm sticky top-0 z-30">
       <div class="flex items-center gap-3">
         <button type="button" onclick="toggleSidebar()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200" title="Abrir Menú">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
-        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-white shadow-sm text-sm overflow-hidden border border-blue-400">
-          <img src="icon-512.png" alt="ET" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.textContent='ET';" />
+        <div id="header-logo-box" class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-white shadow-sm text-sm overflow-hidden border border-blue-400">
+          <img id="header-business-logo" src="icon-512.png" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.textContent='ET';" />
         </div>
         <div>
-          <h1 id="header-business-name" class="font-bold text-slate-900 leading-tight text-sm sm:text-base">Cargando...</h1>
-          <span class="text-[11px] text-emerald-600 font-semibold">● Nube Conectada</span>
+          <div class="flex items-center gap-2">
+            <h1 id="header-business-name" class="font-bold text-slate-900 leading-tight text-sm sm:text-base">Cargando...</h1>
+            <span id="header-giro-badge" class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold uppercase">General</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="estado-red" class="text-[11px] text-emerald-600 font-semibold">● Nube Conectada</span>
+            <span id="badge-cola-offline" class="hidden text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">0 pendientes</span>
+          </div>
         </div>
       </div>
 
-      <!-- ACCIONES RÁPIDAS DERECHA -->
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" id="btn-header-ia" onclick="abrirAsistenteIA()" class="manager-only hidden bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm">✨ Asistente IA</button>
         <button onclick="abrirModalAsistencia()" id="btn-timeclock-status" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">⏱️ Entrada / Salida</button>
@@ -711,7 +729,7 @@
           </button>
 
           <button onclick="switchTab('inventario')" data-tab="inventario" class="nav-btn manager-only w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
-            <span class="flex items-center gap-3"><span>📁</span> <span>Inventario y Bodega</span></span>
+            <span class="flex items-center gap-3"><span>📁</span> <span id="nav-label-inventario">Inventario y Bodega</span></span>
             <span class="text-xs text-slate-400">›</span>
           </button>
 
@@ -731,12 +749,15 @@
           </button>
 
           <button onclick="switchTab('comercio')" data-tab="comercio" class="nav-btn manager-only w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
-            <span class="flex items-center gap-3"><span>📍</span> <span>Ubicación / SAT FEL</span></span>
+            <span class="flex items-center gap-3"><span>🎨</span> <span>Marca, Logo y SAT</span></span>
             <span class="text-xs text-slate-400">›</span>
           </button>
         </div>
 
         <div class="p-3 border-t border-slate-200 space-y-2">
+          <button type="button" onclick="sincronizarTodoConNube(true)" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200">
+            <span>🔄</span> <span>Sincronizar Nube Ahora</span>
+          </button>
           <button type="button" onclick="abrirModalAsistencia(); toggleSidebar(false);" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200">
             <span>⏱️</span> <span>Reloj Entrada / Salida</span>
           </button>
@@ -752,7 +773,7 @@
       <!-- ÁREA PRINCIPAL DE CONTENIDO -->
       <main class="flex-1 p-4 max-w-7xl w-full mx-auto">
 
-        <!-- TAB 0: PANEL DE CONTROL CON GRÁFICOS Y ESTADÍSTICAS ORGANIZADAS -->
+        <!-- TAB 0: PANEL DE CONTROL -->
         <section id="tab-dashboard" class="tab-section hidden space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
             <div>
@@ -769,7 +790,6 @@
             </div>
           </div>
 
-          <!-- 4 TARJETAS KPI CON BORDES DE COLOR -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="kpi-card-pro">
               <div class="text-xs font-bold text-slate-500 uppercase">Ventas de Hoy</div>
@@ -782,7 +802,7 @@
               <div id="dash-month-tickets" class="text-xs text-slate-500 mt-1">0 transacciones en el mes</div>
             </div>
             <div class="kpi-card-pro amber">
-              <div class="text-xs font-bold text-slate-500 uppercase">Productos Activos</div>
+              <div class="text-xs font-bold text-slate-500 uppercase">Catálogo Activo</div>
               <div id="dash-products-count" class="text-2xl font-black text-slate-900 mt-1">0</div>
               <div id="dash-low-stock" class="text-xs text-amber-600 font-semibold mt-1">0 con stock bajo</div>
             </div>
@@ -793,14 +813,11 @@
             </div>
           </div>
 
-          <!-- GRÁFICOS EJECUTIVOS (VENTAS 7 DÍAS + DEPARTAMENTOS) -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-              <div class="flex items-center justify-between mb-3">
-                <div>
-                  <h3 class="font-bold text-base text-slate-900">📈 Tendencia de Ventas (Últimos 7 Días)</h3>
-                  <p class="text-xs text-slate-500">Comparativa diaria de ingresos cobrados</p>
-                </div>
+              <div class="mb-3">
+                <h3 class="font-bold text-base text-slate-900">📈 Tendencia de Ventas (Últimos 7 Días)</h3>
+                <p class="text-xs text-slate-500">Comparativa diaria de ingresos cobrados</p>
               </div>
               <div class="h-60">
                 <canvas id="grafica-ventas-semana"></canvas>
@@ -809,8 +826,8 @@
 
             <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
               <div class="mb-3">
-                <h3 class="font-bold text-base text-slate-900">🍩 Ventas por Departamento</h3>
-                <p class="text-xs text-slate-500">Distribución por pasillo</p>
+                <h3 class="font-bold text-base text-slate-900">🍩 Ventas por Categoría</h3>
+                <p class="text-xs text-slate-500">Distribución del catálogo</p>
               </div>
               <div class="h-60 flex items-center justify-center">
                 <canvas id="grafica-departamentos"></canvas>
@@ -834,19 +851,19 @@
                 </button>
                 <button onclick="switchTab('inventario')" class="p-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left transition">
                   <div class="text-lg mb-1">📦</div>
-                  <div class="font-bold text-xs text-amber-900">Inventario y Bodega</div>
-                  <div class="text-[11px] text-amber-700">Fotos y surtir tienda</div>
+                  <div class="font-bold text-xs text-amber-900">Catálogo y Bodega</div>
+                  <div class="text-[11px] text-amber-700">Productos, servicios y fotos</div>
                 </button>
-                <button onclick="switchTab('auditoria')" class="p-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-left transition">
-                  <div class="text-lg mb-1">🛡️</div>
-                  <div class="font-bold text-xs text-slate-900">Bitácora de Cambios</div>
-                  <div class="text-[11px] text-slate-600">Revisar eliminaciones</div>
+                <button onclick="switchTab('comercio')" class="p-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-left transition">
+                  <div class="text-lg mb-1">🎨</div>
+                  <div class="font-bold text-xs text-slate-900">Personalizar Marca</div>
+                  <div class="text-[11px] text-slate-600">Logo, giro y colores</div>
                 </button>
               </div>
             </div>
 
             <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-              <h3 class="font-bold text-base text-slate-900 mb-3">Alertas de Inventario en Tienda (Stock Bajo)</h3>
+              <h3 class="font-bold text-base text-slate-900 mb-3">Alertas de Inventario (Stock Bajo)</h3>
               <div id="dash-low-stock-list" class="space-y-2 max-h-48 overflow-y-auto">
                 <p class="text-xs text-slate-400">Todo el inventario tiene buen nivel.</p>
               </div>
@@ -854,12 +871,12 @@
           </div>
         </section>
 
-        <!-- TAB 1: CAJA POS CON COLUMNAS BIEN DIFERENCIADAS Y NIT SAT -->
+        <!-- TAB 1: CAJA POS -->
         <section id="tab-pos" class="tab-section grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="lg:col-span-2 space-y-4">
             <div class="bg-white border border-slate-300 rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row gap-2.5 items-center">
               <div class="relative flex-1 w-full">
-                <input type="text" id="pos-search" placeholder="🔍 Buscar producto por nombre o código..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
+                <input type="text" id="pos-search" placeholder="🔍 Buscar por nombre, código, lote o referencia..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white" />
               </div>
 
               <button type="button" onclick="abrirModalCobroRapido()" class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition shrink-0 flex items-center justify-center gap-1.5">
@@ -868,7 +885,7 @@
 
               <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0 w-full sm:w-auto">
                 <button type="button" id="btn-view-folders" onclick="setPosViewMode('folders')" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition">
-                  🏪 Pasillos
+                  🏪 Carpetas
                 </button>
                 <button type="button" id="btn-view-columns" onclick="setPosViewMode('columns')" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
                   📊 Columnas
@@ -878,7 +895,7 @@
 
             <div id="pos-folders-bar" class="bg-white border border-slate-300 rounded-2xl p-3.5 shadow-sm">
               <div class="flex items-center justify-between mb-2 px-1">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Departamentos / Pasillos</span>
+                <span id="pos-folders-title" class="text-xs font-bold uppercase tracking-wider text-slate-500">Departamentos / Categorías</span>
                 <span id="active-folder-count" class="text-xs font-semibold text-blue-700"></span>
               </div>
               <div id="folder-buttons-container" class="et-folder-grid"></div>
@@ -888,7 +905,7 @@
             <div id="pos-columns-container" class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 items-start"></div>
           </div>
 
-          <!-- COLUMNA DERECHA: TICKET ACTUAL CON CAMPO NIT SAT -->
+          <!-- COLUMNA DERECHA: TICKET ACTUAL -->
           <div class="columna-ticket-pro p-4 flex flex-col justify-between h-fit sticky top-16">
             <div>
               <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
@@ -896,24 +913,23 @@
                 <button type="button" onclick="vaciarCarritoConRegistro()" class="text-xs text-rose-600 font-semibold hover:underline">Limpiar ticket</button>
               </div>
               <div id="cart-items" class="space-y-2 max-h-60 overflow-y-auto mb-4">
-                <p class="text-slate-400 text-sm text-center py-6">Agrega productos para cobrar</p>
+                <p class="text-slate-400 text-sm text-center py-6">Agrega artículos o servicios para cobrar</p>
               </div>
             </div>
 
             <div class="border-t border-slate-200 pt-3 space-y-2.5">
-              <!-- CAMPO NIT PARA FACTURACIÓN SAT FEL -->
               <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-2.5 flex items-center gap-2">
-                <label for="input-nit-cliente" class="text-[11px] font-bold text-blue-900 uppercase shrink-0">NIT SAT:</label>
-                <input type="text" id="input-nit-cliente" value="CF" placeholder="CF o NIT" class="w-full bg-white border border-blue-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 uppercase focus:outline-none focus:border-blue-600" />
+                <label for="input-nit-cliente" class="text-[11px] font-bold text-blue-900 uppercase shrink-0">NIT / ID:</label>
+                <input type="text" id="input-nit-cliente" value="CF" placeholder="CF, NIT o Placa" class="w-full bg-white border border-blue-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 uppercase focus:outline-none focus:border-blue-600" />
               </div>
 
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-[11px] text-slate-500 font-semibold mb-1">Tipo de Orden</label>
+                  <label class="block text-[11px] text-slate-500 font-semibold mb-1">Tipo de Atención</label>
                   <select id="pos-order-type" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs text-slate-900 font-semibold">
-                    <option value="Para Llevar">Para Llevar</option>
-                    <option value="En Mesa">En Mesa / Local</option>
-                    <option value="Domicilio">Domicilio / Pedido</option>
+                    <option value="Mostrador">Mostrador / Llevar</option>
+                    <option value="En Local">En Local / Taller</option>
+                    <option value="Domicilio">Domicilio / Envío</option>
                   </select>
                 </div>
                 <div>
@@ -964,35 +980,40 @@
           </div>
         </section>
 
-        <!-- TAB 2: INVENTARIO, IMÁGENES Y BODEGA -->
+        <!-- TAB 2: INVENTARIO, SERVICIOS, IMÁGENES Y BODEGA -->
         <section id="tab-inventario" class="tab-section hidden space-y-4">
           <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-            <h2 class="font-bold text-lg text-slate-900 mb-1">Agregar Producto con Foto, Tienda y Bodega</h2>
-            <p class="text-xs text-slate-500 mb-4">Puedes elegir una foto directo desde tu tablet/celular o pegar un enlace de imagen, y llevar el conteo separado de Tienda y Bodega.</p>
+            <h2 id="inv-form-title" class="font-bold text-lg text-slate-900 mb-1">Agregar Producto o Servicio con Foto</h2>
+            <p class="text-xs text-slate-500 mb-4">Funciona tanto conectado a internet como sin internet. Marca <strong>"Es Servicio / Mano de Obra"</strong> si no requiere stock físico (ideal para talleres o consultas).</p>
             <form id="product-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <input type="text" id="prod-code" placeholder="Código de barras (opcional)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
-              <input type="text" id="prod-name" required placeholder="Nombre del producto *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+              <input type="text" id="prod-code" placeholder="Código de barras / SKU" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+              <input type="text" id="prod-name" required placeholder="Nombre del artículo o servicio *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
               <div>
                 <input type="text" id="prod-category" list="category-suggestions" placeholder="Carpeta / Categoría *" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
                 <datalist id="category-suggestions"></datalist>
               </div>
               <input type="number" step="0.01" id="prod-price" required placeholder="Precio Venta (Q) *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
-              <input type="number" id="prod-stock" required placeholder="Stock en Tienda *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+              <input type="number" id="prod-stock" value="1" placeholder="Stock en Mostrador" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
               <input type="number" id="prod-stock-bodega" value="0" placeholder="Stock en Bodega" class="bg-indigo-50/60 border border-indigo-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-semibold" />
-              <label class="bg-slate-50 border border-dashed border-slate-400 hover:border-blue-600 rounded-xl px-3 py-2.5 text-xs text-slate-700 cursor-pointer text-center truncate font-semibold flex items-center justify-center">
-                <span id="prod-photo-label">📷 Subir Foto Producto</span>
+              <input type="text" id="prod-extra-info" placeholder="Detalle extra (Lote, Vencimiento, Vehículo...)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+              <label class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5 text-xs font-bold text-amber-900 cursor-pointer">
+                <input type="checkbox" id="prod-es-servicio" class="w-4 h-4 accent-blue-600" />
+                <span>🔧 Es Servicio / Mano de Obra (Sin stock)</span>
+              </label>
+              <label class="sm:col-span-2 bg-slate-50 border border-dashed border-slate-400 hover:border-blue-600 rounded-xl px-3 py-2.5 text-xs text-slate-700 cursor-pointer text-center truncate font-semibold flex items-center justify-center">
+                <span id="prod-photo-label">📷 Subir Foto desde dispositivo</span>
                 <input type="file" id="prod-photo-file" accept="image/*" class="hidden" onchange="previewProdFile(this)" />
               </label>
-              <input type="url" id="prod-image-url" placeholder="O pegar URL de imagen (opcional)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
-              <button type="submit" class="sm:col-span-2 lg:col-span-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl shadow-sm">+ Guardar Producto en Nube</button>
+              <input type="url" id="prod-image-url" placeholder="O pegar URL de imagen (opcional)" class="sm:col-span-2 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
+              <button type="submit" class="sm:col-span-2 lg:col-span-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl shadow-sm">+ Guardar en Catálogo (Online / Offline)</button>
             </form>
           </div>
 
           <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm overflow-x-auto">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
-                <h2 class="font-bold text-lg text-slate-900">Inventario Actual: Tienda y Bodega</h2>
-                <p class="text-xs text-slate-500">Usa el botón <strong>"📦 Surtir"</strong> para pasar mercancía de bodega al mostrador sin afectar tus ventas.</p>
+                <h2 class="font-bold text-lg text-slate-900">Catálogo e Inventario: Mostrador y Bodega</h2>
+                <p class="text-xs text-slate-500">Usa <strong>"📦 Surtir"</strong> para mover unidades de bodega al mostrador.</p>
               </div>
               <select id="inv-filter-folder" onchange="renderInventoryTable()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-700">
                 <option value="ALL">📁 Ver todas las carpetas</option>
@@ -1002,10 +1023,10 @@
               <thead>
                 <tr>
                   <th>Foto</th>
-                  <th>Producto</th>
+                  <th>Artículo / Servicio</th>
                   <th>Carpeta</th>
                   <th>Precio</th>
-                  <th class="text-center">Tienda</th>
+                  <th class="text-center">Mostrador</th>
                   <th class="text-center">Bodega</th>
                   <th class="text-right">Acciones</th>
                 </tr>
@@ -1015,7 +1036,7 @@
           </div>
         </section>
 
-        <!-- TAB 3: INFORMES FINANCIEROS ESTILO SHIFT4 + MENSUAL + ARQUEOS -->
+        <!-- TAB 3: INFORMES FINANCIEROS -->
         <section id="tab-ventas" class="tab-section hidden space-y-5">
           <div class="bg-white border border-slate-300 rounded-2xl p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
@@ -1042,7 +1063,7 @@
             <div class="flex items-center justify-between mb-3">
               <div>
                 <h2 class="font-bold text-base text-slate-900">💵 Entregas y Arqueos de Caja por Turno</h2>
-                <p class="text-xs text-slate-500">Detalle de con cuánto efectivo inició cada empleado, cuánto debió entregar y si hubo sobrante o faltante.</p>
+                <p class="text-xs text-slate-500">Detalle de apertura, ventas en efectivo y cuadre por turno.</p>
               </div>
               <button type="button" onclick="loadShiftHistory()" class="bg-slate-100 hover:bg-slate-200 text-emerald-700 border border-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg">↻ Actualizar</button>
             </div>
@@ -1095,36 +1116,19 @@
             </div>
           </div>
 
-          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div>
-                <h2 class="font-bold text-base text-slate-900">👤 Ventas por Empleado (Hoy y Acumulado)</h2>
-                <p class="text-xs text-slate-500">Resumen exacto de lo que cobró cada empleado bajo su usuario y PIN.</p>
-              </div>
-              <select id="report-emp-filter" onchange="filtrarHistorialPorEmpleado()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-700">
-                <option value="ALL">Todos los empleados</option>
-              </select>
-            </div>
-            <div id="employee-sales-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-          </div>
-
-          <div class="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm">
-            <h2 class="font-bold text-base text-slate-900 mb-2">📈 Qué se está vendiendo y qué NO se vende (Porcentajes)</h2>
-            <p id="business-insight-text" class="text-sm text-slate-600 leading-relaxed mb-4">Analizando movimientos...</p>
-            <div id="product-volume-bars" class="space-y-2.5"></div>
-          </div>
-
           <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm overflow-x-auto">
             <div class="flex items-center justify-between mb-3">
               <h2 class="font-bold text-lg text-slate-900">Historial de Tickets Cobrados</h2>
-              <span id="historial-filter-label" class="text-xs font-semibold text-blue-700"></span>
+              <select id="report-emp-filter" onchange="filtrarHistorialPorEmpleado()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-700">
+                <option value="ALL">Todos los empleados</option>
+              </select>
             </div>
             <table class="w-full text-left text-sm tabla-pro">
               <thead>
                 <tr>
                   <th>Ticket #</th>
                   <th>Fecha</th>
-                  <th>NIT</th>
+                  <th>NIT / ID</th>
                   <th>Atendió</th>
                   <th>Método</th>
                   <th class="text-right">Total</th>
@@ -1136,13 +1140,13 @@
           </div>
         </section>
 
-        <!-- TAB: NÓMINA Y ASISTENCIA (PAYROLL) -->
+        <!-- TAB: NÓMINA Y ASISTENCIA -->
         <section id="tab-nomina" class="tab-section hidden space-y-5">
           <div class="bg-white border border-indigo-200 rounded-2xl p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
                 <h2 class="font-bold text-lg text-slate-900">⏱️ Nómina y Control de Horas Trabajadas (Payroll)</h2>
-                <p class="text-xs text-slate-500">Calcula automáticamente las horas trabajadas entre entrada y salida multiplicadas por el pago por hora de cada empleado.</p>
+                <p class="text-xs text-slate-500">Calcula automáticamente las horas trabajadas multiplicadas por la tarifa por hora.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <input type="date" id="payroll-date-from" onchange="loadPayrollLogs()" class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800" />
@@ -1182,7 +1186,7 @@
             <div class="flex items-center justify-between mb-3">
               <div>
                 <h2 class="font-bold text-lg text-slate-900">🛡️ Bitácora de Auditoría (Eliminaciones y Cambios)</h2>
-                <p class="text-xs text-slate-500">Registra automáticamente quién eliminó productos, surtió mercancía de bodega, quitó artículos de un ticket o modificó tarifas.</p>
+                <p class="text-xs text-slate-500">Registra movimientos de inventario, ventas offline sincronizadas y cambios de tarifa.</p>
               </div>
               <button onclick="loadAuditLogs()" class="bg-slate-100 hover:bg-slate-200 text-blue-700 border border-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg">↻ Actualizar</button>
             </div>
@@ -1200,15 +1204,15 @@
           </div>
         </section>
 
-        <!-- TAB 5: EQUIPO / PINs / PAGO POR HORA -->
+        <!-- TAB 5: EQUIPO / PINs -->
         <section id="tab-equipo" class="tab-section hidden space-y-4">
           <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
             <h2 class="font-bold text-lg text-slate-900 mb-1">Agregar Empleado, Foto, Rol y Pago por Hora</h2>
-            <p class="text-xs text-slate-500 mb-4">Configura el <strong>Pago por Hora (Q)</strong> de cada empleado; podrás cambiarlo cuando desees desde la tabla de abajo.</p>
+            <p class="text-xs text-slate-500 mb-4">Configura el personal y su PIN de acceso.</p>
             <form id="employee-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-center">
               <input type="text" id="emp-name" required placeholder="Nombre del empleado *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
               <select id="emp-role" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900">
-                <option value="cajero">Cajero (Solo Caja POS)</option>
+                <option value="cajero">Cajero / Técnico (Solo POS)</option>
                 <option value="gerente">Gerente (Acceso Total)</option>
               </select>
               <input type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" id="emp-pin" required placeholder="PIN (4-6 números) *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900" />
@@ -1239,40 +1243,72 @@
           </div>
         </section>
 
-        <!-- TAB 6: MI COMERCIO Y CONFIGURACIÓN SAT FEL -->
+        <!-- TAB 6: MARCA BLANCA, LOGO, GIRO Y SAT FEL -->
         <section id="tab-comercio" class="tab-section hidden">
-          <div class="bg-white border border-slate-200 rounded-2xl p-6 max-w-xl shadow-sm space-y-5">
+          <div class="bg-white border border-slate-200 rounded-2xl p-6 max-w-2xl shadow-sm space-y-5">
             <div>
-              <h2 class="font-bold text-lg text-slate-900">Ubicación, Datos de Comercio y Facturación SAT (FEL)</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Guarda aquí el NIT de tu negocio. Cuando actives tus llaves en Supabase Secrets, el sistema certificará automáticamente con la SAT.</p>
+              <h2 class="font-bold text-lg text-slate-900">Identidad de Marca, Giro de Negocio y SAT (FEL)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Personaliza el sistema para cualquier negocio (Taller, Farmacia, Supermercado, Tienda) con su propio logo y colores.</p>
             </div>
             <form id="business-form" class="space-y-4">
-              <div>
-                <label class="block text-xs text-slate-600 font-semibold mb-1">Nombre del Negocio</label>
-                <input type="text" id="biz-name" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900" />
-              </div>
-              <div class="grid grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs text-slate-600 font-semibold mb-1">Símbolo de Moneda</label>
-                  <input type="text" id="biz-currency" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 font-bold" />
+                  <label class="block text-xs text-slate-600 font-semibold mb-1">Nombre del Negocio</label>
+                  <input type="text" id="biz-name" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 font-bold" />
                 </div>
                 <div>
-                  <label class="block text-xs text-slate-600 font-semibold mb-1">NIT Emisor (SAT Guatemala)</label>
+                  <label class="block text-xs text-slate-600 font-semibold mb-1">Giro / Tipo de Comercio</label>
+                  <select id="biz-giro" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 font-semibold">
+                    <option value="supermercado">🛒 Supermercado / Abarrotes</option>
+                    <option value="farmacia">💊 Farmacia / Salud</option>
+                    <option value="taller">🔧 Taller Mecánico / Servicios</option>
+                    <option value="tienda">🏪 Tienda / Ropa / Comercio</option>
+                    <option value="general">📦 Multiusos / General</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center bg-slate-50 border border-slate-200 p-3.5 rounded-2xl">
+                <div class="flex items-center gap-3">
+                  <img id="biz-logo-preview" src="icon-512.png" alt="Logo" class="w-14 h-14 rounded-xl object-cover border border-slate-300 bg-white" />
+                  <div>
+                    <div class="text-xs font-bold text-slate-800">Logo Propio</div>
+                    <label class="text-xs text-blue-600 font-bold cursor-pointer hover:underline">
+                      <span id="biz-logo-label">📷 Cambiar Logo</span>
+                      <input type="file" accept="image/*" class="hidden" onchange="previewBizLogoFile(this, 'biz-logo-label', false)" />
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-600 font-semibold mb-1">Color Principal</label>
+                  <input type="color" id="biz-color-tema" value="#1d4ed8" class="w-full h-10 bg-white border border-slate-300 rounded-xl px-1 py-1 cursor-pointer" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-600 font-semibold mb-1">Símbolo Moneda</label>
+                  <input type="text" id="biz-currency" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-bold text-center" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-600 font-semibold mb-1">O pegar enlace URL del Logo (opcional)</label>
+                <input type="url" id="biz-logo-url" placeholder="https://..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-sm text-slate-900" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-600 font-semibold mb-1">NIT Emisor (SAT)</label>
                   <input type="text" id="biz-nit" placeholder="Ej. 123456-7" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-600 font-semibold mb-1">Teléfono</label>
+                  <input type="text" id="biz-phone" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900" />
                 </div>
               </div>
               <div>
                 <label class="block text-xs text-slate-600 font-semibold mb-1">Dirección del Establecimiento</label>
                 <input type="text" id="biz-address" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900" />
               </div>
-              <div>
-                <label class="block text-xs text-slate-600 font-semibold mb-1">Teléfono</label>
-                <input type="text" id="biz-phone" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900" />
-              </div>
-              <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900">
-                <strong>Estado FEL SAT:</strong> Puente <code>emitir-fel</code> preparado. Para activarlo en producción, habilita tu negocio en la Agencia Virtual de la SAT, acredita tu certificador (Infile, Digifact, Megaprint) y pega tus 3 llaves en Supabase Secrets.
-              </div>
-              <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-xl shadow-sm">Guardar Datos</button>
+              <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-xl shadow-sm">Guardar Marca y Datos</button>
             </form>
           </div>
         </section>
@@ -1284,7 +1320,7 @@
   <div id="ticket-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
-        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">📄 Recibo / Factura de Venta</h3>
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">📄 Recibo / Comprobante</h3>
         <button onclick="cerrarTicketPreview()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
       </div>
 
@@ -1333,6 +1369,7 @@
     let ticketActualMostrar = null;
     let pendingEmpPhotoBase64 = null;
     let pendingProdPhotoBase64 = null;
+    let pendingBizLogoBase64 = null;
     let pendingInvoiceBase64 = null;
     let pendingInvoiceMimeType = 'image/jpeg';
     let moneda = 'Q';
@@ -1349,28 +1386,288 @@
     let selectedPosFolder = 'ALL';
     let posViewMode = 'folders';
 
-    const DEFAULT_FOLDERS = [
-      { name: 'Bebidas y Sodas', icon: '🥤', badge: 'bg-sky-50 text-sky-700 border-sky-200', accent: 'border-t-sky-500' },
-      { name: 'Golosinas', icon: '🍬', badge: 'bg-pink-50 text-pink-700 border-pink-200', accent: 'border-t-pink-500' },
-      { name: 'Snacks', icon: '🍿', badge: 'bg-amber-50 text-amber-700 border-amber-200', accent: 'border-t-amber-500' },
-      { name: 'Ice Creams', icon: '🍦', badge: 'bg-purple-50 text-purple-700 border-purple-200', accent: 'border-t-purple-500' },
-      { name: 'Alcohol', icon: '🍺', badge: 'bg-orange-50 text-orange-700 border-orange-200', accent: 'border-t-orange-500' },
-      { name: 'General', icon: '📦', badge: 'bg-slate-100 text-slate-700 border-slate-300', accent: 'border-t-blue-500' }
-    ];
+    // =========================================================
+    // CONFIGURACIÓN DINÁMICA MULTI-GIRO (MARCA BLANCA)
+    // =========================================================
+    const GIROS_CONFIG = {
+      supermercado: {
+        etiqueta: 'Supermercado',
+        icono: '🛒',
+        tituloCarpetas: 'Pasillos y Departamentos',
+        labelInventario: 'Inventario y Bodega',
+        placeholderExtra: 'Pasillo / Presentación / Caja',
+        carpetasBase: [
+          { name: 'Bebidas y Sodas', icon: '🥤', badge: 'bg-sky-50 text-sky-700 border-sky-200', accent: 'border-t-sky-500' },
+          { name: 'Abarrotes', icon: '🥫', badge: 'bg-amber-50 text-amber-700 border-amber-200', accent: 'border-t-amber-500' },
+          { name: 'Golosinas y Snacks', icon: '🍬', badge: 'bg-pink-50 text-pink-700 border-pink-200', accent: 'border-t-pink-500' },
+          { name: 'Lácteos y Fríos', icon: '🥛', badge: 'bg-blue-50 text-blue-700 border-blue-200', accent: 'border-t-blue-500' },
+          { name: 'Limpieza y Hogar', icon: '🧼', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', accent: 'border-t-emerald-500' },
+          { name: 'General', icon: '📦', badge: 'bg-slate-100 text-slate-700 border-slate-300', accent: 'border-t-blue-500' }
+        ]
+      },
+      farmacia: {
+        etiqueta: 'Farmacia',
+        icono: '💊',
+        tituloCarpetas: 'Categorías Médicas',
+        labelInventario: 'Medicamentos y Bodega',
+        placeholderExtra: 'Lote / Fecha Vencimiento / Principio Activo',
+        carpetasBase: [
+          { name: 'Analgésicos y Fiebre', icon: '💊', badge: 'bg-rose-50 text-rose-700 border-rose-200', accent: 'border-t-rose-500' },
+          { name: 'Antibióticos y Receta', icon: '🩺', badge: 'bg-blue-50 text-blue-700 border-blue-200', accent: 'border-t-blue-500' },
+          { name: 'Vitaminas y Suplementos', icon: '🍊', badge: 'bg-amber-50 text-amber-700 border-amber-200', accent: 'border-t-amber-500' },
+          { name: 'Cuidado Personal y Bebé', icon: '🧴', badge: 'bg-sky-50 text-sky-700 border-sky-200', accent: 'border-t-sky-500' },
+          { name: 'Primeros Auxilios', icon: '🩹', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', accent: 'border-t-emerald-500' },
+          { name: 'General', icon: '🏥', badge: 'bg-slate-100 text-slate-700 border-slate-300', accent: 'border-t-blue-500' }
+        ]
+      },
+      taller: {
+        etiqueta: 'Taller / Servicios',
+        icono: '🔧',
+        tituloCarpetas: 'Repuestos y Servicios',
+        labelInventario: 'Repuestos, Servicios y Bodega',
+        placeholderExtra: 'Marca / Modelo / Placa / Medida',
+        carpetasBase: [
+          { name: 'Mano de Obra / Servicios', icon: '🔧', badge: 'bg-amber-50 text-amber-800 border-amber-300', accent: 'border-t-amber-500' },
+          { name: 'Aceites y Lubricantes', icon: '🛢️', badge: 'bg-orange-50 text-orange-700 border-orange-200', accent: 'border-t-orange-500' },
+          { name: 'Frenos y Suspensión', icon: '🛞', badge: 'bg-slate-100 text-slate-800 border-slate-300', accent: 'border-t-slate-600' },
+          { name: 'Filtros y Motor', icon: '⚙️', badge: 'bg-blue-50 text-blue-700 border-blue-200', accent: 'border-t-blue-500' },
+          { name: 'Eléctrico y Baterías', icon: '🔋', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', accent: 'border-t-emerald-500' },
+          { name: 'General', icon: '🧰', badge: 'bg-slate-100 text-slate-700 border-slate-300', accent: 'border-t-blue-500' }
+        ]
+      },
+      tienda: {
+        etiqueta: 'Tienda / Comercio',
+        icono: '🏪',
+        tituloCarpetas: 'Secciones de Tienda',
+        labelInventario: 'Artículos y Bodega',
+        placeholderExtra: 'Talla / Color / Marca / Modelo',
+        carpetasBase: [
+          { name: 'Novedades', icon: '✨', badge: 'bg-purple-50 text-purple-700 border-purple-200', accent: 'border-t-purple-500' },
+          { name: 'Ropa y Calzado', icon: '👕', badge: 'bg-sky-50 text-sky-700 border-sky-200', accent: 'border-t-sky-500' },
+          { name: 'Accesorios', icon: '🎒', badge: 'bg-pink-50 text-pink-700 border-pink-200', accent: 'border-t-pink-500' },
+          { name: 'Electrónica', icon: '📱', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', accent: 'border-t-indigo-500' },
+          { name: 'General', icon: '🏷️', badge: 'bg-slate-100 text-slate-700 border-slate-300', accent: 'border-t-blue-500' }
+        ]
+      },
+      general: {
+        etiqueta: 'Multiusos',
+        icono: '📦',
+        tituloCarpetas: 'Departamentos / Carpetas',
+        labelInventario: 'Inventario y Bodega',
+        placeholderExtra: 'Detalle adicional / Referencia',
+        carpetasBase: [
+          { name: 'Bebidas y Sodas', icon: '🥤', badge: 'bg-sky-50 text-sky-700 border-sky-200', accent: 'border-t-sky-500' },
+          { name: 'Golosinas', icon: '🍬', badge: 'bg-pink-50 text-pink-700 border-pink-200', accent: 'border-t-pink-500' },
+          { name: 'Snacks', icon: '🍿', badge: 'bg-amber-50 text-amber-700 border-amber-200', accent: 'border-t-amber-500' },
+          { name: 'Servicios', icon: '🛠️', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', accent: 'border-t-indigo-500' },
+          { name: 'General', icon: '📦', badge: 'bg-slate-100 text-slate-700 border-slate-300', accent: 'border-t-blue-500' }
+        ]
+      }
+    };
+
+    function getGiroActivo() {
+      const clave = (currentBusiness?.giro_negocio || 'general').toLowerCase();
+      return GIROS_CONFIG[clave] || GIROS_CONFIG.general;
+    }
+
+    function aplicarIdentidadMarca(biz) {
+      if (!biz) return;
+      localStorage.setItem('et_comercio_offline', JSON.stringify(biz));
+      const giro = getGiroActivo();
+      const color = biz.color_tema || '#1d4ed8';
+      const logoSrc = biz.logo_url || 'icon-512.png';
+
+      document.documentElement.style.setProperty('--color-primario', color);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', color);
+
+      document.title = `${biz.nombre_negocio || 'E.T. SISTEMA'} | POS`;
+      const headerName = document.getElementById('header-business-name');
+      const headerLogo = document.getElementById('header-business-logo');
+      const headerLogoBox = document.getElementById('header-logo-box');
+      const pinName = document.getElementById('pin-business-name');
+      const pinLogo = document.getElementById('pin-business-logo');
+      const giroBadge = document.getElementById('header-giro-badge');
+
+      if (headerName) headerName.textContent = biz.nombre_negocio || 'Mi Negocio';
+      if (headerLogo) headerLogo.src = logoSrc;
+      if (headerLogoBox) headerLogoBox.style.backgroundColor = color;
+      if (pinName) pinName.textContent = biz.nombre_negocio || 'Mi Negocio';
+      if (pinLogo) pinLogo.src = logoSrc;
+      if (giroBadge) giroBadge.textContent = `${giro.icono} ${giro.etiqueta}`;
+
+      const posFoldersTitle = document.getElementById('pos-folders-title');
+      const navLabelInv = document.getElementById('nav-label-inventario');
+      const inputExtra = document.getElementById('prod-extra-info');
+      const checkServicio = document.getElementById('prod-es-servicio');
+
+      if (posFoldersTitle) posFoldersTitle.textContent = giro.tituloCarpetas;
+      if (navLabelInv) navLabelInv.textContent = giro.labelInventario;
+      if (inputExtra) inputExtra.placeholder = giro.placeholderExtra;
+      if (checkServicio && biz.giro_negocio === 'taller') checkServicio.checked = true;
+    }
+
+    // =========================================================
+    // BASE DE DATOS OFFLINE INDEXEDDB (TRABAJA SIN INTERNET)
+    // =========================================================
+    const OFFLINE_DB_NAME = 'ET_Sistema_Offline_v2';
+    const OFFLINE_DB_VERSION = 1;
+
+    function abrirIndexedDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(OFFLINE_DB_NAME, OFFLINE_DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('productos')) db.createObjectStore('productos', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('empleados')) db.createObjectStore('empleados', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('ventas')) db.createObjectStore('ventas', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('cola_sync')) db.createObjectStore('cola_sync', { keyPath: 'id_local', autoIncrement: true });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGuardarTodo(storeName, items) {
+      try {
+        const db = await abrirIndexedDB();
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        store.clear();
+        (items || []).forEach(it => { if (it && it.id !== undefined) store.put(it); });
+      } catch (e) { console.warn('IDB save error:', e); }
+    }
+
+    async function idbLeerTodo(storeName) {
+      try {
+        const db = await abrirIndexedDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      } catch (e) { return []; }
+    }
+
+    async function idbEncolarOperacion(tipo, payload) {
+      const db = await abrirIndexedDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('cola_sync', 'readwrite');
+        tx.objectStore('cola_sync').add({ tipo, payload, fecha: new Date().toISOString() });
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      await actualizarBadgeColaOffline();
+    }
+
+    async function actualizarBadgeColaOffline() {
+      const cola = await idbLeerTodo('cola_sync');
+      const badge = document.getElementById('badge-cola-offline');
+      if (!badge) return;
+      if (cola.length > 0) {
+        badge.textContent = `${cola.length} pendiente(s) por subir`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function actualizarEstadoConexionUI(online) {
+      const el = document.getElementById('estado-red');
+      if (!el) return;
+      if (online) {
+        el.textContent = '● Nube Conectada';
+        el.className = 'text-[11px] text-emerald-600 font-semibold';
+      } else {
+        el.textContent = '● Modo Offline (Guardando local)';
+        el.className = 'text-[11px] text-amber-600 font-bold';
+      }
+    }
+
+    async function sincronizarTodoConNube(mostrarAlerta = false) {
+      if (!navigator.onLine) {
+        if (mostrarAlerta) alert('Sigues sin conexión a internet. Tus datos están seguros en la memoria del dispositivo y se subirán en cuanto vuelva la señal.');
+        return;
+      }
+
+      const cola = await idbLeerTodo('cola_sync');
+      if (cola.length === 0) {
+        if (mostrarAlerta) alert('✅ Todo está al día y sincronizado con la nube.');
+        return;
+      }
+
+      let subidas = 0;
+      for (const op of cola) {
+        try {
+          if (op.tipo === 'VENTA') {
+            const { data: ventaInsertada, error: errVenta } = await sb.from('ventas').insert([op.payload.venta]).select();
+            if (errVenta) throw errVenta;
+            const ventaReal = ventaInsertada[0];
+
+            const detalles = op.payload.detalles.map(d => ({
+              ...d,
+              venta_id: ventaReal.id,
+              producto_id: String(d.producto_id || '').startsWith('OFF-') ? null : d.producto_id
+            }));
+            const { error: errDet } = await sb.from('detalle_ventas').insert(detalles);
+            if (errDet) throw errDet;
+
+            for (const item of op.payload.itemsStock) {
+              if (!item.esLibre && !item.es_servicio && item.id && !String(item.id).startsWith('OFF-')) {
+                const { data: prodActual } = await sb.from('productos').select('stock_actual').eq('id', item.id).single();
+                if (prodActual) {
+                  await sb.from('productos').update({
+                    stock_actual: Math.max(0, Number(prodActual.stock_actual || 0) - item.qty)
+                  }).eq('id', item.id);
+                }
+              }
+            }
+          } else if (op.tipo === 'NUEVO_PRODUCTO') {
+            const prodLimpio = { ...op.payload };
+            delete prodLimpio.id;
+            const { error } = await sb.from('productos').insert([prodLimpio]);
+            if (error) throw error;
+          } else if (op.tipo === 'EDITAR_PRODUCTO') {
+            const { error } = await sb.from('productos').update(op.payload.cambios).eq('id', op.payload.id);
+            if (error) throw error;
+          }
+
+          const db = await abrirIndexedDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction('cola_sync', 'readwrite');
+            tx.objectStore('cola_sync').delete(op.id_local);
+            tx.oncomplete = resolve;
+          });
+          subidas++;
+        } catch (err) {
+          console.warn('Error sincronizando operación:', op, err);
+        }
+      }
+
+      await actualizarBadgeColaOffline();
+      if (subidas > 0) {
+        await loadProducts();
+        await loadSales();
+        if (mostrarAlerta) alert(`✅ Se sincronizaron ${subidas} operación(es) guardadas sin internet.`);
+      }
+    }
+
+    window.addEventListener('online', () => {
+      actualizarEstadoConexionUI(true);
+      sincronizarTodoConNube(false);
+    });
+    window.addEventListener('offline', () => actualizarEstadoConexionUI(false));
+    setInterval(() => { if (navigator.onLine) sincronizarTodoConNube(false); }, 30000);
 
     const ET_DEPT_PHOTOS = {
       "todos": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=300&q=75",
       "limpieza": "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=300&q=75",
       "bebidas": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=300&q=75",
-      "bebidas y sodas": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=300&q=75",
       "abarrotes": "https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?auto=format&fit=crop&w=300&q=75",
       "lácteos": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=300&q=75",
-      "lacteos": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=300&q=75",
-      "hogar": "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=300&q=75",
-      "golosinas": "https://images.unsplash.com/photo-1582058091505-f87a2e55a40f?auto=format&fit=crop&w=300&q=75",
-      "snacks": "https://images.unsplash.com/photo-1621939514649-280e2ee25f60?auto=format&fit=crop&w=300&q=75",
-      "ice creams": "https://images.unsplash.com/photo-1501443762994-82bd5dace89a?auto=format&fit=crop&w=300&q=75",
-      "alcohol": "https://images.unsplash.com/photo-1535958636474-b021ee887b13?auto=format&fit=crop&w=300&q=75",
+      "farmacia": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=300&q=75",
+      "taller": "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=300&q=75",
       "general": "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=300&q=75"
     };
 
@@ -1379,28 +1676,18 @@
       if (ET_DEPT_PHOTOS[low]) return ET_DEPT_PHOTOS[low];
       if (low.includes('limpi') || low.includes('jabon')) return ET_DEPT_PHOTOS["limpieza"];
       if (low.includes('bebid') || low.includes('soda')) return ET_DEPT_PHOTOS["bebidas"];
-      if (low.includes('abarrot') || low.includes('groser')) return ET_DEPT_PHOTOS["abarrotes"];
+      if (low.includes('abarrot')) return ET_DEPT_PHOTOS["abarrotes"];
       if (low.includes('lact') || low.includes('láct')) return ET_DEPT_PHOTOS["lácteos"];
-      if (low.includes('hogar')) return ET_DEPT_PHOTOS["hogar"];
-      if (low.includes('golosin') || low.includes('dulce')) return ET_DEPT_PHOTOS["golosinas"];
-      if (low.includes('snack')) return ET_DEPT_PHOTOS["snacks"];
-      if (low.includes('ice') || low.includes('helad')) return ET_DEPT_PHOTOS["ice creams"];
-      if (low.includes('alcohol') || low.includes('cervez')) return ET_DEPT_PHOTOS["alcohol"];
+      if (low.includes('med') || low.includes('analg') || low.includes('antib') || low.includes('vitam') || low.includes('auxil')) return ET_DEPT_PHOTOS["farmacia"];
+      if (low.includes('taller') || low.includes('aceit') || low.includes('freno') || low.includes('motor') || low.includes('mano') || low.includes('servicio')) return ET_DEPT_PHOTOS["taller"];
       return ET_DEPT_PHOTOS["general"];
     }
 
-    // ==========================================
-    // SUSCRIPCIÓN GOOGLE PLAY STORE (30 DÍAS GRATIS + PAGO MENSUAL)
-    // ==========================================
     function verificarSuscripcionComercio(comercio) {
-      if (!comercio || !comercio.id) return;
-      if (comercio.plan_estado === 'exento') return;
-      if (comercio.fecha_vencimiento) {
-        const vence = new Date(comercio.fecha_vencimiento);
-        if (new Date() > vence) {
-          const modal = document.getElementById('modal-suscripcion-vencida');
-          if (modal) modal.style.display = 'flex';
-        }
+      if (!comercio || !comercio.id || comercio.plan_estado === 'exento') return;
+      if (comercio.fecha_vencimiento && new Date() > new Date(comercio.fecha_vencimiento)) {
+        const modal = document.getElementById('modal-suscripcion-vencida');
+        if (modal) modal.style.display = 'flex';
       }
     }
 
@@ -1413,179 +1700,93 @@
       try {
         const service = await window.getDigitalGoodsService('https://play.google.com/billing');
         const details = await service.getDetails([SKU_SUSCRIPCION]);
-        if (!details || details.length === 0) {
-          alert('Plan no disponible todavía en Google Play. Verifica el ID plan_mensual_pos en Play Console.');
-          return;
-        }
-        const request = new PaymentRequest([{
-          supportedMethods: 'https://play.google.com/billing',
-          data: { sku: SKU_SUSCRIPCION }
-        }]);
+        if (!details || details.length === 0) return alert('Plan no disponible todavía en Google Play.');
+        const request = new PaymentRequest([{ supportedMethods: 'https://play.google.com/billing', data: { sku: SKU_SUSCRIPCION } }]);
         const response = await request.show();
         const { purchaseToken } = response.details;
         await response.complete('success');
-
         const nuevaFecha = new Date();
         nuevaFecha.setDate(nuevaFecha.getDate() + 30);
-
-        await sb.from('comercios').update({
-          plan_estado: 'activo',
-          fecha_vencimiento: nuevaFecha.toISOString(),
-          google_play_token: purchaseToken
-        }).eq('id', comercioId);
-
+        await sb.from('comercios').update({ plan_estado: 'activo', fecha_vencimiento: nuevaFecha.toISOString(), google_play_token: purchaseToken }).eq('id', comercioId);
         document.getElementById('modal-suscripcion-vencida').style.display = 'none';
-        alert('¡Suscripción activada con éxito!');
         location.reload();
-      } catch (err) {
-        alert('No se completó la suscripción: ' + err.message);
-      }
+      } catch (err) { alert('No se completó la suscripción: ' + err.message); }
     }
 
-    // ==========================================
-    // PUENTE DE FACTURACIÓN SAT GUATEMALA (FEL)
-    // ==========================================
     async function procesarFacturaSatFel(ventaId, nitCliente, items, total) {
+      if (!navigator.onLine || String(ventaId).startsWith('OFF-')) return null;
       try {
         const { data, error } = await sb.functions.invoke('emitir-fel', {
-          body: {
-            ventaId,
-            nitCliente: nitCliente || 'CF',
-            nombreCliente: (!nitCliente || nitCliente === 'CF') ? 'Consumidor Final' : nitCliente,
-            items,
-            total
-          }
+          body: { ventaId, nitCliente: nitCliente || 'CF', nombreCliente: (!nitCliente || nitCliente === 'CF') ? 'Consumidor Final' : nitCliente, items, total }
         });
-
         if (!error && data && data.certificada) {
           await sb.from('ventas').update({
-            cliente_nit: nitCliente || 'CF',
-            fel_uuid: data.uuid,
-            fel_serie: data.serie,
-            fel_numero: data.numero,
-            fel_fecha_certificacion: new Date().toISOString()
+            cliente_nit: nitCliente || 'CF', fel_uuid: data.uuid, fel_serie: data.serie, fel_numero: data.numero, fel_fecha_certificacion: new Date().toISOString()
           }).eq('id', ventaId);
           return data;
         }
         return null;
-      } catch (e) {
-        console.warn('FEL en modo espera:', e);
-        return null;
-      }
+      } catch (e) { return null; }
     }
 
-    // ==========================================
-    // GRÁFICOS EJECUTIVOS (CHART.JS)
-    // ==========================================
     function renderizarGraficosDashboard(ventas, detalles) {
       const ctxVentas = document.getElementById('grafica-ventas-semana');
       if (ctxVentas && window.Chart) {
-        const diasLabels = [];
-        const diasMontos = [];
+        const diasLabels = [], diasMontos = [];
         for (let i = 6; i >= 0; i--) {
           const d = new Date();
           d.setDate(d.getDate() - i);
           const dStr = d.toLocaleDateString();
           diasLabels.push(d.toLocaleDateString('es-GT', { weekday: 'short', day: 'numeric' }));
-          const sumaDia = ventas
-            .filter(v => !v.anulada && new Date(v.fecha).toLocaleDateString() === dStr)
-            .reduce((acc, v) => acc + Number(v.total || 0), 0);
+          const sumaDia = ventas.filter(v => !v.anulada && new Date(v.fecha).toLocaleDateString() === dStr).reduce((acc, v) => acc + Number(v.total || 0), 0);
           diasMontos.push(Number(sumaDia.toFixed(2)));
         }
-
         if (window.chartVentasInstancia) window.chartVentasInstancia.destroy();
         window.chartVentasInstancia = new Chart(ctxVentas, {
           type: 'bar',
           data: {
             labels: diasLabels,
-            datasets: [{
-              label: `Ventas (${moneda})`,
-              data: diasMontos,
-              backgroundColor: '#1d4ed8',
-              hoverBackgroundColor: '#2563eb',
-              borderRadius: 8,
-              barThickness: 26
-            }]
+            datasets: [{ label: `Ventas (${moneda})`, data: diasMontos, backgroundColor: currentBusiness?.color_tema || '#1d4ed8', borderRadius: 8, barThickness: 26 }]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
-              x: { grid: { display: false } }
-            }
-          }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } }
         });
       }
 
       const ctxDeptos = document.getElementById('grafica-departamentos');
       if (ctxDeptos && window.Chart) {
         const catPorNombre = {};
-        products.forEach(p => {
-          catPorNombre[(p.nombre || '').toLowerCase()] = p.categoria || 'General';
-        });
-
+        products.forEach(p => { catPorNombre[(p.nombre || '').toLowerCase()] = p.categoria || 'General'; });
         const totalesCat = {};
         detalles.forEach(d => {
           const cat = catPorNombre[(d.nombre_producto || '').toLowerCase()] || 'General';
           totalesCat[cat] = (totalesCat[cat] || 0) + Number(d.subtotal || 0);
         });
-
         const labelsCat = Object.keys(totalesCat);
         const valoresCat = Object.values(totalesCat);
-
         if (window.chartDeptosInstancia) window.chartDeptosInstancia.destroy();
         window.chartDeptosInstancia = new Chart(ctxDeptos, {
           type: 'doughnut',
           data: {
             labels: labelsCat.length ? labelsCat : ['Sin ventas aún'],
-            datasets: [{
-              data: valoresCat.length ? valoresCat : [1],
-              backgroundColor: valoresCat.length
-                ? ['#1d4ed8', '#0ea5e9', '#16a34a', '#f59e0b', '#6366f1', '#ec4899']
-                : ['#e2e8f0'],
-              borderWidth: 2,
-              borderColor: '#ffffff'
-            }]
+            datasets: [{ data: valoresCat.length ? valoresCat : [1], backgroundColor: valoresCat.length ? ['#1d4ed8', '#0ea5e9', '#16a34a', '#f59e0b', '#6366f1', '#ec4899'] : ['#e2e8f0'], borderWidth: 2, borderColor: '#ffffff' }]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '65%',
-            plugins: {
-              legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 11, weight: '600' } } }
-            }
-          }
+          options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 11, weight: '600' } } } } }
         });
       }
     }
 
-    // ==========================================
-    // ASISTENTE IA EXCLUSIVO DE GERENTE
-    // ==========================================
+    // ASISTENTE IA
     function abrirAsistenteIA() {
-      if (activeEmployee?.rol !== 'gerente') {
-        alert('Acceso restringido: únicamente un usuario con rol GERENTE puede usar el Asistente IA.');
-        return;
-      }
+      if (activeEmployee?.rol !== 'gerente') return alert('Solo Gerentes.');
       const modal = document.getElementById('modal-asistente-ia');
       const sub = document.getElementById('ia-biz-subtitle');
-      if (sub && currentBusiness) {
-        sub.textContent = `Gerente: ${activeEmployee.nombre} · ${currentBusiness.nombre_negocio} (${moneda})`;
-      }
+      if (sub && currentBusiness) sub.textContent = `Gerente: ${activeEmployee.nombre} · ${currentBusiness.nombre_negocio} (${getGiroActivo().etiqueta})`;
       modal.classList.remove('hidden');
-      setTimeout(() => document.getElementById('input-pregunta-ia')?.focus(), 100);
     }
-
-    function cerrarAsistenteIA() {
-      document.getElementById('modal-asistente-ia').classList.add('hidden');
-    }
-
+    function cerrarAsistenteIA() { document.getElementById('modal-asistente-ia').classList.add('hidden'); }
     function seleccionarFacturaIA(input) {
       const file = input.files?.[0];
       if (!file) return;
-      pendingInvoiceMimeType = 'image/jpeg';
       document.getElementById('ia-invoice-filename').textContent = file.name;
       compressImageToBase64(file, 1280, (b64) => {
         pendingInvoiceBase64 = b64;
@@ -1593,33 +1794,19 @@
         document.getElementById('ia-invoice-preview-bar').classList.remove('hidden');
       });
     }
-
     function limpiarFacturaIA() {
       pendingInvoiceBase64 = null;
-      const fileInput = document.getElementById('ia-invoice-file');
-      if (fileInput) fileInput.value = '';
       document.getElementById('ia-invoice-preview-bar').classList.add('hidden');
     }
-
     function usarPreguntaRapida(texto) {
-      if (activeEmployee?.rol !== 'gerente') return;
       document.getElementById('input-pregunta-ia').value = texto;
       enviarPreguntaIA();
     }
-
-    function escaparHtml(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function formatearTextoInlineIA(texto) {
-      return escaparHtml(texto).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-    }
-
+    function escaparHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function formatearTextoInlineIA(texto) { return escaparHtml(texto).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
     function renderRespuestaMarkdownIA(texto) {
       const lineas = String(texto || '').split('\n');
-      let html = '';
-      let i = 0;
-
+      let html = '', i = 0;
       while (i < lineas.length) {
         const linea = lineas[i].trim();
         if (linea.startsWith('|') && i + 1 < lineas.length && /^\|[\s:|-]+\|$/.test(lineas[i + 1].trim())) {
@@ -1630,24 +1817,10 @@
             rows.push(lineas[i].trim().split('|').slice(1, -1).map(c => c.trim()));
             i++;
           }
-          html += `
-            <div class="overflow-x-auto my-2.5 border border-slate-300 rounded-xl bg-white shadow-sm">
-              <table class="w-full text-left text-xs border-collapse">
-                <thead class="bg-slate-800 text-white">
-                  <tr>${headers.map(h => `<th class="px-3 py-2 font-bold border-b border-slate-300">${formatearTextoInlineIA(h)}</th>`).join('')}</tr>
-                </thead>
-                <tbody class="divide-y divide-slate-200">
-                  ${rows.map((r, idx) => `<tr class="${idx % 2 === 1 ? 'bg-slate-50' : 'bg-white'}">${r.map(c => `<td class="px-3 py-2 text-slate-800">${formatearTextoInlineIA(c)}</td>`).join('')}</tr>`).join('')}
-                </tbody>
-              </table>
-            </div>
-          `;
+          html += `<div class="overflow-x-auto my-2.5 border border-slate-300 rounded-xl bg-white shadow-sm"><table class="w-full text-left text-xs border-collapse"><thead class="bg-slate-800 text-white"><tr>${headers.map(h => `<th class="px-3 py-2 font-bold">${formatearTextoInlineIA(h)}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-200">${rows.map(r => `<tr>${r.map(c => `<td class="px-3 py-2">${formatearTextoInlineIA(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
           continue;
         }
         if (linea === '') html += '<div class="h-1.5"></div>';
-        else if (linea.startsWith('### ')) html += `<h4 class="font-bold text-sm text-indigo-900 mt-2">${formatearTextoInlineIA(linea.slice(4))}</h4>`;
-        else if (linea.startsWith('## ')) html += `<h3 class="font-bold text-base text-slate-900 mt-2">${formatearTextoInlineIA(linea.slice(3))}</h3>`;
-        else if (linea.startsWith('- ') || linea.startsWith('* ')) html += `<div class="pl-3 flex gap-1.5 text-xs sm:text-sm"><span>•</span><span>${formatearTextoInlineIA(linea.slice(2))}</span></div>`;
         else html += `<p class="text-xs sm:text-sm">${formatearTextoInlineIA(linea)}</p>`;
         i++;
       }
@@ -1657,182 +1830,76 @@
     async function ejecutarAccionesIA(acciones) {
       if (!Array.isArray(acciones) || acciones.length === 0 || activeEmployee?.rol !== 'gerente') return 0;
       let ejecutadas = 0;
-
       for (const acc of acciones) {
         if (acc.tipo === 'ingresar_factura_bodega' && Array.isArray(acc.items)) {
-          let nuevos = 0, actualizados = 0;
           for (const item of acc.items) {
             const cant = Math.max(0, parseInt(item.cantidad_bodega, 10) || 0);
             if (cant <= 0) continue;
-            const existente = (item.id_existente && products.find(p => p.id === item.id_existente))
-              || products.find(p => p.nombre.trim().toLowerCase() === String(item.nombre || '').trim().toLowerCase());
+            const existente = products.find(p => p.nombre.trim().toLowerCase() === String(item.nombre || '').trim().toLowerCase());
             if (existente) {
-              const nuevaBodega = Number(existente.stock_bodega || 0) + cant;
-              await sb.from('productos').update({
-                stock_bodega: nuevaBodega,
-                ...(item.precio_venta ? { precio_venta: Number(item.precio_venta) } : {})
-              }).eq('id', existente.id);
-              actualizados++;
+              await sb.from('productos').update({ stock_bodega: Number(existente.stock_bodega || 0) + cant }).eq('id', existente.id);
             } else {
               await sb.from('productos').insert([{
-                comercio_id: currentBusiness.id,
-                codigo_barras: item.codigo_barras || null,
-                nombre: String(item.nombre || 'Producto Factura').trim(),
-                categoria: String(item.categoria || 'General').trim(),
-                precio_venta: Number(item.precio_venta || item.costo_unitario || 0),
-                stock_actual: 0,
-                stock_bodega: cant
+                comercio_id: currentBusiness.id, codigo_barras: item.codigo_barras || null, nombre: String(item.nombre || 'Producto').trim(),
+                categoria: String(item.categoria || 'General').trim(), precio_venta: Number(item.precio_venta || item.costo_unitario || 0),
+                stock_actual: 0, stock_bodega: cant
               }]);
-              nuevos++;
             }
           }
-          await logAudit('IA ingresó factura/invoice a bodega', `Proveedor: ${acc.proveedor || 'N/A'} · Factura: ${acc.numero_factura || 'N/A'} (${nuevos} nuevos, ${actualizados} sumados a bodega)`);
           ejecutadas++;
         } else if (acc.tipo === 'crear_producto') {
           const nombreProd = acc.es_simulacion && !String(acc.nombre).includes('[SIM]') ? `[SIM] ${acc.nombre}` : String(acc.nombre || 'Producto').trim();
           const { error } = await sb.from('productos').insert([{
-            comercio_id: currentBusiness.id,
-            codigo_barras: acc.codigo_barras || null,
-            nombre: nombreProd,
-            categoria: String(acc.categoria || 'General').trim(),
-            precio_venta: Number(acc.precio_venta || 0),
-            stock_actual: parseInt(acc.stock_actual, 10) || 0,
-            stock_bodega: parseInt(acc.stock_bodega, 10) || 0
+            comercio_id: currentBusiness.id, codigo_barras: acc.codigo_barras || null, nombre: nombreProd,
+            categoria: String(acc.categoria || 'General').trim(), precio_venta: Number(acc.precio_venta || 0),
+            stock_actual: parseInt(acc.stock_actual, 10) || 0, stock_bodega: parseInt(acc.stock_bodega, 10) || 0,
+            es_servicio: Boolean(acc.es_servicio)
           }]);
-          if (!error) {
-            await logAudit('IA creó producto', `${nombreProd} en ${acc.categoria || 'General'}`);
-            ejecutadas++;
-          }
-        } else if (acc.tipo === 'actualizar_producto' && acc.id && acc.cambios) {
-          const { error } = await sb.from('productos').update(acc.cambios).eq('id', acc.id).eq('comercio_id', currentBusiness.id);
-          if (!error) {
-            await logAudit('IA actualizó producto', `${acc.nombre || acc.id}: ${JSON.stringify(acc.cambios)}`);
-            ejecutadas++;
-          }
-        } else if (acc.tipo === 'surtir_bodega' && acc.id) {
-          const prod = products.find(p => p.id === acc.id);
-          const qty = parseInt(acc.cantidad, 10) || 0;
-          if (prod && qty > 0 && Number(prod.stock_bodega || 0) >= qty) {
-            await sb.from('productos').update({
-              stock_bodega: Number(prod.stock_bodega || 0) - qty,
-              stock_actual: Number(prod.stock_actual || 0) + qty
-            }).eq('id', prod.id);
-            await logAudit('IA surtió bodega a tienda', `${qty} uds de "${prod.nombre}"`);
-            ejecutadas++;
-          }
-        } else if (acc.tipo === 'simular_venta' && Array.isArray(acc.items)) {
-          const totalVenta = acc.items.reduce((s, it) => s + (Number(it.cantidad || 1) * Number(it.precio_unitario || 0)), 0);
-          const { data: vData, error: vErr } = await sb.from('ventas').insert([{
-            comercio_id: currentBusiness.id,
-            total: totalVenta,
-            descuento: Number(acc.descuento || 0),
-            tipo_orden: acc.tipo_orden || 'Para Llevar',
-            metodo_pago: acc.metodo_pago || 'Efectivo',
-            efectivo_recibido: totalVenta,
-            vuelto: 0,
-            empleado_nombre: `[SIM] ${activeEmployee.nombre}`
-          }]).select();
-          if (!vErr && vData?.[0]) {
-            const dets = acc.items.map(it => ({
-              venta_id: vData[0].id,
-              nombre_producto: `[SIM] ${it.nombre}`,
-              cantidad: Number(it.cantidad || 1),
-              precio_unitario: Number(it.precio_unitario || 0),
-              subtotal: Number(it.cantidad || 1) * Number(it.precio_unitario || 0)
-            }));
-            await sb.from('detalle_ventas').insert(dets);
-            ejecutadas++;
-          }
-        } else if (acc.tipo === 'eliminar_producto' && acc.id) {
-          const { error } = await sb.from('productos').delete().eq('id', acc.id).eq('comercio_id', currentBusiness.id);
           if (!error) ejecutadas++;
         } else if (acc.tipo === 'limpiar_simulacion') {
           await sb.from('productos').delete().eq('comercio_id', currentBusiness.id).ilike('nombre', '[SIM]%');
           await sb.from('ventas').delete().eq('comercio_id', currentBusiness.id).ilike('empleado_nombre', '[SIM]%');
-          await logAudit('IA limpió simulación', 'Se eliminaron productos y ventas [SIM]');
           ejecutadas++;
         }
       }
-
-      if (ejecutadas > 0) {
-        await loadProducts();
-        await loadSales();
-      }
+      if (ejecutadas > 0) { await loadProducts(); await loadSales(); }
       return ejecutadas;
     }
 
     async function enviarPreguntaIA() {
-      if (activeEmployee?.rol !== 'gerente') return;
+      if (!navigator.onLine) return alert('El Asistente IA requiere conexión a internet.');
       const input = document.getElementById('input-pregunta-ia');
       const cajaRespuesta = document.getElementById('respuesta-asistente-ia');
       const btn = document.getElementById('btn-enviar-ia');
       const pregunta = input.value.trim();
       const tieneFactura = Boolean(pendingInvoiceBase64);
       if (!pregunta && !tieneFactura) return;
-
       const imagenParaEnviar = pendingInvoiceBase64;
-      const mimeParaEnviar = pendingInvoiceMimeType;
       input.value = '';
       limpiarFacturaIA();
-      btn.disabled = true;
-      btn.textContent = '...';
-      cajaRespuesta.innerHTML = `<p class="text-indigo-700 font-semibold">${tieneFactura ? '📷 Leyendo factura/invoice e ingresando artículos a bodega...' : '✨ Procesando solicitud...'}</p>`;
-
+      btn.disabled = true; btn.textContent = '...';
+      cajaRespuesta.innerHTML = `<p class="text-indigo-700 font-semibold">✨ Procesando solicitud...</p>`;
       try {
-        const hoyStr = new Date().toLocaleDateString();
-        const ventasHoy = ventasCache.filter(v => new Date(v.fecha).toLocaleDateString() === hoyStr);
-
         const contextoNegocio = {
-          comercio: { nombre: currentBusiness.nombre_negocio, moneda, usuario_consultando: `${activeEmployee.nombre} (${activeEmployee.rol})`, es_gerente: true },
-          fecha_hora_consulta: new Date().toLocaleString(),
-          resumen_ventas_hoy: {
-            total_vendido: resumenHoyCache.totalHoy,
-            cantidad_tickets: resumenHoyCache.ticketsHoy,
-            cobrado_efectivo: resumenHoyCache.efectivoHoy,
-            cobrado_tarjeta_transferencia: resumenHoyCache.otrosHoy,
-            detalle_tickets_hoy: ventasHoy.slice(0, 50)
-          },
-          inventario_actual: products.map(p => ({ id: p.id, nombre: p.nombre, categoria: p.categoria || 'General', precio_venta: p.precio_venta, stock_tienda: p.stock_actual, stock_bodega: p.stock_bodega || 0 }))
+          comercio: { nombre: currentBusiness.nombre_negocio, giro: currentBusiness.giro_negocio || 'general', moneda, usuario_consultando: activeEmployee.nombre },
+          inventario_actual: products.map(p => ({ id: p.id, nombre: p.nombre, categoria: p.categoria, precio_venta: p.precio_venta, stock_tienda: p.stock_actual, stock_bodega: p.stock_bodega || 0, es_servicio: p.es_servicio || false }))
         };
-
         const { data, error } = await sb.functions.invoke('asistente-ia-', {
-          body: {
-            pregunta: pregunta || 'Analiza esta factura/invoice de proveedor, extrae todos los artículos, cantidades y precios e ingrésalos ordenados a bodega.',
-            contextoNegocio,
-            imagenBase64: imagenParaEnviar,
-            imagenMimeType: mimeParaEnviar
-          }
+          body: { pregunta: pregunta || 'Extrae artículos e ingrésalos a bodega.', contextoNegocio, imagenBase64: imagenParaEnviar, imagenMimeType: 'image/jpeg' }
         });
-
         if (error) throw error;
-        if (data?.error) throw new Error(data.error);
-
         const totalAcciones = await ejecutarAccionesIA(data?.acciones || []);
-        cajaRespuesta.innerHTML = renderRespuestaMarkdownIA(data?.respuesta || 'Listo.') +
-          (totalAcciones > 0 ? `<div class="mt-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3 py-2 text-xs font-bold">✅ Sistema actualizado automáticamente (${totalAcciones} operación(es)).</div>` : '');
-      } catch (err) {
-        cajaRespuesta.innerHTML = `<p class="text-rose-600 font-semibold">Error: ${escaparHtml(err.message || err)}</p>`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Enviar';
-      }
+        cajaRespuesta.innerHTML = renderRespuestaMarkdownIA(data?.respuesta || 'Listo.') + (totalAcciones > 0 ? `<div class="mt-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3 py-2 text-xs font-bold">✅ Sistema actualizado (${totalAcciones}).</div>` : '');
+      } catch (err) { cajaRespuesta.innerHTML = `<p class="text-rose-600 font-semibold">Error: ${escaparHtml(err.message || err)}</p>`; }
+      finally { btn.disabled = false; btn.textContent = 'Enviar'; }
     }
 
-    // ==========================================
-    // CONTROL DE ASISTENCIA / NÓMINA (PAYROLL)
-    // ==========================================
+    // ASISTENCIA / NÓMINA
     async function verificarAsistenciaActiva() {
-      if (!activeEmployee || !currentBusiness) return;
+      if (!activeEmployee || !currentBusiness || !navigator.onLine) return;
       try {
-        const { data, error } = await sb
-          .from('asistencia_empleados')
-          .select('*')
-          .eq('comercio_id', currentBusiness.id)
-          .eq('empleado_id', activeEmployee.id)
-          .eq('estado', 'activo')
-          .order('hora_entrada', { ascending: false })
-          .limit(1);
-        activeAttendance = (!error && data && data.length > 0) ? data[0] : null;
+        const { data } = await sb.from('asistencia_empleados').select('*').eq('comercio_id', currentBusiness.id).eq('empleado_id', activeEmployee.id).eq('estado', 'activo').order('hora_entrada', { ascending: false }).limit(1);
+        activeAttendance = (data && data.length > 0) ? data[0] : null;
       } catch (e) { activeAttendance = null; }
       actualizarBotonAsistenciaHeader();
     }
@@ -1858,202 +1925,69 @@
       const btnOut = document.getElementById('btn-clock-out');
       const tarifa = Number(activeEmployee.pago_hora || 0);
       document.getElementById('tc-emp-subtitle').textContent = `Empleado: ${activeEmployee.nombre} · Tarifa: ${moneda} ${tarifa.toFixed(2)}/hr`;
-
       if (activeAttendance) {
         const entrada = new Date(activeAttendance.hora_entrada);
-        const horasTranscurridas = Math.max(0, (Date.now() - entrada.getTime()) / 3600000);
-        const estimado = horasTranscurridas * tarifa;
-        box.innerHTML = `
-          <div class="text-xs font-bold text-emerald-700 uppercase">🟢 Turno Laboral Activo</div>
-          <div class="text-sm font-bold text-slate-900">Entrada: ${entrada.toLocaleString()}</div>
-          <div class="text-xs text-slate-600">Tiempo transcurrido: <strong>${horasTranscurridas.toFixed(2)} hrs</strong> · Acumulado: <strong>${moneda} ${estimado.toFixed(2)}</strong></div>
-        `;
-        btnIn.classList.add('hidden');
-        btnOut.classList.remove('hidden');
+        const horas = Math.max(0, (Date.now() - entrada.getTime()) / 3600000);
+        box.innerHTML = `<div class="text-xs font-bold text-emerald-700 uppercase">🟢 Turno Activo</div><div class="text-sm font-bold text-slate-900">Entrada: ${entrada.toLocaleString()}</div><div class="text-xs text-slate-600">${horas.toFixed(2)} hrs · ${moneda} ${(horas * tarifa).toFixed(2)}</div>`;
+        btnIn.classList.add('hidden'); btnOut.classList.remove('hidden');
       } else {
-        box.innerHTML = `
-          <div class="text-xs font-bold text-slate-500 uppercase">⚪ Sin Turno Iniciado</div>
-          <div class="text-sm text-slate-700">Presiona <strong>Marcar Entrada</strong> para comenzar a contar tus horas trabajadas.</div>
-        `;
-        btnIn.classList.remove('hidden');
-        btnOut.classList.add('hidden');
+        box.innerHTML = `<div class="text-xs font-bold text-slate-500 uppercase">⚪ Sin Turno Iniciado</div><div class="text-sm text-slate-700">Presiona <strong>Marcar Entrada</strong>.</div>`;
+        btnIn.classList.remove('hidden'); btnOut.classList.add('hidden');
       }
       document.getElementById('timeclock-modal').classList.remove('hidden');
     }
-
-    function cerrarModalAsistencia() {
-      document.getElementById('timeclock-modal').classList.add('hidden');
-    }
+    function cerrarModalAsistencia() { document.getElementById('timeclock-modal').classList.add('hidden'); }
 
     async function registrarEntradaEmpleado() {
-      if (!activeEmployee || !currentBusiness) return;
-      const tarifa = Number(activeEmployee.pago_hora || 0);
-      try {
-        const { data, error } = await sb.from('asistencia_empleados').insert([{
-          comercio_id: currentBusiness.id,
-          empleado_id: activeEmployee.id,
-          empleado_nombre: activeEmployee.nombre,
-          hora_entrada: new Date().toISOString(),
-          pago_hora_aplicado: tarifa,
-          estado: 'activo'
-        }]).select();
-        if (error) throw error;
-        activeAttendance = data[0];
-        await logAudit('Marcó entrada laboral', `${activeEmployee.nombre} inició jornada`);
-        actualizarBotonAsistenciaHeader();
-        cerrarModalAsistencia();
-        alert(`✅ Entrada registrada a las ${new Date().toLocaleTimeString()}`);
-      } catch (err) { alert('Error: ' + err.message); }
+      const { data, error } = await sb.from('asistencia_empleados').insert([{
+        comercio_id: currentBusiness.id, empleado_id: activeEmployee.id, empleado_nombre: activeEmployee.nombre,
+        hora_entrada: new Date().toISOString(), pago_hora_aplicado: Number(activeEmployee.pago_hora || 0), estado: 'activo'
+      }]).select();
+      if (error) return alert(error.message);
+      activeAttendance = data[0];
+      actualizarBotonAsistenciaHeader();
+      cerrarModalAsistencia();
     }
 
     async function registrarSalidaEmpleado() {
-      if (!activeAttendance || !activeEmployee) return;
       const entrada = new Date(activeAttendance.hora_entrada);
-      const salida = new Date();
-      const horas = Number(Math.max(0.01, (salida.getTime() - entrada.getTime()) / 3600000).toFixed(2));
-      const tarifa = Number(activeEmployee.pago_hora || activeAttendance.pago_hora_aplicado || 0);
-      const totalPagar = Number((horas * tarifa).toFixed(2));
-
-      try {
-        const { error } = await sb.from('asistencia_empleados').update({
-          hora_salida: salida.toISOString(),
-          horas_trabajadas: horas,
-          pago_hora_aplicado: tarifa,
-          total_pagar: totalPagar,
-          estado: 'completado'
-        }).eq('id', activeAttendance.id);
-        if (error) throw error;
-        await logAudit('Marcó salida laboral', `${activeEmployee.nombre} trabajó ${horas} hrs · Pago: ${moneda} ${totalPagar.toFixed(2)}`);
-        activeAttendance = null;
-        actualizarBotonAsistenciaHeader();
-        cerrarModalAsistencia();
-        alert(`🔴 Salida registrada.\nHoras: ${horas} hrs\nTotal: ${moneda} ${totalPagar.toFixed(2)}`);
-      } catch (err) { alert('Error: ' + err.message); }
+      const horas = Number(Math.max(0.01, (Date.now() - entrada.getTime()) / 3600000).toFixed(2));
+      const totalPagar = Number((horas * Number(activeEmployee.pago_hora || 0)).toFixed(2));
+      await sb.from('asistencia_empleados').update({ hora_salida: new Date().toISOString(), horas_trabajadas: horas, total_pagar: totalPagar, estado: 'completado' }).eq('id', activeAttendance.id);
+      activeAttendance = null;
+      actualizarBotonAsistenciaHeader();
+      cerrarModalAsistencia();
     }
 
     async function loadPayrollLogs() {
       const tbody = document.getElementById('payroll-table-body');
       const cardsBox = document.getElementById('payroll-summary-cards');
-      if (!tbody || !currentBusiness) return;
-
+      if (!tbody || !currentBusiness || !navigator.onLine) return;
       const fromVal = document.getElementById('payroll-date-from')?.value;
       const toVal = document.getElementById('payroll-date-to')?.value;
-      tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-400">Cargando nómina...</td></tr>';
-
-      try {
-        const { data, error } = await sb
-          .from('asistencia_empleados')
-          .select('*')
-          .eq('comercio_id', currentBusiness.id)
-          .order('hora_entrada', { ascending: false })
-          .limit(300);
-        if (error) throw error;
-
-        const filtrados = (data || []).filter(r => {
-          const dStr = new Date(r.hora_entrada).toISOString().split('T')[0];
-          if (fromVal && dStr < fromVal) return false;
-          if (toVal && dStr > toVal) return false;
-          return true;
-        });
-
-        const resumen = {};
-        employees.forEach(e => {
-          resumen[e.nombre] = { id: e.id, nombre: e.nombre, foto_url: e.foto_url, tarifaActual: Number(e.pago_hora || 0), horas: 0, totalPagar: 0, turnos: 0 };
-        });
-
-        filtrados.forEach(r => {
-          const nombre = r.empleado_nombre || 'Empleado';
-          if (!resumen[nombre]) resumen[nombre] = { id: r.empleado_id, nombre, foto_url: null, tarifaActual: Number(r.pago_hora_aplicado || 0), horas: 0, totalPagar: 0, turnos: 0 };
-          resumen[nombre].horas += Number(r.horas_trabajadas || 0);
-          resumen[nombre].totalPagar += Number(r.total_pagar || 0);
-          resumen[nombre].turnos += 1;
-        });
-
-        cardsBox.innerHTML = '';
-        let granTotalNomina = 0, granTotalHoras = 0;
-
-        Object.values(resumen).forEach(st => {
-          granTotalNomina += st.totalPagar;
-          granTotalHoras += st.horas;
-          const card = document.createElement('div');
-          card.className = 'kpi-card-pro indigo flex flex-col justify-between';
-          card.innerHTML = `
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div class="flex items-center gap-2 min-w-0">
-                ${getAvatarHtml(st, 'w-9 h-9')}
-                <div class="min-w-0">
-                  <div class="font-bold text-sm text-slate-900 truncate">${st.nombre}</div>
-                  <div class="text-[11px] text-indigo-700 font-semibold">Tarifa: ${moneda} ${st.tarifaActual.toFixed(2)} / hr</div>
-                </div>
-              </div>
-              ${st.id ? `<button type="button" onclick="editEmployeeHourlyRate('${st.id}', ${st.tarifaActual})" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2 py-1 rounded-lg shrink-0">✏️ Tarifa</button>` : ''}
-            </div>
-            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-xs">
-              <div>
-                <span class="text-slate-500 block">Horas Trabajadas:</span>
-                <span class="font-bold text-slate-900 text-sm">${st.horas.toFixed(2)} hrs</span>
-                <span class="text-[10px] text-slate-400 block">${st.turnos} turno(s)</span>
-              </div>
-              <div>
-                <span class="text-slate-500 block">Total Nómina:</span>
-                <span class="font-bold text-emerald-700 text-sm">${moneda} ${st.totalPagar.toFixed(2)}</span>
-              </div>
-            </div>
-          `;
-          cardsBox.appendChild(card);
-        });
-
-        tbody.innerHTML = '';
-        if (filtrados.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-400">No hay registros en estas fechas.</td></tr>';
-        } else {
-          filtrados.forEach(r => {
-            const activo = r.estado === 'activo';
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-              <td class="font-bold text-slate-900">${r.empleado_nombre}</td>
-              <td class="text-slate-600">${new Date(r.hora_entrada).toLocaleString()}</td>
-              <td class="text-slate-600">${r.hora_salida ? new Date(r.hora_salida).toLocaleString() : '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">En turno</span>'}</td>
-              <td class="font-bold">${activo ? '—' : `${Number(r.horas_trabajadas).toFixed(2)} hrs`}</td>
-              <td>${moneda} ${Number(r.pago_hora_aplicado).toFixed(2)}</td>
-              <td class="text-right font-bold text-emerald-700">${activo ? '—' : `${moneda} ${Number(r.total_pagar).toFixed(2)}`}</td>
-              <td class="text-right">${activo ? `<button onclick="cerrarTurnoForzado('${r.id}', '${r.hora_entrada}', ${r.pago_hora_aplicado}, '${r.empleado_nombre}')" class="text-rose-600 font-bold hover:underline">Cerrar salida</button>` : '✓'}</td>
-            `;
-            tbody.appendChild(tr);
-          });
-        }
-
-        payrollReportHtmlPrint = `
-          <div style="text-align:center; font-family: monospace;">
-            <strong>${currentBusiness.nombre_negocio}</strong><br/>REPORTE DE NÓMINA<br/>Del ${fromVal || 'Inicio'} al ${toVal || 'Hoy'}
-          </div><hr style="border-top: 1px dashed #000;"/>
-          ${Object.values(resumen).map(st => `<div style="font-family: monospace;"><strong>${st.nombre}</strong>: ${st.horas.toFixed(2)} hrs = <strong>${moneda} ${st.totalPagar.toFixed(2)}</strong></div>`).join('')}
-          <hr style="border-top: 1px dashed #000;"/><div style="font-family: monospace; font-size:14px;"><strong>TOTAL NÓMINA: ${moneda} ${granTotalNomina.toFixed(2)}</strong></div>
-        `;
-      } catch (err) { tbody.innerHTML = `<tr><td colspan="7" class="py-4 text-center text-rose-500">Error: ${err.message}</td></tr>`; }
+      const { data } = await sb.from('asistencia_empleados').select('*').eq('comercio_id', currentBusiness.id).order('hora_entrada', { ascending: false }).limit(200);
+      const filtrados = (data || []).filter(r => {
+        const dStr = new Date(r.hora_entrada).toISOString().split('T')[0];
+        return (!fromVal || dStr >= fromVal) && (!toVal || dStr <= toVal);
+      });
+      cardsBox.innerHTML = ''; tbody.innerHTML = '';
+      let totalNomina = 0;
+      filtrados.forEach(r => {
+        totalNomina += Number(r.total_pagar || 0);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="font-bold">${r.empleado_nombre}</td><td>${new Date(r.hora_entrada).toLocaleString()}</td><td>${r.hora_salida ? new Date(r.hora_salida).toLocaleString() : 'En turno'}</td><td>${Number(r.horas_trabajadas || 0).toFixed(2)} hrs</td><td>${moneda} ${Number(r.pago_hora_aplicado || 0).toFixed(2)}</td><td class="text-right font-bold text-emerald-700">${moneda} ${Number(r.total_pagar || 0).toFixed(2)}</td><td class="text-right">✓</td>`;
+        tbody.appendChild(tr);
+      });
+      payrollReportHtmlPrint = `<div style="text-align:center;font-family:monospace;"><strong>${currentBusiness.nombre_negocio}</strong><br/>NÓMINA TOTAL: ${moneda} ${totalNomina.toFixed(2)}</div>`;
     }
+    function imprimirReporteNomina() { if (payrollReportHtmlPrint) ejecutarImpresionSegura(payrollReportHtmlPrint); }
 
-    async function cerrarTurnoForzado(id, horaEntradaIso, tarifa, nombreEmp) {
-      if (activeEmployee?.rol !== 'gerente') return;
-      const horas = Number(Math.max(0.01, (Date.now() - new Date(horaEntradaIso).getTime()) / 3600000).toFixed(2));
-      const total = Number((horas * Number(tarifa || 0)).toFixed(2));
-      await sb.from('asistencia_empleados').update({ hora_salida: new Date().toISOString(), horas_trabajadas: horas, total_pagar: total, estado: 'completado' }).eq('id', id);
-      await logAudit('Cerró turno laboral', `${nombreEmp} (${horas} hrs)`);
-      await loadPayrollLogs();
-    }
-
-    function imprimirReporteNomina() {
-      if (payrollReportHtmlPrint) ejecutarImpresionSegura(payrollReportHtmlPrint);
-    }
-
-    // ==========================================
-    // CONTROL DE APERTURA Y ENTREGA DE CAJA
-    // ==========================================
+    // CONTROL DE CAJA
     async function verificarTurnoCajaEmpleado(autoAbrirSiNoTiene = false) {
-      if (!activeEmployee || !currentBusiness) return;
+      if (!activeEmployee || !currentBusiness || !navigator.onLine) return;
       try {
-        const { data, error } = await sb.from('turnos_caja').select('*').eq('comercio_id', currentBusiness.id).eq('empleado_nombre', activeEmployee.nombre).eq('estado', 'abierto').order('fecha_apertura', { ascending: false }).limit(1);
-        activeShift = (!error && data && data.length > 0) ? data[0] : null;
+        const { data } = await sb.from('turnos_caja').select('*').eq('comercio_id', currentBusiness.id).eq('empleado_nombre', activeEmployee.nombre).eq('estado', 'abierto').order('fecha_apertura', { ascending: false }).limit(1);
+        activeShift = (data && data.length > 0) ? data[0] : null;
       } catch (e) { activeShift = null; }
       actualizarBotonCajaHeader();
       if (!activeShift && autoAbrirSiNoTiene) abrirModalCaja();
@@ -2072,120 +2006,54 @@
     }
 
     function abrirModalCaja() {
-      if (!activeEmployee) return;
       const modal = document.getElementById('cash-drawer-modal');
       const openForm = document.getElementById('open-drawer-form');
       const closeBox = document.getElementById('close-drawer-box');
-
       if (!activeShift) {
         document.getElementById('cd-modal-title').textContent = `💵 Apertura de Caja: ${activeEmployee.nombre}`;
-        document.getElementById('lbl-open-drawer-amount').textContent = `Efectivo Inicial en Caja (${moneda}) *`;
-        document.getElementById('open-drawer-amount').value = '';
-        openForm.classList.remove('hidden');
-        closeBox.classList.add('hidden');
-        modal.classList.remove('hidden');
+        openForm.classList.remove('hidden'); closeBox.classList.add('hidden');
       } else {
         const apertura = Number(activeShift.monto_apertura || 0);
         const efecVentas = Number(activeShift.efectivo_ventas || 0);
-        const otrosVentas = Number(activeShift.otros_ventas || 0);
-        const esperado = apertura + efecVentas;
-        document.getElementById('cd-modal-title').textContent = `🧾 Arqueo y Entrega: ${activeEmployee.nombre}`;
+        document.getElementById('cd-modal-title').textContent = `🧾 Arqueo: ${activeEmployee.nombre}`;
         document.getElementById('cd-stat-open').textContent = `${moneda} ${apertura.toFixed(2)}`;
         document.getElementById('cd-stat-cash-sales').textContent = `${moneda} ${efecVentas.toFixed(2)}`;
-        document.getElementById('cd-stat-expected').textContent = `${moneda} ${esperado.toFixed(2)}`;
-        document.getElementById('cd-stat-card-sales').textContent = `${moneda} ${otrosVentas.toFixed(2)}`;
-        document.getElementById('close-drawer-counted').value = '';
-        openForm.classList.add('hidden');
-        closeBox.classList.remove('hidden');
-        modal.classList.remove('hidden');
+        document.getElementById('cd-stat-expected').textContent = `${moneda} ${(apertura + efecVentas).toFixed(2)}`;
+        openForm.classList.add('hidden'); closeBox.classList.remove('hidden');
       }
+      modal.classList.remove('hidden');
     }
-
     function cerrarModalCaja() { document.getElementById('cash-drawer-modal').classList.add('hidden'); }
 
     document.getElementById('open-drawer-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const monto = parseFloat(document.getElementById('open-drawer-amount').value);
-      if (isNaN(monto) || monto < 0) return alert('Monto inválido.');
-      const { data, error } = await sb.from('turnos_caja').insert([{
+      if (isNaN(monto) || monto < 0) return;
+      const { data } = await sb.from('turnos_caja').insert([{
         comercio_id: currentBusiness.id, empleado_id: activeEmployee.id, empleado_nombre: activeEmployee.nombre,
         monto_apertura: monto, efectivo_ventas: 0, otros_ventas: 0, efectivo_esperado: monto, estado: 'abierto'
       }]).select();
-      if (error) return alert(error.message);
-      activeShift = data[0];
-      await logAudit('Abrió caja', `${activeEmployee.nombre}: ${moneda} ${monto.toFixed(2)}`);
-      actualizarBotonCajaHeader();
-      cerrarModalCaja();
-    });
-
-    document.getElementById('close-drawer-counted').addEventListener('input', () => {
-      if (!activeShift) return;
-      const esperado = Number(activeShift.monto_apertura || 0) + Number(activeShift.efectivo_ventas || 0);
-      const contado = parseFloat(document.getElementById('close-drawer-counted').value);
-      const banner = document.getElementById('cd-diff-banner');
-      if (isNaN(contado)) return;
-      const diff = Number((contado - esperado).toFixed(2));
-      if (diff === 0) {
-        banner.className = 'p-3 rounded-xl border text-center text-xs font-bold bg-emerald-50 border-emerald-300 text-emerald-800';
-        banner.textContent = '✅ ¡CAJA CUADRADA EXACTA!';
-      } else if (diff > 0) {
-        banner.className = 'p-3 rounded-xl border text-center text-xs font-bold bg-sky-50 border-sky-300 text-sky-800';
-        banner.textContent = `➕ SOBRANTE: +${moneda} ${diff.toFixed(2)}`;
-      } else {
-        banner.className = 'p-3 rounded-xl border text-center text-xs font-bold bg-rose-50 border-rose-300 text-rose-800';
-        banner.textContent = `⚠️ FALTANTE: -${moneda} ${Math.abs(diff).toFixed(2)}`;
-      }
+      if (data?.[0]) activeShift = data[0];
+      actualizarBotonCajaHeader(); cerrarModalCaja();
     });
 
     document.getElementById('close-drawer-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!activeShift) return;
       const contado = parseFloat(document.getElementById('close-drawer-counted').value);
-      if (isNaN(contado) || contado < 0) return;
-      const notas = document.getElementById('close-drawer-notes').value.trim();
-      const apertura = Number(activeShift.monto_apertura || 0);
-      const efecVentas = Number(activeShift.efectivo_ventas || 0);
-      const esperado = apertura + efecVentas;
-      const diff = Number((contado - esperado).toFixed(2));
-      await sb.from('turnos_caja').update({ efectivo_esperado: esperado, efectivo_entregado: contado, diferencia: diff, notas: notas || null, estado: 'cerrado', fecha_cierre: new Date().toISOString() }).eq('id', activeShift.id);
-      await logAudit('Cerró caja', `${activeEmployee.nombre} entregó ${moneda} ${contado.toFixed(2)}`);
-      activeShift = null;
-      actualizarBotonCajaHeader();
-      cerrarModalCaja();
+      const esperado = Number(activeShift.monto_apertura || 0) + Number(activeShift.efectivo_ventas || 0);
+      await sb.from('turnos_caja').update({ efectivo_esperado: esperado, efectivo_entregado: contado, diferencia: contado - esperado, estado: 'cerrado', fecha_cierre: new Date().toISOString() }).eq('id', activeShift.id);
+      activeShift = null; actualizarBotonCajaHeader(); cerrarModalCaja();
     });
 
     async function loadShiftHistory() {
       const tbody = document.getElementById('shifts-table-body');
-      if (!tbody) return;
-      const { data } = await sb.from('turnos_caja').select('*').eq('comercio_id', currentBusiness.id).order('fecha_apertura', { ascending: false }).limit(100);
+      if (!tbody || !navigator.onLine) return;
+      const { data } = await sb.from('turnos_caja').select('*').eq('comercio_id', currentBusiness.id).order('fecha_apertura', { ascending: false }).limit(50);
       turnosCajaCache = data || [];
-      renderShift4Report();
-      tbody.innerHTML = '';
-      if (!data || data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-3 text-center text-slate-400">Sin turnos registrados.</td></tr>';
-        return;
-      }
-      data.forEach(t => {
-        const abierto = t.estado === 'abierto';
-        const esperado = abierto ? (Number(t.monto_apertura) + Number(t.efectivo_ventas)) : Number(t.efectivo_esperado);
-        const diff = Number(t.diferencia || 0);
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="font-bold text-slate-900">${t.empleado_nombre}</td>
-          <td class="uppercase font-semibold">${t.estado}</td>
-          <td>${moneda} ${Number(t.monto_apertura).toFixed(2)}</td>
-          <td class="text-emerald-600 font-semibold">+${moneda} ${Number(t.efectivo_ventas).toFixed(2)}</td>
-          <td class="font-bold">${moneda} ${esperado.toFixed(2)}</td>
-          <td class="font-bold text-blue-700">${abierto ? '—' : `${moneda} ${Number(t.efectivo_entregado).toFixed(2)}`}</td>
-          <td>${abierto ? 'En turno' : (diff === 0 ? '✓ Exacto' : `${diff > 0 ? '+' : ''}${moneda}${diff.toFixed(2)}`)}</td>
-        `;
-        tbody.appendChild(tr);
-      });
+      tbody.innerHTML = turnosCajaCache.map(t => `<tr><td class="font-bold">${t.empleado_nombre}</td><td>${t.estado}</td><td>${moneda} ${Number(t.monto_apertura).toFixed(2)}</td><td>+${moneda} ${Number(t.efectivo_ventas).toFixed(2)}</td><td>${moneda} ${Number(t.efectivo_esperado).toFixed(2)}</td><td>${t.efectivo_entregado ? moneda + ' ' + Number(t.efectivo_entregado).toFixed(2) : '—'}</td><td>${t.estado === 'abierto' ? 'Activo' : moneda + ' ' + Number(t.diferencia || 0).toFixed(2)}</td></tr>`).join('');
     }
 
-    // ==========================================
-    // REPORTE GENERAL ESTILO SHIFT4
-    // ==========================================
     function setShift4Today() {
       const todayStr = new Date().toISOString().split('T')[0];
       document.getElementById('s4-date-from').value = todayStr;
@@ -2198,78 +2066,46 @@
       if (!container || !currentBusiness) return;
       const fromVal = document.getElementById('s4-date-from')?.value || new Date().toISOString().split('T')[0];
       const toVal = document.getElementById('s4-date-to')?.value || fromVal;
-
       const ventasPeriodo = ventasCache.filter(v => {
         const dStr = new Date(v.fecha).toISOString().split('T')[0];
         return dStr >= fromVal && dStr <= toVal && !v.anulada;
       });
-
-      let totalBruto = 0, totalDescuentos = 0;
-      const porMetodo = {};
-      ventasPeriodo.forEach(v => {
-        const tot = Number(v.total || 0), desc = Number(v.descuento || 0);
-        totalBruto += (tot + desc);
-        totalDescuentos += desc;
-        const met = v.metodo_pago || 'Efectivo';
-        if (!porMetodo[met]) porMetodo[met] = { count: 0, monto: 0 };
-        porMetodo[met].count += 1;
-        porMetodo[met].monto += tot;
-      });
-      const totalNeto = Math.max(0, totalBruto - totalDescuentos);
-
-      container.innerHTML = `
-        <div class="kpi-card-pro">
-          <div class="font-bold text-slate-900 mb-2">Ventas Totales del Período</div>
-          <div class="flex justify-between py-1"><span>Ventas Brutas (${ventasPeriodo.length}):</span><span class="font-bold">${moneda} ${totalBruto.toFixed(2)}</span></div>
-          <div class="flex justify-between py-1"><span>Descuentos:</span><span>-${moneda} ${totalDescuentos.toFixed(2)}</span></div>
-          <div class="flex justify-between py-1 border-t border-slate-200 font-black text-blue-700"><span>Ventas Netas:</span><span>${moneda} ${totalNeto.toFixed(2)}</span></div>
-        </div>
-        <div class="kpi-card-pro verde">
-          <div class="font-bold text-slate-900 mb-2">Desglose por Método de Pago</div>
-          ${Object.entries(porMetodo).map(([k, v]) => `<div class="flex justify-between py-1"><span>${k} (${v.count}):</span><span class="font-bold">${moneda} ${v.monto.toFixed(2)}</span></div>`).join('') || '<div class="text-slate-400">Sin cobros</div>'}
-        </div>
-        <div class="kpi-card-pro amber">
-          <div class="font-bold text-slate-900 mb-2">Control de Caja</div>
-          <div class="flex justify-between py-1"><span>Efectivo Cobrado:</span><span class="font-bold">${moneda} ${(porMetodo['Efectivo']?.monto || 0).toFixed(2)}</span></div>
-          <div class="flex justify-between py-1"><span>Tarjetas / Transf.:</span><span class="font-bold">${moneda} ${(totalNeto - (porMetodo['Efectivo']?.monto || 0)).toFixed(2)}</span></div>
-        </div>
-      `;
-
-      shift4ReportHtmlPrint = `<div style="text-align:center; font-family: monospace;"><strong>${currentBusiness.nombre_negocio}</strong><br/>REPORTE GENERAL (${fromVal} a ${toVal})<br/>Ventas Netas: <strong>${moneda} ${totalNeto.toFixed(2)}</strong></div>`;
+      const totalNeto = ventasPeriodo.reduce((s, v) => s + Number(v.total || 0), 0);
+      container.innerHTML = `<div class="kpi-card-pro"><div class="font-bold text-slate-900 mb-1">Ventas Netas del Período</div><div class="text-2xl font-black text-blue-700">${moneda} ${totalNeto.toFixed(2)}</div><div class="text-slate-500">${ventasPeriodo.length} transacciones</div></div>`;
+      shift4ReportHtmlPrint = `<div style="text-align:center;font-family:monospace;"><strong>${currentBusiness.nombre_negocio}</strong><br/>REPORTE (${fromVal} a ${toVal})<br/>Total: ${moneda} ${totalNeto.toFixed(2)}</div>`;
     }
-
     function imprimirReporteShift4() { renderShift4Report(); ejecutarImpresionSegura(shift4ReportHtmlPrint); }
 
-    // ==========================================
     // SURTIR BODEGA Y COBRO RÁPIDO
-    // ==========================================
     function abrirModalSurtirBodega(prodId) {
-      if (activeEmployee?.rol !== 'gerente') return;
-      const prod = products.find(p => p.id === prodId);
-      if (!prod) return;
-      const bodegaActual = Number(prod.stock_bodega || 0);
-      if (bodegaActual <= 0) return alert('Sin stock en Bodega.');
+      const prod = products.find(p => String(p.id) === String(prodId));
+      if (!prod || Number(prod.stock_bodega || 0) <= 0) return alert('Sin stock en Bodega.');
       document.getElementById('tb-prod-id').value = prod.id;
       document.getElementById('tb-prod-name').textContent = prod.nombre;
       document.getElementById('tb-stock-tienda').textContent = prod.stock_actual;
-      document.getElementById('tb-stock-bodega').textContent = bodegaActual;
-      document.getElementById('tb-qty').max = bodegaActual;
-      document.getElementById('tb-qty').value = '';
+      document.getElementById('tb-stock-bodega').textContent = prod.stock_bodega;
+      document.getElementById('tb-qty').max = prod.stock_bodega;
       document.getElementById('transfer-bodega-modal').classList.remove('hidden');
     }
-
     function cerrarModalSurtirBodega() { document.getElementById('transfer-bodega-modal').classList.add('hidden'); }
 
     document.getElementById('transfer-bodega-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const prodId = document.getElementById('tb-prod-id').value;
       const qty = parseInt(document.getElementById('tb-qty').value, 10);
-      const prod = products.find(p => p.id === prodId);
+      const prod = products.find(p => String(p.id) === String(prodId));
       if (!prod || isNaN(qty) || qty <= 0 || qty > Number(prod.stock_bodega || 0)) return;
-      await sb.from('productos').update({ stock_bodega: Number(prod.stock_bodega) - qty, stock_actual: Number(prod.stock_actual) + qty }).eq('id', prod.id);
-      await logAudit('Surtió mercancía de Bodega', `${qty} uds de "${prod.nombre}"`);
+      const cambios = { stock_bodega: Number(prod.stock_bodega) - qty, stock_actual: Number(prod.stock_actual) + qty };
+      Object.assign(prod, cambios);
+      await idbGuardarTodo('productos', products);
+      if (navigator.onLine && !String(prod.id).startsWith('OFF-')) {
+        await sb.from('productos').update(cambios).eq('id', prod.id);
+      } else {
+        await idbEncolarOperacion('EDITAR_PRODUCTO', { id: prod.id, cambios });
+      }
       cerrarModalSurtirBodega();
-      await loadProducts();
+      renderInventoryTable();
+      renderPosProducts();
     });
 
     function abrirModalCobroRapido() {
@@ -2278,16 +2114,15 @@
       document.getElementById('custom-item-qty').value = '1';
       document.getElementById('custom-item-modal').classList.remove('hidden');
     }
-
     function cerrarModalCobroRapido() { document.getElementById('custom-item-modal').classList.add('hidden'); }
 
     document.getElementById('custom-item-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const nombre = document.getElementById('custom-item-name').value.trim() || 'Artículo Varios';
+      const nombre = document.getElementById('custom-item-name').value.trim() || 'Servicio / Artículo Varios';
       const precio = parseFloat(document.getElementById('custom-item-price').value);
       const cantidad = parseInt(document.getElementById('custom-item-qty').value, 10) || 1;
       if (isNaN(precio) || precio <= 0) return;
-      cart.push({ id: 'custom-' + Date.now(), nombre, precio_venta: precio, qty: cantidad, esLibre: true });
+      cart.push({ id: 'custom-' + Date.now(), nombre, precio_venta: precio, qty: cantidad, esLibre: true, es_servicio: true });
       renderCart();
       cerrarModalCobroRapido();
     });
@@ -2309,13 +2144,14 @@
 
     function getFolderMeta(catName) {
       const clean = (catName || 'General').trim();
-      const found = DEFAULT_FOLDERS.find(f => f.name.toLowerCase() === clean.toLowerCase());
-      return found || { name: clean, icon: '📁', badge: 'bg-blue-50 text-blue-700 border-blue-200', accent: 'border-t-blue-500' };
+      const base = getGiroActivo().carpetasBase;
+      const found = base.find(f => f.name.toLowerCase() === clean.toLowerCase());
+      return found || { name: clean, icon: getGiroActivo().icono, badge: 'bg-blue-50 text-blue-700 border-blue-200', accent: 'border-t-blue-500' };
     }
 
     function getAllFoldersList() {
       const map = new Map();
-      DEFAULT_FOLDERS.forEach(f => map.set(f.name.toLowerCase(), f.name));
+      getGiroActivo().carpetasBase.forEach(f => map.set(f.name.toLowerCase(), f.name));
       products.forEach(p => {
         const c = (p.categoria || 'General').trim();
         if (!map.has(c.toLowerCase())) map.set(c.toLowerCase(), c);
@@ -2349,8 +2185,8 @@
       allBtn.className = `et-folder-card ${isAll ? 'is-active' : 'text-slate-800'}`;
       allBtn.innerHTML = `
         <img src="${ET_DEPT_PHOTOS["todos"]}" alt="Todos" class="et-dept-thumb" />
-        <div class="font-bold text-xs leading-tight line-clamp-1">Todo el Súper</div>
-        <span class="mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${isAll ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'}">${products.length} arts</span>
+        <div class="font-bold text-xs leading-tight line-clamp-1">Ver Todo</div>
+        <span class="mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${isAll ? 'bg-black/25 text-white' : 'bg-slate-200 text-slate-700'}">${products.length} items</span>
       `;
       allBtn.onclick = () => selectPosFolder('ALL');
       container.appendChild(allBtn);
@@ -2364,7 +2200,7 @@
         btn.innerHTML = `
           <img src="${getDeptPhoto(folderName)}" alt="${folderName}" class="et-dept-thumb" />
           <div class="font-bold text-xs leading-tight line-clamp-1 capitalize">${folderName}</div>
-          <span class="mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${isSelected ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'}">${count} arts</span>
+          <span class="mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${isSelected ? 'bg-black/25 text-white' : 'bg-slate-200 text-slate-700'}">${count} items</span>
         `;
         btn.onclick = () => selectPosFolder(folderName);
         container.appendChild(btn);
@@ -2396,44 +2232,26 @@
       const hoyStr = new Date().toLocaleDateString();
       const ventasHoy = ventasCache.filter(v => v.empleado_nombre === activeEmployee.nombre && new Date(v.fecha).toLocaleDateString() === hoyStr);
       const totalHoy = ventasHoy.reduce((s, v) => s + Number(v.total || 0), 0);
-      body.innerHTML = `
-        <div class="kpi-card-pro">
-          <div class="text-xs font-bold text-slate-500 uppercase">Total Cobrado Hoy por ${activeEmployee.nombre}</div>
-          <div class="text-2xl font-black text-blue-600 mt-1">${moneda} ${totalHoy.toFixed(2)}</div>
-          <div class="text-xs text-slate-500">${ventasHoy.length} ticket(s) hoy</div>
-        </div>
-      `;
-      miReporteImpresionHtml = `<div style="text-align:center; font-family:monospace;"><strong>${currentBusiness.nombre_negocio}</strong><br/>CORTE DE ${activeEmployee.nombre}<br/>Total Hoy: <strong>${moneda} ${totalHoy.toFixed(2)}</strong></div>`;
+      body.innerHTML = `<div class="kpi-card-pro"><div class="text-xs font-bold text-slate-500 uppercase">Total Cobrado Hoy por ${activeEmployee.nombre}</div><div class="text-2xl font-black text-blue-600 mt-1">${moneda} ${totalHoy.toFixed(2)}</div><div class="text-xs text-slate-500">${ventasHoy.length} ticket(s) hoy</div></div>`;
+      miReporteImpresionHtml = `<div style="text-align:center;font-family:monospace;"><strong>${currentBusiness.nombre_negocio}</strong><br/>CORTE DE ${activeEmployee.nombre}<br/>Total Hoy: ${moneda} ${totalHoy.toFixed(2)}</div>`;
     }
-
     function cerrarMiReporte() { document.getElementById('employee-report-modal').classList.add('hidden'); }
     function imprimirMiReporteIndividual() { if (miReporteImpresionHtml) ejecutarImpresionSegura(miReporteImpresionHtml); }
 
     async function logAudit(accion, detalle) {
-      if (!currentBusiness) return;
+      if (!currentBusiness || !navigator.onLine) return;
       try {
         await sb.from('bitacora_acciones').insert([{
-          comercio_id: currentBusiness.id,
-          empleado_nombre: activeEmployee ? `${activeEmployee.nombre} (${activeEmployee.rol})` : 'Sistema',
-          accion, detalle
+          comercio_id: currentBusiness.id, empleado_nombre: activeEmployee ? `${activeEmployee.nombre} (${activeEmployee.rol})` : 'Sistema', accion, detalle
         }]);
       } catch (e) {}
     }
 
     async function loadAuditLogs() {
+      if (!navigator.onLine) return;
       const tbody = document.getElementById('audit-table-body');
       const { data } = await sb.from('bitacora_acciones').select('*').eq('comercio_id', currentBusiness.id).order('fecha', { ascending: false }).limit(100);
-      tbody.innerHTML = '';
-      (data || []).forEach(item => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="text-slate-500 text-xs">${new Date(item.fecha).toLocaleString()}</td>
-          <td class="font-semibold text-slate-900">${item.empleado_nombre}</td>
-          <td class="font-bold text-amber-700 text-xs">${item.accion}</td>
-          <td class="text-slate-600 text-xs">${item.detalle || ''}</td>
-        `;
-        tbody.appendChild(tr);
-      });
+      tbody.innerHTML = (data || []).map(item => `<tr><td class="text-slate-500 text-xs">${new Date(item.fecha).toLocaleString()}</td><td class="font-semibold">${item.empleado_nombre}</td><td class="font-bold text-amber-700 text-xs">${item.accion}</td><td class="text-slate-600 text-xs">${item.detalle || ''}</td></tr>`).join('');
     }
 
     function compressImageToBase64(file, maxSize, callback) {
@@ -2468,6 +2286,19 @@
       compressImageToBase64(file, 260, (b64) => { pendingProdPhotoBase64 = b64; });
     }
 
+    function previewBizLogoFile(input, labelId, isOnboarding) {
+      const file = input.files[0];
+      if (!file) return;
+      document.getElementById(labelId).textContent = '✅ ' + file.name;
+      compressImageToBase64(file, 240, (b64) => {
+        pendingBizLogoBase64 = b64;
+        if (!isOnboarding) {
+          const prev = document.getElementById('biz-logo-preview');
+          if (prev) prev.src = b64;
+        }
+      });
+    }
+
     function getAvatarHtml(emp, sizeClass = 'w-9 h-9') {
       if (emp?.foto_url) return `<img src="${emp.foto_url}" class="${sizeClass} rounded-full object-cover border border-blue-300 shrink-0" />`;
       return `<div class="${sizeClass} rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center font-bold text-blue-700 shrink-0">${(emp?.nombre || '?').charAt(0).toUpperCase()}</div>`;
@@ -2478,7 +2309,11 @@
       return `<div class="${sizeClass} rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-base shrink-0">${getFolderMeta(prod?.categoria).icon}</div>`;
     }
 
+    // INICIALIZACIÓN (CON RESPALDO OFFLINE AUTOMÁTICO)
     async function init() {
+      actualizarEstadoConexionUI(navigator.onLine);
+      await actualizarBadgeColaOffline();
+
       const now = new Date();
       const yyyy = now.getFullYear(), mm = String(now.getMonth() + 1).padStart(2, '0');
       const todayStr = now.toISOString().split('T')[0];
@@ -2488,11 +2323,33 @@
       if (document.getElementById('payroll-date-from')) document.getElementById('payroll-date-from').value = `${yyyy}-${mm}-01`;
       if (document.getElementById('payroll-date-to')) document.getElementById('payroll-date-to').value = todayStr;
 
+      // Si no hay internet al abrir la app, entrar directo con los datos locales respaldados
+      if (!navigator.onLine) {
+        const bizOffline = detectarNegocioGuardado();
+        if (bizOffline) {
+          currentBusiness = bizOffline;
+          moneda = currentBusiness.moneda || 'Q';
+          document.getElementById('auth-screen').classList.add('hidden');
+          await bootApp();
+          return;
+        }
+      }
+
       try {
         const { data: { session } } = await sb.auth.getSession();
         if (session) { currentUser = session.user; await checkBusinessOnboarding(); }
         else document.getElementById('auth-screen').classList.remove('hidden');
-      } catch (err) { document.getElementById('auth-screen').classList.remove('hidden'); }
+      } catch (err) {
+        const bizOffline = detectarNegocioGuardado();
+        if (bizOffline) {
+          currentBusiness = bizOffline;
+          moneda = currentBusiness.moneda || 'Q';
+          document.getElementById('auth-screen').classList.add('hidden');
+          await bootApp();
+        } else {
+          document.getElementById('auth-screen').classList.remove('hidden');
+        }
+      }
     }
 
     document.getElementById('auth-form').addEventListener('submit', async (e) => {
@@ -2519,7 +2376,10 @@
       document.getElementById('auth-msg').textContent = error ? error.message : 'Cuenta creada. Presiona Iniciar Sesión.';
     });
 
-    document.getElementById('btn-logout').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      if (navigator.onLine) await sb.auth.signOut();
+      location.reload();
+    });
 
     async function checkBusinessOnboarding() {
       const { data } = await sb.from('comercios').select('*').eq('user_id', currentUser.id).limit(1);
@@ -2543,6 +2403,10 @@
       const { data: bizData, error: bizError } = await sb.from('comercios').insert([{
         user_id: currentUser.id,
         nombre_negocio: document.getElementById('onb-biz-name').value.trim(),
+        giro_negocio: document.getElementById('onb-biz-giro').value,
+        color_tema: document.getElementById('onb-biz-color').value || '#1d4ed8',
+        logo_url: pendingBizLogoBase64 || null,
+        permitir_servicios: document.getElementById('onb-biz-giro').value === 'taller',
         moneda: document.getElementById('onb-currency').value.trim() || 'Q',
         nit: document.getElementById('onb-biz-nit').value.trim() || 'CF',
         direccion: document.getElementById('onb-biz-address').value.trim(),
@@ -2553,6 +2417,7 @@
       if (bizError) { alert(bizError.message); btn.disabled = false; return; }
       currentBusiness = bizData[0];
       moneda = currentBusiness.moneda || 'Q';
+      pendingBizLogoBase64 = null;
 
       const { data: empData } = await sb.from('empleados').insert([{
         comercio_id: currentBusiness.id,
@@ -2568,24 +2433,36 @@
     });
 
     async function bootApp() {
-      document.getElementById('header-business-name').textContent = currentBusiness.nombre_negocio;
-      document.getElementById('pin-business-name').textContent = currentBusiness.nombre_negocio;
+      aplicarIdentidadMarca(currentBusiness);
       document.getElementById('biz-name').value = currentBusiness.nombre_negocio || '';
+      document.getElementById('biz-giro').value = currentBusiness.giro_negocio || 'general';
+      document.getElementById('biz-color-tema').value = currentBusiness.color_tema || '#1d4ed8';
+      document.getElementById('biz-logo-url').value = currentBusiness.logo_url || '';
+      if (currentBusiness.logo_url) document.getElementById('biz-logo-preview').src = currentBusiness.logo_url;
       document.getElementById('biz-currency').value = currentBusiness.moneda || 'Q';
       document.getElementById('biz-nit').value = currentBusiness.nit || '';
       document.getElementById('biz-address').value = currentBusiness.direccion || '';
       document.getElementById('biz-phone').value = currentBusiness.telefono || '';
       document.getElementById('lbl-received').textContent = `Recibido (${moneda})`;
-      try { await loadEmployees(); } catch (e) {}
-      try { await loadProducts(); } catch (e) {}
-      try { await loadSales(); } catch (e) {}
+
+      await loadEmployees();
+      await loadProducts();
+      await loadSales();
+      if (navigator.onLine) sincronizarTodoConNube(false);
       document.getElementById('app-screen').classList.remove('hidden');
       lockScreen();
     }
 
     async function loadEmployees() {
-      const { data } = await sb.from('empleados').select('*').eq('comercio_id', currentBusiness.id).eq('activo', true).order('created_at');
-      employees = data || [];
+      if (navigator.onLine) {
+        const { data } = await sb.from('empleados').select('*').eq('comercio_id', currentBusiness.id).eq('activo', true).order('created_at');
+        if (data) {
+          employees = data;
+          await idbGuardarTodo('empleados', employees);
+        }
+      } else {
+        employees = await idbLeerTodo('empleados');
+      }
       renderEmployeesTable();
       document.getElementById('dash-emp-count').textContent = employees.length;
     }
@@ -2628,8 +2505,10 @@
       const isManager = emp.rol === 'gerente';
       document.querySelectorAll('.manager-only').forEach(el => el.classList.toggle('hidden', !isManager));
       switchTab('pos');
-      await verificarAsistenciaActiva();
-      await verificarTurnoCajaEmpleado(true);
+      if (navigator.onLine) {
+        await verificarAsistenciaActiva();
+        await verificarTurnoCajaEmpleado(true);
+      }
     }
 
     function openChangePin() { if (activeEmployee) document.getElementById('change-pin-modal').classList.remove('hidden'); }
@@ -2661,52 +2540,18 @@
       await loadEmployees();
     });
 
-    async function editEmployeeHourlyRate(empId, currentRate) {
-      if (activeEmployee?.rol !== 'gerente') return;
-      const val = prompt(`Nueva tarifa por hora (${moneda}):`, Number(currentRate || 0).toFixed(2));
-      if (val === null) return;
-      const newRate = parseFloat(val);
-      if (isNaN(newRate) || newRate < 0) return;
-      await sb.from('empleados').update({ pago_hora: newRate }).eq('id', empId);
-      await loadEmployees();
-      await loadPayrollLogs();
-    }
-
-    function changeEmployeePhoto(empId) {
-      if (activeEmployee?.rol !== 'gerente') return;
-      const input = document.createElement('input');
-      input.type = 'file'; input.accept = 'image/*';
-      input.onchange = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        compressImageToBase64(file, 140, async (b64) => {
-          await sb.from('empleados').update({ foto_url: b64 }).eq('id', empId);
-          await loadEmployees();
-        });
-      };
-      input.click();
-    }
-
     function renderEmployeesTable() {
       const tbody = document.getElementById('employees-table-body');
-      tbody.innerHTML = '';
-      employees.forEach(emp => {
-        const tarifa = Number(emp.pago_hora || 0);
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
+      tbody.innerHTML = employees.map(emp => `
+        <tr>
           <td>${getAvatarHtml(emp, 'w-10 h-10')}</td>
           <td class="font-semibold text-slate-900">${emp.nombre}</td>
           <td class="uppercase text-xs font-bold">${emp.rol}</td>
-          <td class="font-bold text-indigo-700">${moneda} ${tarifa.toFixed(2)} / hr</td>
+          <td class="font-bold text-indigo-700">${moneda} ${Number(emp.pago_hora || 0).toFixed(2)} / hr</td>
           <td class="text-slate-400">••••</td>
-          <td class="text-right space-x-2">
-            <button onclick="editEmployeeHourlyRate('${emp.id}', ${tarifa})" class="text-indigo-700 font-semibold hover:underline text-xs">Tarifa</button>
-            <button onclick="changeEmployeePhoto('${emp.id}')" class="text-blue-600 font-semibold hover:underline text-xs">Foto</button>
-            <button onclick="deleteEmployee('${emp.id}')" class="text-rose-600 font-semibold hover:underline text-xs">Eliminar</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
+          <td class="text-right"><button onclick="deleteEmployee('${emp.id}')" class="text-rose-600 font-semibold hover:underline text-xs">Eliminar</button></td>
+        </tr>
+      `).join('');
     }
 
     async function deleteEmployee(id) {
@@ -2733,59 +2578,104 @@
       if (tabName === 'auditoria') loadAuditLogs();
     }
 
+    // GUARDAR MARCA BLANCA (NOMBRE, GIRO, LOGO, COLOR Y SAT)
     document.getElementById('business-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (activeEmployee?.rol !== 'gerente') return;
+      const urlLogo = document.getElementById('biz-logo-url').value.trim();
+      const giroSel = document.getElementById('biz-giro').value;
       const updates = {
         nombre_negocio: document.getElementById('biz-name').value.trim(),
+        giro_negocio: giroSel,
+        color_tema: document.getElementById('biz-color-tema').value || '#1d4ed8',
+        logo_url: pendingBizLogoBase64 || urlLogo || currentBusiness.logo_url || null,
+        permitir_servicios: giroSel === 'taller',
         moneda: document.getElementById('biz-currency').value.trim() || 'Q',
         nit: document.getElementById('biz-nit').value.trim() || 'CF',
         direccion: document.getElementById('biz-address').value.trim(),
         telefono: document.getElementById('biz-phone').value.trim()
       };
-      await sb.from('comercios').update(updates).eq('id', currentBusiness.id);
+      if (navigator.onLine) {
+        await sb.from('comercios').update(updates).eq('id', currentBusiness.id);
+      }
       currentBusiness = { ...currentBusiness, ...updates };
       moneda = currentBusiness.moneda || 'Q';
-      document.getElementById('header-business-name').textContent = currentBusiness.nombre_negocio;
-      alert('Datos guardados.');
+      pendingBizLogoBase64 = null;
+      aplicarIdentidadMarca(currentBusiness);
+      renderPosFoldersBar();
+      renderPosProducts();
+      alert('Identidad de marca y datos guardados.');
     });
 
+    // CARGAR PRODUCTOS (NUBE CON FALLBACK AUTOMÁTICO A INDEXEDDB OFFLINE)
     async function loadProducts() {
-      const { data } = await sb.from('productos').select('*').eq('comercio_id', currentBusiness.id).order('nombre');
-      products = data || [];
+      if (navigator.onLine) {
+        try {
+          const { data, error } = await sb.from('productos').select('*').eq('comercio_id', currentBusiness.id).order('nombre');
+          if (!error && data) {
+            products = data;
+            await idbGuardarTodo('productos', products);
+          } else {
+            products = await idbLeerTodo('productos');
+          }
+        } catch (e) {
+          products = await idbLeerTodo('productos');
+        }
+      } else {
+        products = await idbLeerTodo('productos');
+      }
+
       renderPosFoldersBar();
       renderPosProducts();
       renderInventoryTable();
       document.getElementById('dash-products-count').textContent = products.length;
-      const bajos = products.filter(p => Number(p.stock_actual) <= 5);
+      const bajos = products.filter(p => !p.es_servicio && Number(p.stock_actual) <= 5);
       document.getElementById('dash-low-stock').textContent = `${bajos.length} con stock bajo (≤5)`;
       const lowList = document.getElementById('dash-low-stock-list');
       lowList.innerHTML = bajos.length === 0 ? '<p class="text-xs text-slate-400">Todo el inventario tiene buen nivel.</p>'
-        : bajos.map(p => `<div class="flex justify-between items-center text-xs bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl"><span class="font-semibold text-slate-800">${p.nombre} (Bod: ${p.stock_bodega || 0})</span><span class="font-bold text-rose-600">Tienda: ${p.stock_actual}</span></div>`).join('');
+        : bajos.map(p => `<div class="flex justify-between items-center text-xs bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl"><span class="font-semibold text-slate-800">${p.nombre} (Bod: ${p.stock_bodega || 0})</span><span class="font-bold text-rose-600">Mostrador: ${p.stock_actual}</span></div>`).join('');
     }
 
+    // CREAR PRODUCTO / SERVICIO (FUNCIONA ONLINE Y OFFLINE)
     document.getElementById('product-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (activeEmployee?.rol !== 'gerente') return;
       const urlInput = document.getElementById('prod-image-url').value.trim();
+      const esServicio = document.getElementById('prod-es-servicio').checked;
+      const detalleExtra = document.getElementById('prod-extra-info').value.trim();
+
       const nuevo = {
         comercio_id: currentBusiness.id,
         codigo_barras: document.getElementById('prod-code').value.trim() || null,
         nombre: document.getElementById('prod-name').value.trim(),
         categoria: document.getElementById('prod-category').value.trim() || 'General',
         precio_venta: parseFloat(document.getElementById('prod-price').value),
-        stock_actual: parseInt(document.getElementById('prod-stock').value, 10),
-        stock_bodega: parseInt(document.getElementById('prod-stock-bodega').value, 10) || 0,
+        stock_actual: esServicio ? 9999 : (parseInt(document.getElementById('prod-stock').value, 10) || 0),
+        stock_bodega: esServicio ? 0 : (parseInt(document.getElementById('prod-stock-bodega').value, 10) || 0),
+        es_servicio: esServicio,
+        datos_extra: detalleExtra ? { nota: detalleExtra } : {},
         imagen_url: pendingProdPhotoBase64 || urlInput || null
       };
-      await sb.from('productos').insert([nuevo]);
+
+      if (navigator.onLine) {
+        const { error } = await sb.from('productos').insert([nuevo]);
+        if (error) return alert('Error: ' + error.message);
+      } else {
+        const localItem = { ...nuevo, id: 'OFF-' + Date.now() };
+        products.push(localItem);
+        await idbGuardarTodo('productos', products);
+        await idbEncolarOperacion('NUEVO_PRODUCTO', nuevo);
+        alert('Guardado en modo offline. Se subirá a la nube al volver el internet.');
+      }
+
       document.getElementById('product-form').reset();
+      document.getElementById('prod-photo-label').textContent = '📷 Subir Foto desde dispositivo';
       pendingProdPhotoBase64 = null;
       await loadProducts();
     });
 
     function changeProductPhoto(prodId) {
-      if (activeEmployee?.rol !== 'gerente') return;
+      if (activeEmployee?.rol !== 'gerente' || !navigator.onLine) return;
       const input = document.createElement('input');
       input.type = 'file'; input.accept = 'image/*';
       input.onchange = (e) => {
@@ -2801,22 +2691,31 @@
 
     async function editProductQuick(id, currentPrice, currentStock, currentBodega = 0) {
       if (activeEmployee?.rol !== 'gerente') return;
-      const prod = products.find(p => p.id === id);
+      const prod = products.find(p => String(p.id) === String(id));
       const newCat = prompt('Carpeta:', prod?.categoria || 'General');
       if (newCat === null) return;
       const newPrice = prompt(`Precio (${moneda}):`, currentPrice);
       if (newPrice === null) return;
-      const newStock = prompt('Stock TIENDA:', currentStock);
+      const newStock = prompt('Stock MOSTRADOR:', currentStock);
       if (newStock === null) return;
       const newBodega = prompt('Stock BODEGA:', currentBodega);
       if (newBodega === null) return;
-      await sb.from('productos').update({ categoria: newCat.trim() || 'General', precio_venta: parseFloat(newPrice), stock_actual: parseInt(newStock, 10), stock_bodega: parseInt(newBodega, 10) || 0 }).eq('id', id);
+
+      const cambios = { categoria: newCat.trim() || 'General', precio_venta: parseFloat(newPrice), stock_actual: parseInt(newStock, 10), stock_bodega: parseInt(newBodega, 10) || 0 };
+      if (prod) Object.assign(prod, cambios);
+      await idbGuardarTodo('productos', products);
+
+      if (navigator.onLine && !String(id).startsWith('OFF-')) {
+        await sb.from('productos').update(cambios).eq('id', id);
+      } else {
+        await idbEncolarOperacion('EDITAR_PRODUCTO', { id, cambios });
+      }
       await loadProducts();
     }
 
     async function deleteProduct(id) {
-      if (activeEmployee?.rol !== 'gerente') return;
-      if (!confirm('¿Eliminar este producto?')) return;
+      if (activeEmployee?.rol !== 'gerente' || !navigator.onLine) return;
+      if (!confirm('¿Eliminar este artículo?')) return;
       await sb.from('productos').delete().eq('id', id);
       await loadProducts();
     }
@@ -2828,16 +2727,17 @@
       products.filter(p => filterFolder === 'ALL' || (p.categoria || 'General').trim().toLowerCase() === filterFolder.toLowerCase()).forEach(p => {
         const meta = getFolderMeta(p.categoria);
         const bodega = Number(p.stock_bodega || 0);
+        const notaExtra = p.datos_extra?.nota ? `<div class="text-[11px] text-slate-500">${escaparHtml(p.datos_extra.nota)}</div>` : '';
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>${getProductThumbHtml(p, 'w-11 h-11')}</td>
-          <td class="font-semibold text-slate-900">${p.nombre}</td>
+          <td><div class="font-semibold text-slate-900">${p.nombre} ${p.es_servicio ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">SERVICIO</span>' : ''}</div>${notaExtra}</td>
           <td><span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${meta.badge}">${meta.icon} ${p.categoria || 'General'}</span></td>
           <td class="text-blue-600 font-bold">${moneda} ${Number(p.precio_venta).toFixed(2)}</td>
-          <td class="text-center font-bold text-slate-900">${p.stock_actual}</td>
-          <td class="text-center"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold">${bodega}</span></td>
+          <td class="text-center font-bold text-slate-900">${p.es_servicio ? '∞' : p.stock_actual}</td>
+          <td class="text-center"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold">${p.es_servicio ? '—' : bodega}</span></td>
           <td class="text-right space-x-2">
-            <button onclick="abrirModalSurtirBodega('${p.id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2 py-1 rounded-lg font-bold text-xs">📦 Surtir</button>
+            ${!p.es_servicio ? `<button onclick="abrirModalSurtirBodega('${p.id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2 py-1 rounded-lg font-bold text-xs">📦 Surtir</button>` : ''}
             <button onclick="changeProductPhoto('${p.id}')" class="text-blue-600 font-semibold hover:underline text-xs">Foto</button>
             <button onclick="editProductQuick('${p.id}', ${p.precio_venta}, ${p.stock_actual}, ${bodega})" class="text-amber-600 font-semibold hover:underline text-xs">Editar</button>
             <button onclick="deleteProduct('${p.id}')" class="text-rose-600 font-semibold hover:underline text-xs">Eliminar</button>
@@ -2851,7 +2751,11 @@
 
     function renderPosProducts() {
       const q = document.getElementById('pos-search').value.toLowerCase();
-      const filtered = products.filter(p => p.nombre.toLowerCase().includes(q) || (p.codigo_barras && p.codigo_barras.toLowerCase().includes(q)));
+      const filtered = products.filter(p =>
+        p.nombre.toLowerCase().includes(q) ||
+        (p.codigo_barras && p.codigo_barras.toLowerCase().includes(q)) ||
+        (p.datos_extra?.nota && p.datos_extra.nota.toLowerCase().includes(q))
+      );
 
       if (posViewMode === 'columns') {
         const colsContainer = document.getElementById('pos-columns-container');
@@ -2869,7 +2773,7 @@
             const itemBtn = document.createElement('button');
             itemBtn.type = 'button';
             itemBtn.className = 'w-full flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 text-left transition gap-2';
-            itemBtn.innerHTML = `<div class="flex items-center gap-2 min-w-0">${getProductThumbHtml(p, 'w-9 h-9')}<div class="min-w-0"><div class="font-semibold text-xs text-slate-900 truncate">${p.nombre}</div><div class="text-[11px] text-slate-500">Tienda: ${p.stock_actual}</div></div></div><span class="font-bold text-xs text-blue-600 shrink-0">${moneda} ${Number(p.precio_venta).toFixed(2)}</span>`;
+            itemBtn.innerHTML = `<div class="flex items-center gap-2 min-w-0">${getProductThumbHtml(p, 'w-9 h-9')}<div class="min-w-0"><div class="font-semibold text-xs text-slate-900 truncate">${p.nombre}</div><div class="text-[11px] text-slate-500">${p.es_servicio ? 'Servicio' : 'Stock: ' + p.stock_actual}</div></div></div><span class="font-bold text-xs text-blue-600 shrink-0">${moneda} ${Number(p.precio_venta).toFixed(2)}</span>`;
             itemBtn.onclick = () => addToCart(p);
             listDiv.appendChild(itemBtn);
           });
@@ -2895,10 +2799,11 @@
               : `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${meta.badge}">${meta.icon} ${p.categoria || 'General'}</span>`
             }
             <div class="font-bold text-slate-900 mt-1 leading-snug text-sm line-clamp-2">${p.nombre}</div>
+            ${p.datos_extra?.nota ? `<div class="text-[10px] text-slate-500 truncate mt-0.5">${escaparHtml(p.datos_extra.nota)}</div>` : ''}
           </div>
           <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
             <span class="text-blue-600 font-bold text-sm">${moneda} ${Number(p.precio_venta).toFixed(2)}</span>
-            <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-lg bg-slate-100 text-slate-600">Stock: ${p.stock_actual}</span>
+            <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-lg bg-slate-100 text-slate-600">${p.es_servicio ? 'Servicio' : 'Stock: ' + p.stock_actual}</span>
           </div>
         `;
         card.onclick = () => addToCart(p);
@@ -2907,19 +2812,19 @@
     }
 
     function addToCart(prod) {
-      const existing = cart.find(i => i.id === prod.id);
+      const existing = cart.find(i => String(i.id) === String(prod.id));
       if (existing) existing.qty += 1;
       else cart.push({ ...prod, qty: 1, esLibre: false });
       renderCart();
     }
 
     async function updateCartQty(id, delta) {
-      const item = cart.find(i => i.id === id);
+      const item = cart.find(i => String(i.id) === String(id));
       if (!item) return;
       item.qty += delta;
       if (item.qty <= 0) {
         await logAudit('Quitó producto del ticket', item.nombre);
-        cart = cart.filter(i => i.id !== id);
+        cart = cart.filter(i => String(i.id) !== String(id));
       }
       renderCart();
     }
@@ -2940,7 +2845,7 @@
     function renderCart() {
       const container = document.getElementById('cart-items');
       if (cart.length === 0) {
-        container.innerHTML = '<p class="text-slate-400 text-sm text-center py-6">Agrega productos para cobrar</p>';
+        container.innerHTML = '<p class="text-slate-400 text-sm text-center py-6">Agrega artículos o servicios para cobrar</p>';
         document.getElementById('cart-total').textContent = `${moneda} 0.00`;
         calculateChange();
         return;
@@ -2972,6 +2877,7 @@
       document.getElementById('pos-change').textContent = `${moneda} ${Math.max(0, cash - total).toFixed(2)}`;
     }
 
+    // PROCESAR COBRO (ONLINE Y MODO OFFLINE CON DESCUENTO DE INVENTARIO LOCAL)
     async function procesarCobro() {
       if (cart.length === 0) return alert('El carrito está vacío.');
       const btn = document.getElementById('btn-cobrar');
@@ -2980,39 +2886,76 @@
       try {
         const { descuento, total } = getCartTotals();
         const metodo = document.getElementById('pos-payment-method').value;
-        const tipoOrden = document.getElementById('pos-order-type')?.value || 'Para Llevar';
+        const tipoOrden = document.getElementById('pos-order-type')?.value || 'Mostrador';
         const nitCliente = (document.getElementById('input-nit-cliente')?.value || 'CF').trim().toUpperCase() || 'CF';
         const recibido = parseFloat(document.getElementById('pos-cash-received').value) || total;
         const vuelto = Math.max(0, recibido - total);
 
-        const { data: ventaData, error } = await sb.from('ventas').insert([{
+        const datosVenta = {
           comercio_id: currentBusiness.id,
           total, descuento, tipo_orden: tipoOrden, metodo_pago: metodo,
           efectivo_recibido: recibido, vuelto,
           cliente_nit: nitCliente,
           empleado_nombre: activeEmployee ? activeEmployee.nombre : 'General'
-        }]).select();
+        };
 
-        if (error) return alert('Error: ' + error.message);
-        const venta = ventaData[0];
-
-        const detalles = cart.map(item => ({
-          venta_id: venta.id, producto_id: item.esLibre ? null : item.id,
-          nombre_producto: item.nombre, cantidad: item.qty,
-          precio_unitario: Number(item.precio_venta), subtotal: item.qty * Number(item.precio_venta)
+        const detallesBase = cart.map(item => ({
+          producto_id: (item.esLibre || String(item.id).startsWith('OFF-')) ? null : item.id,
+          nombre_producto: item.nombre,
+          cantidad: item.qty,
+          precio_unitario: Number(item.precio_venta),
+          subtotal: item.qty * Number(item.precio_venta)
         }));
-        await sb.from('detalle_ventas').insert(detalles);
 
-        for (const item of cart) {
-          if (!item.esLibre && item.id) {
-            await sb.from('productos').update({ stock_actual: Math.max(0, item.stock_actual - item.qty) }).eq('id', item.id);
+        let venta = null;
+        let felRes = null;
+        let guardadaOffline = false;
+
+        if (navigator.onLine) {
+          try {
+            const { data: ventaData, error } = await sb.from('ventas').insert([datosVenta]).select();
+            if (error) throw error;
+            venta = ventaData[0];
+
+            const detallesConVenta = detallesBase.map(d => ({ ...d, venta_id: venta.id }));
+            await sb.from('detalle_ventas').insert(detallesConVenta);
+
+            for (const item of cart) {
+              if (!item.esLibre && !item.es_servicio && item.id && !String(item.id).startsWith('OFF-')) {
+                await sb.from('productos').update({ stock_actual: Math.max(0, item.stock_actual - item.qty) }).eq('id', item.id);
+              }
+            }
+            felRes = await procesarFacturaSatFel(venta.id, nitCliente, detallesConVenta, total);
+          } catch (errNube) {
+            console.warn('Error en nube, guardando venta offline:', errNube);
+            guardadaOffline = true;
           }
+        } else {
+          guardadaOffline = true;
         }
 
-        // Certificación automática SAT FEL si las llaves están activadas
-        const felRes = await procesarFacturaSatFel(venta.id, nitCliente, detalles, total);
+        if (guardadaOffline) {
+          venta = { ...datosVenta, id: 'OFF-' + Date.now(), fecha: new Date().toISOString() };
+          await idbEncolarOperacion('VENTA', {
+            venta: datosVenta,
+            detalles: detallesBase,
+            itemsStock: cart.map(i => ({ id: i.id, qty: i.qty, esLibre: i.esLibre, es_servicio: i.es_servicio }))
+          });
 
-        if (activeShift) {
+          // Descontar inventario local inmediatamente
+          cart.forEach(item => {
+            if (!item.esLibre && !item.es_servicio) {
+              const pLocal = products.find(p => String(p.id) === String(item.id));
+              if (pLocal) pLocal.stock_actual = Math.max(0, Number(pLocal.stock_actual || 0) - item.qty);
+            }
+          });
+          await idbGuardarTodo('productos', products);
+
+          ventasCache.unshift(venta);
+          await idbGuardarTodo('ventas', ventasCache);
+        }
+
+        if (activeShift && navigator.onLine) {
           const nuevaEfec = Number(activeShift.efectivo_ventas || 0) + (metodo === 'Efectivo' ? total : 0);
           const nuevaOtros = Number(activeShift.otros_ventas || 0) + (metodo !== 'Efectivo' ? total : 0);
           const { data: updatedShift } = await sb.from('turnos_caja').update({
@@ -3021,7 +2964,7 @@
           if (updatedShift?.[0]) activeShift = updatedShift[0];
         }
 
-        ultimoTicket = { venta, items: [...cart], descuento, total, recibido, vuelto, metodo, tipoOrden, nitCliente, felRes, fecha: new Date().toLocaleString() };
+        ultimoTicket = { venta, items: [...cart], descuento, total, recibido, vuelto, metodo, tipoOrden, nitCliente, felRes, offline: guardadaOffline, fecha: new Date().toLocaleString() };
         ticketActualMostrar = ultimoTicket;
 
         cart = [];
@@ -3047,8 +2990,8 @@
           <span class="text-xs font-normal normal-case text-slate-600">NIT Emisor: ${currentBusiness.nit || 'CF'}<br/>${currentBusiness.direccion || ''}</span>
         </div>
         <div class="text-xs text-slate-600 mb-2 border-b border-dashed border-slate-300 pb-2">
-          Ticket #${datos.venta.numero_ticket || datos.venta.id?.substring(0, 8)}<br/>
-          NIT Cliente: <strong>${datos.nitCliente || datos.venta.cliente_nit || 'CF'}</strong><br/>
+          Ticket #${datos.venta.numero_ticket || datos.venta.id?.substring(0, 8)} ${datos.offline ? '(OFFLINE)' : ''}<br/>
+          NIT / ID Cliente: <strong>${datos.nitCliente || datos.venta.cliente_nit || 'CF'}</strong><br/>
           Fecha: ${datos.fecha} · Pago: ${datos.metodo}
           ${datos.felRes?.uuid ? `<br/><strong>FEL DTE:</strong> ${datos.felRes.serie}-${datos.felRes.numero}<br/><strong>Autorización:</strong> ${datos.felRes.uuid}` : ''}
         </div>
@@ -3070,6 +3013,7 @@
     function imprimirTicketFisico() { if (ticketActualMostrar) ejecutarImpresionSegura(document.getElementById('ticket-preview-content').innerHTML); }
 
     async function reimprimirTicketDesdeHistorial(ventaId) {
+      if (!navigator.onLine) return alert('La reimpresión de tickets antiguos requiere conexión a internet.');
       const { data: venta } = await sb.from('ventas').select('*').eq('id', ventaId).single();
       if (!venta) return;
       const { data: detalles } = await sb.from('detalle_ventas').select('*').eq('venta_id', ventaId);
@@ -3086,7 +3030,7 @@
       const telefono = prompt('Número de WhatsApp:');
       if (!telefono) return;
       const itemsStr = ticketActualMostrar.items.map(i => `* ${i.qty}x ${i.nombre}: ${moneda} ${(i.qty * Number(i.precio_venta)).toFixed(2)}`).join('\n');
-      const msg = `*${currentBusiness.nombre_negocio}*\nNIT: ${ticketActualMostrar.nitCliente || 'CF'}\n${itemsStr}\n*TOTAL: ${moneda} ${ticketActualMostrar.total.toFixed(2)}*`;
+      const msg = `*${currentBusiness.nombre_negocio}*\nNIT/ID: ${ticketActualMostrar.nitCliente || 'CF'}\n${itemsStr}\n*TOTAL: ${moneda} ${ticketActualMostrar.total.toFixed(2)}*`;
       const num = telefono.replace(/\D/g, '');
       window.open(`https://wa.me/${num.startsWith('502') ? num : '502' + num}?text=${encodeURIComponent(msg)}`, '_blank');
     }
@@ -3127,15 +3071,13 @@
 
     function imprimirReporteMensual() {
       calcularReporteMensual();
-      ejecutarImpresionSegura(`<div style="text-align:center;font-family:monospace;"><strong>${currentBusiness.nombre_negocio}</strong><br/>REPORTE MENSUAL ${resumenMesCache.mesLabel}<br/>Total: <strong>${moneda} ${resumenMesCache.totalMes.toFixed(2)}</strong></div>`);
+      ejecutarImpresionSegura(`<div style="text-align:center;font-family:monospace;"><strong>${currentBusiness.nombre_negocio}</strong><br/>REPORTE MENSUAL ${resumenMesCache.mesLabel}<br/>Total: ${moneda} ${resumenMesCache.totalMes.toFixed(2)}</div>`);
     }
 
     function renderSalesRows(ventasFiltradas) {
       const tbody = document.getElementById('sales-table-body');
-      tbody.innerHTML = '';
-      ventasFiltradas.forEach(v => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
+      tbody.innerHTML = ventasFiltradas.map(v => `
+        <tr>
           <td class="font-bold text-slate-900">#${v.numero_ticket || v.id?.substring(0, 8)}</td>
           <td class="text-slate-500 text-xs">${new Date(v.fecha).toLocaleString()}</td>
           <td class="text-xs font-bold">${v.cliente_nit || 'CF'}</td>
@@ -3143,9 +3085,8 @@
           <td>${v.metodo_pago}</td>
           <td class="text-right font-bold text-blue-600">${moneda} ${Number(v.total).toFixed(2)}</td>
           <td class="text-right"><button onclick="reimprimirTicketDesdeHistorial('${v.id}')" class="text-blue-700 font-semibold hover:underline text-xs">👁️ Ver</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
+        </tr>
+      `).join('');
     }
 
     function filtrarHistorialPorEmpleado() {
@@ -3155,8 +3096,20 @@
     }
 
     async function loadSales() {
-      const { data: salesData } = await sb.from('ventas').select('*').eq('comercio_id', currentBusiness.id).order('fecha', { ascending: false }).limit(500);
-      ventasCache = salesData || [];
+      if (navigator.onLine) {
+        try {
+          const { data: salesData } = await sb.from('ventas').select('*').eq('comercio_id', currentBusiness.id).order('fecha', { ascending: false }).limit(500);
+          if (salesData) {
+            ventasCache = salesData;
+            await idbGuardarTodo('ventas', ventasCache);
+          }
+        } catch (e) {
+          ventasCache = await idbLeerTodo('ventas');
+        }
+      } else {
+        ventasCache = await idbLeerTodo('ventas');
+      }
+
       const hoyStr = new Date().toLocaleDateString();
       let totalHoy = 0, ticketsHoy = 0, efectivoHoy = 0, otrosHoy = 0;
 
@@ -3175,11 +3128,13 @@
       calcularReporteMensual();
       filtrarHistorialPorEmpleado();
 
-      const ventaIds = ventasCache.slice(0, 200).map(v => v.id);
       let detalles = [];
-      if (ventaIds.length > 0) {
-        const { data: detData } = await sb.from('detalle_ventas').select('venta_id, producto_id, nombre_producto, cantidad, subtotal').in('venta_id', ventaIds);
-        detalles = detData || [];
+      if (navigator.onLine) {
+        const ventaIds = ventasCache.slice(0, 200).map(v => v.id).filter(id => !String(id).startsWith('OFF-'));
+        if (ventaIds.length > 0) {
+          const { data: detData } = await sb.from('detalle_ventas').select('venta_id, producto_id, nombre_producto, cantidad, subtotal').in('venta_id', ventaIds);
+          detalles = detData || [];
+        }
       }
       detallesCache = detalles;
       renderShift4Report();
@@ -3190,7 +3145,7 @@
   </script>
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
+      navigator.serviceWorker.register('./sw.js');
     }
   </script>
 </body>
