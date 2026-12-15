@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -642,7 +643,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 id="header-business-name" class="font-bold text-slate-900 leading-tight text-sm sm:text-base">Cargando...</h1>
-            <span id="header-giro-badge" class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold uppercase">General</span>
+            <span id="header-giro-badge" class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold uppercase">Tienda</span>
           </div>
           <div class="flex items-center gap-2">
             <span id="estado-red" class="text-[11px] text-emerald-600 font-semibold">● Nube Conectada</span>
@@ -1359,15 +1360,21 @@
       supermercado: {
         etiqueta: 'Supermercado',
         icono: '🛒',
-        tituloCarpetas: 'Pasillos y Departamentos',
+        tituloCarpetas: 'Departamentos / Carpetas de Tienda',
         labelInventario: 'Inventario y Bodega',
         placeholderExtra: 'Pasillo / Presentación / Caja',
         carpetasBase: [
           { name: 'Bebidas y Sodas', icon: '🥤', badge: 'bg-sky-50 text-sky-700 border-sky-200', accent: 'border-t-sky-500' },
-          { name: 'Abarrotes', icon: '🥫', badge: 'bg-amber-50 text-amber-700 border-amber-200', accent: 'border-t-amber-500' },
-          { name: 'Golosinas y Snacks', icon: '🍬', badge: 'bg-pink-50 text-pink-700 border-pink-200', accent: 'border-t-pink-500' },
-          { name: 'Lácteos y Fríos', icon: '🥛', badge: 'bg-blue-50 text-blue-700 border-blue-200', accent: 'border-t-blue-500' },
+          { name: 'Golosinas y Dulces', icon: '🍬', badge: 'bg-pink-50 text-pink-700 border-pink-200', accent: 'border-t-pink-500' },
+          { name: 'Snacks y Botanas', icon: '🍿', badge: 'bg-amber-50 text-amber-700 border-amber-200', accent: 'border-t-amber-500' },
+          { name: 'Abarrotes / Despensa', icon: '🥫', badge: 'bg-orange-50 text-orange-700 border-orange-200', accent: 'border-t-orange-500' },
+          { name: 'Lácteos y Quesos', icon: '🥛', badge: 'bg-blue-50 text-blue-700 border-blue-200', accent: 'border-t-blue-500' },
+          { name: 'Panadería', icon: '🥖', badge: 'bg-yellow-50 text-yellow-800 border-yellow-200', accent: 'border-t-yellow-500' },
+          { name: 'Carnes y Embutidos', icon: '🥩', badge: 'bg-rose-50 text-rose-700 border-rose-200', accent: 'border-t-rose-500' },
           { name: 'Limpieza y Hogar', icon: '🧼', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', accent: 'border-t-emerald-500' },
+          { name: 'Cuidado Personal', icon: '🧴', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', accent: 'border-t-indigo-500' },
+          { name: 'Enlatados', icon: '🥫', badge: 'bg-teal-50 text-teal-700 border-teal-200', accent: 'border-t-teal-500' },
+          { name: 'Helados y Postres', icon: '🍨', badge: 'bg-purple-50 text-purple-700 border-purple-200', accent: 'border-t-purple-500' },
           { name: 'General', icon: '📦', badge: 'bg-slate-100 text-slate-700 border-slate-300', accent: 'border-t-blue-500' }
         ]
       },
@@ -1389,10 +1396,11 @@
       taller: {
         etiqueta: 'Taller / Servicios',
         icono: '🔧',
-        tituloCarpetas: 'Repuestos y Servicios',
+        tituloCarpetas: 'Repuestos y Servicios de Taller',
         labelInventario: 'Repuestos, Servicios y Bodega',
         placeholderExtra: 'Marca / Modelo / Placa / Medida',
         carpetasBase: [
+          { name: 'Servicios', icon: '🛠️', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', accent: 'border-t-indigo-500' },
           { name: 'Mano de Obra / Servicios', icon: '🔧', badge: 'bg-amber-50 text-amber-800 border-amber-300', accent: 'border-t-amber-500' },
           { name: 'Aceites y Lubricantes', icon: '🛢️', badge: 'bg-orange-50 text-orange-700 border-orange-200', accent: 'border-t-orange-500' },
           { name: 'Frenos y Suspensión', icon: '🛞', badge: 'bg-slate-100 text-slate-800 border-slate-300', accent: 'border-t-slate-600' },
@@ -1416,24 +1424,40 @@
         ]
       },
       general: {
-        etiqueta: 'Multiusos',
-        icono: '📦',
+        etiqueta: 'Tienda General',
+        icono: '🛒',
         tituloCarpetas: 'Departamentos / Carpetas',
         labelInventario: 'Inventario y Bodega',
         placeholderExtra: 'Detalle adicional / Referencia',
         carpetasBase: [
           { name: 'Bebidas y Sodas', icon: '🥤', badge: 'bg-sky-50 text-sky-700 border-sky-200', accent: 'border-t-sky-500' },
-          { name: 'Golosinas', icon: '🍬', badge: 'bg-pink-50 text-pink-700 border-pink-200', accent: 'border-t-pink-500' },
-          { name: 'Snacks', icon: '🍿', badge: 'bg-amber-50 text-amber-700 border-amber-200', accent: 'border-t-amber-500' },
-          { name: 'Servicios', icon: '🛠️', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', accent: 'border-t-indigo-500' },
+          { name: 'Golosinas y Dulces', icon: '🍬', badge: 'bg-pink-50 text-pink-700 border-pink-200', accent: 'border-t-pink-500' },
+          { name: 'Snacks y Botanas', icon: '🍿', badge: 'bg-amber-50 text-amber-700 border-amber-200', accent: 'border-t-amber-500' },
+          { name: 'Abarrotes / Despensa', icon: '🥫', badge: 'bg-orange-50 text-orange-700 border-orange-200', accent: 'border-t-orange-500' },
+          { name: 'Lácteos y Quesos', icon: '🥛', badge: 'bg-blue-50 text-blue-700 border-blue-200', accent: 'border-t-blue-500' },
+          { name: 'Limpieza y Hogar', icon: '🧼', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', accent: 'border-t-emerald-500' },
           { name: 'General', icon: '📦', badge: 'bg-slate-100 text-slate-700 border-slate-300', accent: 'border-t-blue-500' }
         ]
       }
     };
 
+    function normalizarClaveGiro(raw) {
+      const val = String(raw || '').trim().toLowerCase();
+      if (val.includes('taller') || val.includes('mecan') || val.includes('mecán')) return 'taller';
+      if (val.includes('farmac') || val.includes('salud')) return 'farmacia';
+      if (val.includes('super') || val.includes('abarrot')) return 'supermercado';
+      if (val.includes('tienda') || val.includes('boutique') || val.includes('ropa')) return 'tienda';
+      if (GIROS_CONFIG[val]) return val;
+      return 'supermercado';
+    }
+
     function getGiroActivo() {
-      const clave = (currentBusiness?.giro_negocio || 'general').toLowerCase();
-      return GIROS_CONFIG[clave] || GIROS_CONFIG.general;
+      const clave = normalizarClaveGiro(currentBusiness?.giro_negocio);
+      return GIROS_CONFIG[clave] || GIROS_CONFIG.supermercado;
+    }
+
+    function esModoTallerActivo() {
+      return normalizarClaveGiro(currentBusiness?.giro_negocio) === 'taller';
     }
 
     function aplicarIdentidadMarca(biz) {
@@ -1469,7 +1493,7 @@
       if (posFoldersTitle) posFoldersTitle.textContent = giro.tituloCarpetas;
       if (navLabelInv) navLabelInv.textContent = giro.labelInventario;
       if (inputExtra) inputExtra.placeholder = giro.placeholderExtra;
-      if (checkServicio && biz.giro_negocio === 'taller') checkServicio.checked = true;
+      if (checkServicio) checkServicio.checked = esModoTallerActivo();
     }
 
     async function actualizarTodoDesdeNube(mostrarAlerta = false) {
@@ -1481,25 +1505,62 @@
     }
 
     const ET_DEPT_PHOTOS = {
-      "todos": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=300&q=75",
-      "limpieza": "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=300&q=75",
-      "bebidas": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=300&q=75",
-      "abarrotes": "https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?auto=format&fit=crop&w=300&q=75",
-      "lácteos": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=300&q=75",
-      "farmacia": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=300&q=75",
-      "taller": "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=300&q=75",
-      "general": "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=300&q=75"
+      "todos": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80",
+      "bebidas": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80",
+      "golosinas": "https://images.unsplash.com/photo-1582058091505-f87a2e55a40f?auto=format&fit=crop&w=400&q=80",
+      "snacks": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=400&q=80",
+      "abarrotes": "https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?auto=format&fit=crop&w=400&q=80",
+      "lácteos": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=400&q=80",
+      "panadería": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80",
+      "carnes": "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=400&q=80",
+      "limpieza": "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=400&q=80",
+      "cuidado_personal": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=400&q=80",
+      "enlatados": "https://images.unsplash.com/photo-1584263347416-85a696b4eda7?auto=format&fit=crop&w=400&q=80",
+      "helados": "https://images.unsplash.com/photo-1501443762994-82bd5dace89a?auto=format&fit=crop&w=400&q=80",
+      "farmacia": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=400&q=80",
+      "ropa": "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=400&q=80",
+      "accesorios": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=80",
+      "electronica": "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=400&q=80",
+      "taller": "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=400&q=80",
+      "aceites": "https://images.unsplash.com/photo-1635784063388-1ff609731d7d?auto=format&fit=crop&w=400&q=80",
+      "frenos": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=400&q=80",
+      "baterias": "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=400&q=80",
+      "general": "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=400&q=80"
     };
 
     function getDeptPhoto(name) {
       const low = (name || 'general').trim().toLowerCase();
       if (ET_DEPT_PHOTOS[low]) return ET_DEPT_PHOTOS[low];
-      if (low.includes('limpi') || low.includes('jabon')) return ET_DEPT_PHOTOS["limpieza"];
-      if (low.includes('bebid') || low.includes('soda')) return ET_DEPT_PHOTOS["bebidas"];
-      if (low.includes('abarrot')) return ET_DEPT_PHOTOS["abarrotes"];
-      if (low.includes('lact') || low.includes('láct')) return ET_DEPT_PHOTOS["lácteos"];
-      if (low.includes('med') || low.includes('analg') || low.includes('antib') || low.includes('vitam') || low.includes('auxil')) return ET_DEPT_PHOTOS["farmacia"];
-      if (low.includes('taller') || low.includes('aceit') || low.includes('freno') || low.includes('motor') || low.includes('mano') || low.includes('servicio')) return ET_DEPT_PHOTOS["taller"];
+
+      // Categorías de tienda / supermercado
+      if (low.includes('bebid') || low.includes('soda') || low.includes('jugo') || low.includes('agua')) return ET_DEPT_PHOTOS["bebidas"];
+      if (low.includes('golosin') || low.includes('dulc') || low.includes('chocolat') || low.includes('caramel')) return ET_DEPT_PHOTOS["golosinas"];
+      if (low.includes('snack') || low.includes('botan') || low.includes('papit') || low.includes('gallet')) return ET_DEPT_PHOTOS["snacks"];
+      if (low.includes('abarrot') || low.includes('despens') || low.includes('grano') || low.includes('arroz')) return ET_DEPT_PHOTOS["abarrotes"];
+      if (low.includes('lact') || low.includes('láct') || low.includes('queso') || low.includes('leche')) return ET_DEPT_PHOTOS["lácteos"];
+      if (low.includes('panad') || low.includes('pan ') || low === 'pan' || low.includes('pastel')) return ET_DEPT_PHOTOS["panadería"];
+      if (low.includes('carn') || low.includes('embut') || low.includes('pollo') || low.includes('res')) return ET_DEPT_PHOTOS["carnes"];
+      if (low.includes('limpi') || low.includes('jabon') || low.includes('jabón') || low.includes('hogar') || low.includes('detergent')) return ET_DEPT_PHOTOS["limpieza"];
+      if (low.includes('cuidado') || low.includes('personal') || low.includes('shampoo') || low.includes('higiene')) return ET_DEPT_PHOTOS["cuidado_personal"];
+      if (low.includes('enlat') || low.includes('conserv') || low.includes('lata')) return ET_DEPT_PHOTOS["enlatados"];
+      if (low.includes('helad') || low.includes('postr') || low.includes('frio') || low.includes('frío')) return ET_DEPT_PHOTOS["helados"];
+
+      // Categorías de boutique / tienda de ropa
+      if (low.includes('ropa') || low.includes('calzad') || low.includes('novedad') || low.includes('camis') || low.includes('pantal')) return ET_DEPT_PHOTOS["ropa"];
+      if (low.includes('accesor') || low.includes('bols') || low.includes('reloj')) return ET_DEPT_PHOTOS["accesorios"];
+      if (low.includes('electr') || low.includes('celul') || low.includes('tecnolog')) return ET_DEPT_PHOTOS["electronica"];
+
+      // Categorías de farmacia
+      if (low.includes('med') || low.includes('analg') || low.includes('antib') || low.includes('vitam') || low.includes('auxil') || low.includes('salud')) return ET_DEPT_PHOTOS["farmacia"];
+
+      // Categorías de mecánica / taller (solo en modo taller)
+      if (esModoTallerActivo()) {
+        if (low.includes('aceit') || low.includes('lubric')) return ET_DEPT_PHOTOS["aceites"];
+        if (low.includes('freno') || low.includes('suspens') || low.includes('llant')) return ET_DEPT_PHOTOS["frenos"];
+        if (low.includes('bater') || low.includes('eléctr') || low.includes('electr')) return ET_DEPT_PHOTOS["baterias"];
+        if (low.includes('taller') || low.includes('motor') || low.includes('mano') || low.includes('servicio') || low.includes('filtr')) return ET_DEPT_PHOTOS["taller"];
+      }
+
       return ET_DEPT_PHOTOS["general"];
     }
 
@@ -1783,7 +1844,7 @@
         } else if (acc.tipo === 'actualizar_comercio') {
           const cambiosBiz = {};
           if (acc.nombre_negocio) cambiosBiz.nombre_negocio = String(acc.nombre_negocio).trim();
-          if (acc.giro_negocio) cambiosBiz.giro_negocio = String(acc.giro_negocio).trim();
+          if (acc.giro_negocio) cambiosBiz.giro_negocio = normalizarClaveGiro(acc.giro_negocio);
           if (acc.moneda) cambiosBiz.moneda = String(acc.moneda).trim();
           if (acc.direccion) cambiosBiz.direccion = String(acc.direccion).trim();
           if (acc.telefono) cambiosBiz.telefono = String(acc.telefono).trim();
@@ -1791,6 +1852,7 @@
             const { error } = await sb.from('comercios').update(cambiosBiz).eq('id', currentBusiness.id);
             if (!error) {
               currentBusiness = { ...currentBusiness, ...cambiosBiz };
+              selectedPosFolder = 'ALL';
               aplicarIdentidadMarca(currentBusiness);
               ejecutadas++;
             }
@@ -1828,7 +1890,7 @@
           comercio: {
             id: currentBusiness.id,
             nombre: currentBusiness.nombre_negocio,
-            giro: currentBusiness.giro_negocio || 'general',
+            giro: normalizarClaveGiro(currentBusiness.giro_negocio),
             moneda,
             usuario_consultando: activeEmployee.nombre,
             rol: activeEmployee.rol,
@@ -2114,10 +2176,16 @@
 
     function getAllFoldersList() {
       const map = new Map();
+      const esTaller = esModoTallerActivo();
       getGiroActivo().carpetasBase.forEach(f => map.set(f.name.toLowerCase(), f.name));
       products.forEach(p => {
         const c = (p.categoria || 'General').trim();
-        if (!map.has(c.toLowerCase())) map.set(c.toLowerCase(), c);
+        const low = c.toLowerCase();
+        // Si no es taller mecánico, ocultamos carpetas exclusivas de mecánica/servicios
+        if (!esTaller && (low === 'servicios' || low.includes('mano de obra') || low.includes('taller') || low.includes('motor'))) {
+          return;
+        }
+        if (!map.has(low)) map.set(low, c);
       });
       return Array.from(map.values());
     }
@@ -2368,10 +2436,10 @@
       const { data: bizData, error: bizError } = await sb.from('comercios').insert([{
         user_id: currentUser.id,
         nombre_negocio: document.getElementById('onb-biz-name').value.trim(),
-        giro_negocio: document.getElementById('onb-biz-giro').value,
+        giro_negocio: normalizarClaveGiro(document.getElementById('onb-biz-giro').value),
         color_tema: document.getElementById('onb-biz-color').value || '#1d4ed8',
         logo_url: pendingBizLogoBase64 || null,
-        permitir_servicios: document.getElementById('onb-biz-giro').value === 'taller',
+        permitir_servicios: normalizarClaveGiro(document.getElementById('onb-biz-giro').value) === 'taller',
         moneda: document.getElementById('onb-currency').value.trim() || 'Q',
         nit: document.getElementById('onb-biz-nit').value.trim() || 'CF',
         direccion: document.getElementById('onb-biz-address').value.trim(),
@@ -2400,7 +2468,7 @@
     async function bootApp() {
       aplicarIdentidadMarca(currentBusiness);
       document.getElementById('biz-name').value = currentBusiness.nombre_negocio || '';
-      document.getElementById('biz-giro').value = currentBusiness.giro_negocio || 'general';
+      document.getElementById('biz-giro').value = normalizarClaveGiro(currentBusiness.giro_negocio);
       document.getElementById('biz-color-tema').value = currentBusiness.color_tema || '#1d4ed8';
       document.getElementById('biz-logo-url').value = currentBusiness.logo_url || '';
       if (currentBusiness.logo_url) document.getElementById('biz-logo-preview').src = currentBusiness.logo_url;
@@ -2576,7 +2644,7 @@
       e.preventDefault();
       if (activeEmployee?.rol !== 'gerente') return;
       const urlLogo = document.getElementById('biz-logo-url').value.trim();
-      const giroSel = document.getElementById('biz-giro').value;
+      const giroSel = normalizarClaveGiro(document.getElementById('biz-giro').value);
       const updates = {
         nombre_negocio: document.getElementById('biz-name').value.trim(),
         giro_negocio: giroSel,
@@ -2593,6 +2661,7 @@
       currentBusiness = { ...currentBusiness, ...updates };
       moneda = currentBusiness.moneda || 'Q';
       pendingBizLogoBase64 = null;
+      selectedPosFolder = 'ALL';
       aplicarIdentidadMarca(currentBusiness);
       renderPosFoldersBar();
       renderPosProducts();
@@ -3510,3 +3579,4 @@
   </script>
 </body>
 </html>
+```
