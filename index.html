@@ -593,12 +593,12 @@
       </div>
 
       <div id="respuesta-asistente-ia" class="flex-1 overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-4 min-h-[190px] max-h-[380px] text-sm text-slate-800 leading-relaxed space-y-2">
-        <p class="font-semibold text-slate-900">Hola Gerente, soy tu asistente exclusivo.</p>
-        <p class="text-xs text-slate-600">Puedes tomar o subir la <strong>foto de una factura/invoice</strong> para ingresar artículos directo a tu <strong>Bodega</strong>, crear catálogo o pedir reportes en tablas.</p>
+        <p class="font-semibold text-slate-900">Hola Gerente, soy tu asistente con permisos completos.</p>
+        <p class="text-xs text-slate-600">Puedes subir la <strong>foto de una factura/invoice</strong> para ingresar artículos directo a tu <strong>Bodega</strong>, pedir que <strong>cambie precios o stock</strong>, <strong>añada o elimine productos</strong>, <strong>simule un negocio</strong> o muestre <strong>tablas</strong>.</p>
       </div>
 
       <div class="flex gap-2 mt-3 pt-3 border-t border-slate-200">
-        <input type="text" id="input-pregunta-ia" placeholder="Ej. Ingresa esta factura a bodega, crea servicios, cambia precio..." onkeydown="if(event.key==='Enter') enviarPreguntaIA()" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white" />
+        <input type="text" id="input-pregunta-ia" placeholder="Ej. Cambia el precio de COKE a 4.00, agrega 5 refrescos, simula negocio..." onkeydown="if(event.key==='Enter') enviarPreguntaIA()" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white" />
         <button type="button" id="btn-enviar-ia" onclick="enviarPreguntaIA()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm">Enviar</button>
       </div>
     </div>
@@ -1647,6 +1647,7 @@
     async function ejecutarAccionesIA(acciones) {
       if (!Array.isArray(acciones) || acciones.length === 0 || activeEmployee?.rol !== 'gerente') return 0;
       let ejecutadas = 0;
+
       for (const acc of acciones) {
         if (acc.tipo === 'ingresar_factura_bodega' && Array.isArray(acc.items)) {
           for (const item of acc.items) {
@@ -1654,32 +1655,94 @@
             if (cant <= 0) continue;
             const existente = products.find(p => p.nombre.trim().toLowerCase() === String(item.nombre || '').trim().toLowerCase());
             if (existente) {
-              await sb.from('productos').update({ stock_bodega: Number(existente.stock_bodega || 0) + cant }).eq('id', existente.id);
+              await sb.from('productos').update({
+                stock_bodega: Number(existente.stock_bodega || 0) + cant,
+                ...(item.precio_venta ? { precio_venta: Number(item.precio_venta) } : {})
+              }).eq('id', existente.id);
             } else {
               await sb.from('productos').insert([{
-                comercio_id: currentBusiness.id, codigo_barras: item.codigo_barras || null, nombre: String(item.nombre || 'Producto').trim(),
-                categoria: String(item.categoria || 'General').trim(), precio_venta: Number(item.precio_venta || item.costo_unitario || 0),
-                stock_actual: 0, stock_bodega: cant
+                comercio_id: currentBusiness.id,
+                codigo_barras: item.codigo_barras || null,
+                nombre: String(item.nombre || 'Producto').trim(),
+                categoria: String(item.categoria || 'General').trim(),
+                precio_venta: Number(item.precio_venta || item.costo_unitario || 0),
+                stock_actual: 0,
+                stock_bodega: cant
               }]);
             }
           }
           ejecutadas++;
         } else if (acc.tipo === 'crear_producto') {
-          const nombreProd = acc.es_simulacion && !String(acc.nombre).includes('[SIM]') ? `[SIM] ${acc.nombre}` : String(acc.nombre || 'Producto').trim();
+          const nombreProd = acc.es_simulacion && !String(acc.nombre).includes('[SIM]')
+            ? `[SIM] ${acc.nombre}`
+            : String(acc.nombre || 'Producto').trim();
           const { error } = await sb.from('productos').insert([{
-            comercio_id: currentBusiness.id, codigo_barras: acc.codigo_barras || null, nombre: nombreProd,
-            categoria: String(acc.categoria || 'General').trim(), precio_venta: Number(acc.precio_venta || 0),
-            stock_actual: parseInt(acc.stock_actual, 10) || 0, stock_bodega: parseInt(acc.stock_bodega, 10) || 0,
-            es_servicio: Boolean(acc.es_servicio)
+            comercio_id: currentBusiness.id,
+            codigo_barras: acc.codigo_barras || null,
+            nombre: nombreProd,
+            categoria: String(acc.categoria || 'General').trim(),
+            precio_venta: Number(acc.precio_venta || 0),
+            stock_actual: parseInt(acc.stock_actual, 10) || 0,
+            stock_bodega: parseInt(acc.stock_bodega, 10) || 0,
+            es_servicio: Boolean(acc.es_servicio),
+            imagen_url: acc.imagen_url || null
           }]);
           if (!error) ejecutadas++;
+        } else if (acc.tipo === 'actualizar_producto' || acc.tipo === 'cambiar_precio') {
+          const target = acc.id
+            ? products.find(p => String(p.id) === String(acc.id))
+            : products.find(p => p.nombre.trim().toLowerCase() === String(acc.nombre || '').trim().toLowerCase());
+
+          if (target) {
+            const cambios = {};
+            if (acc.nuevo_nombre !== undefined) cambios.nombre = String(acc.nuevo_nombre).trim();
+            if (acc.categoria !== undefined) cambios.categoria = String(acc.categoria).trim();
+            if (acc.precio_venta !== undefined) cambios.precio_venta = Number(acc.precio_venta);
+            if (acc.stock_actual !== undefined) cambios.stock_actual = parseInt(acc.stock_actual, 10);
+            if (acc.stock_bodega !== undefined) cambios.stock_bodega = parseInt(acc.stock_bodega, 10);
+            if (acc.imagen_url !== undefined) cambios.imagen_url = acc.imagen_url;
+
+            if (Object.keys(cambios).length > 0) {
+              const { error } = await sb.from('productos').update(cambios).eq('id', target.id);
+              if (!error) ejecutadas++;
+            }
+          }
+        } else if (acc.tipo === 'eliminar_producto') {
+          const target = acc.id
+            ? products.find(p => String(p.id) === String(acc.id))
+            : products.find(p => p.nombre.trim().toLowerCase() === String(acc.nombre || '').trim().toLowerCase());
+
+          if (target) {
+            const { error } = await sb.from('productos').delete().eq('id', target.id);
+            if (!error) ejecutadas++;
+          }
+        } else if (acc.tipo === 'actualizar_comercio') {
+          const cambiosBiz = {};
+          if (acc.nombre_negocio) cambiosBiz.nombre_negocio = String(acc.nombre_negocio).trim();
+          if (acc.giro_negocio) cambiosBiz.giro_negocio = String(acc.giro_negocio).trim();
+          if (acc.moneda) cambiosBiz.moneda = String(acc.moneda).trim();
+          if (acc.direccion) cambiosBiz.direccion = String(acc.direccion).trim();
+          if (acc.telefono) cambiosBiz.telefono = String(acc.telefono).trim();
+          if (Object.keys(cambiosBiz).length > 0) {
+            const { error } = await sb.from('comercios').update(cambiosBiz).eq('id', currentBusiness.id);
+            if (!error) {
+              currentBusiness = { ...currentBusiness, ...cambiosBiz };
+              aplicarIdentidadMarca(currentBusiness);
+              ejecutadas++;
+            }
+          }
         } else if (acc.tipo === 'limpiar_simulacion') {
           await sb.from('productos').delete().eq('comercio_id', currentBusiness.id).ilike('nombre', '[SIM]%');
           await sb.from('ventas').delete().eq('comercio_id', currentBusiness.id).ilike('empleado_nombre', '[SIM]%');
           ejecutadas++;
         }
       }
-      if (ejecutadas > 0) { await loadProducts(); await loadSales(); }
+
+      if (ejecutadas > 0) {
+        await logAudit('Asistente IA ejecutó cambios', `${ejecutadas} modificación(es) aplicadas por ${activeEmployee.nombre}`);
+        await loadProducts();
+        await loadSales();
+      }
       return ejecutadas;
     }
 
@@ -1697,15 +1760,42 @@
       cajaRespuesta.innerHTML = `<p class="text-indigo-700 font-semibold">✨ Procesando solicitud...</p>`;
       try {
         const contextoNegocio = {
-          comercio: { nombre: currentBusiness.nombre_negocio, giro: currentBusiness.giro_negocio || 'general', moneda, usuario_consultando: activeEmployee.nombre },
-          inventario_actual: products.map(p => ({ id: p.id, nombre: p.nombre, categoria: p.categoria, precio_venta: p.precio_venta, stock_tienda: p.stock_actual, stock_bodega: p.stock_bodega || 0, es_servicio: p.es_servicio || false }))
+          comercio: {
+            id: currentBusiness.id,
+            nombre: currentBusiness.nombre_negocio,
+            giro: currentBusiness.giro_negocio || 'general',
+            moneda,
+            usuario_consultando: activeEmployee.nombre,
+            rol: activeEmployee.rol,
+            es_gerente: activeEmployee.rol === 'gerente'
+          },
+          usuario: {
+            id: activeEmployee.id,
+            nombre: activeEmployee.nombre,
+            rol: activeEmployee.rol
+          },
+          inventario_actual: products.map(p => ({
+            id: p.id,
+            nombre: p.nombre,
+            categoria: p.categoria,
+            precio_venta: p.precio_venta,
+            stock_tienda: p.stock_actual,
+            stock_bodega: p.stock_bodega || 0,
+            es_servicio: p.es_servicio || false
+          }))
         };
         const { data, error } = await sb.functions.invoke('asistente-ia-', {
-          body: { pregunta: pregunta || 'Extrae artículos e ingrésalos a bodega.', contextoNegocio, imagenBase64: imagenParaEnviar, imagenMimeType: 'image/jpeg' }
+          body: {
+            pregunta: pregunta || 'Extrae artículos e ingrésalos a bodega.',
+            rol: activeEmployee.rol,
+            contextoNegocio,
+            imagenBase64: imagenParaEnviar,
+            imagenMimeType: 'image/jpeg'
+          }
         });
         if (error) throw error;
         const totalAcciones = await ejecutarAccionesIA(data?.acciones || []);
-        cajaRespuesta.innerHTML = renderRespuestaMarkdownIA(data?.respuesta || 'Listo.') + (totalAcciones > 0 ? `<div class="mt-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3 py-2 text-xs font-bold">✅ Sistema actualizado (${totalAcciones}).</div>` : '');
+        cajaRespuesta.innerHTML = renderRespuestaMarkdownIA(data?.respuesta || 'Listo.') + (totalAcciones > 0 ? `<div class="mt-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3 py-2 text-xs font-bold">✅ Sistema actualizado (${totalAcciones} cambio(s) aplicado(s)).</div>` : '');
       } catch (err) { cajaRespuesta.innerHTML = `<p class="text-rose-600 font-semibold">Error: ${escaparHtml(err.message || err)}</p>`; }
       finally { btn.disabled = false; btn.textContent = 'Enviar'; }
     }
