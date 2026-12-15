@@ -1506,6 +1506,9 @@
 
     const ET_DEPT_PHOTOS = {
       "todos": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80",
+      "todos_taller": "https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=400&q=80",
+      "todos_farmacia": "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=400&q=80",
+      "todos_tienda": "https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=400&q=80",
       "bebidas": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80",
       "golosinas": "https://images.unsplash.com/photo-1582058091505-f87a2e55a40f?auto=format&fit=crop&w=400&q=80",
       "snacks": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=400&q=80",
@@ -1522,14 +1525,32 @@
       "accesorios": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=80",
       "electronica": "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=400&q=80",
       "taller": "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=400&q=80",
-      "aceites": "https://images.unsplash.com/photo-1635784063388-1ff609731d7d?auto=format&fit=crop&w=400&q=80",
+      "mano_obra": "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=400&q=80",
+      "aceites": "https://images.unsplash.com/photo-1615906655593-ad0386982a0f?auto=format&fit=crop&w=400&q=80",
       "frenos": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=400&q=80",
       "baterias": "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=400&q=80",
+      "general_taller": "https://images.unsplash.com/photo-1504222490345-c075b6008014?auto=format&fit=crop&w=400&q=80",
       "general": "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=400&q=80"
     };
 
     function getDeptPhoto(name) {
       const low = (name || 'general').trim().toLowerCase();
+      const claveGiro = normalizarClaveGiro(currentBusiness?.giro_negocio);
+
+      if (low === 'todos' || low === 'ver todo') {
+        if (claveGiro === 'taller') return ET_DEPT_PHOTOS["todos_taller"];
+        if (claveGiro === 'farmacia') return ET_DEPT_PHOTOS["todos_farmacia"];
+        if (claveGiro === 'tienda') return ET_DEPT_PHOTOS["todos_tienda"];
+        return ET_DEPT_PHOTOS["todos"];
+      }
+
+      if (low === 'general') {
+        if (claveGiro === 'taller') return ET_DEPT_PHOTOS["general_taller"];
+        if (claveGiro === 'farmacia') return ET_DEPT_PHOTOS["farmacia"];
+        if (claveGiro === 'tienda') return ET_DEPT_PHOTOS["ropa"];
+        return ET_DEPT_PHOTOS["general"];
+      }
+
       if (ET_DEPT_PHOTOS[low]) return ET_DEPT_PHOTOS[low];
 
       // Categorías de tienda / supermercado
@@ -1558,8 +1579,12 @@
         if (low.includes('aceit') || low.includes('lubric')) return ET_DEPT_PHOTOS["aceites"];
         if (low.includes('freno') || low.includes('suspens') || low.includes('llant')) return ET_DEPT_PHOTOS["frenos"];
         if (low.includes('bater') || low.includes('eléctr') || low.includes('electr')) return ET_DEPT_PHOTOS["baterias"];
-        if (low.includes('taller') || low.includes('motor') || low.includes('mano') || low.includes('servicio') || low.includes('filtr')) return ET_DEPT_PHOTOS["taller"];
+        if (low.includes('mano')) return ET_DEPT_PHOTOS["mano_obra"];
+        if (low.includes('taller') || low.includes('motor') || low.includes('servicio') || low.includes('filtr')) return ET_DEPT_PHOTOS["taller"];
       }
+
+      return claveGiro === 'taller' ? ET_DEPT_PHOTOS["general_taller"] : ET_DEPT_PHOTOS["general"];
+    }
 
       return ET_DEPT_PHOTOS["general"];
     }
@@ -2215,7 +2240,7 @@
       const isAll = selectedPosFolder === 'ALL';
       allBtn.className = `et-folder-card ${isAll ? 'is-active' : 'text-slate-800'}`;
       allBtn.innerHTML = `
-        <img src="${ET_DEPT_PHOTOS["todos"]}" alt="Todos" class="et-dept-thumb" />
+        <img src="${getDeptPhoto("todos")}" alt="Todos" class="et-dept-thumb" />
         <div class="font-bold text-xs leading-tight line-clamp-1">Ver Todo</div>
         <span class="mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${isAll ? 'bg-black/25 text-white' : 'bg-slate-200 text-slate-700'}">${products.length} items</span>
       `;
