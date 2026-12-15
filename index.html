@@ -271,7 +271,7 @@
 
   <!-- PANTALLA DE BLOQUEO TIPO TERMINAL POS (ESTILO KIOSCO PROFESIONAL) -->
   <div id="pin-screen" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 flex flex-col justify-between p-5 sm:p-8 select-none">
-    
+
     <!-- Barra superior sutil con reloj en vivo y selector rápido de empleado -->
     <div class="flex items-center justify-between text-slate-300 text-xs">
       <div id="pin-live-clock" class="font-mono font-bold text-sm text-white/90">00:00</div>
@@ -280,7 +280,7 @@
 
     <!-- Centro: Izquierda Logo del Negocio | Derecha Teclado PIN + Reloj + Entrar -->
     <div class="w-full max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 items-center my-auto">
-      
+
       <!-- Columna Izquierda: Logo grande del negocio activo -->
       <div class="md:col-span-5 flex flex-col items-center text-center">
         <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl bg-white/10 backdrop-blur-md p-2 border-2 border-white/20 shadow-2xl overflow-hidden mb-3 flex items-center justify-center">
@@ -301,7 +301,6 @@
         </div>
 
         <div class="grid grid-cols-4 gap-2.5">
-          <!-- Números (3 columnas) + Botones laterales (4ta columna) -->
           <button type="button" onclick="pressPin('1')" class="bg-sky-200/90 hover:bg-white text-slate-900 py-3.5 rounded-xl text-xl font-black shadow active:scale-95 transition">1</button>
           <button type="button" onclick="pressPin('2')" class="bg-sky-200/90 hover:bg-white text-slate-900 py-3.5 rounded-xl text-xl font-black shadow active:scale-95 transition">2</button>
           <button type="button" onclick="pressPin('3')" class="bg-sky-200/90 hover:bg-white text-slate-900 py-3.5 rounded-xl text-xl font-black shadow active:scale-95 transition">3</button>
@@ -610,6 +609,30 @@
     </div>
   </div>
 
+  <!-- MODAL DE ALERTAS DE INVENTARIO PARA GERENTE -->
+  <div id="modal-alertas-gerente" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-lg max-h-[88vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
+        <div>
+          <h3 class="text-base font-black text-slate-900 flex items-center gap-2">🚨 Notificaciones de Stock (Gerente)</h3>
+          <p class="text-xs text-slate-500">Productos agotados en mostrador y bodega que requieren reposición</p>
+        </div>
+        <button type="button" onclick="cerrarModalAlertasGerente()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div id="lista-alertas-gerente" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-200">
+        <button type="button" onclick="enviarAlertasGerenteWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+          💬 Enviar Lista de Compra (WhatsApp)
+        </button>
+        <button type="button" onclick="cerrarModalAlertasGerente()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl text-xs">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- APLICACIÓN PRINCIPAL -->
   <div id="app-screen" class="hidden min-h-screen flex flex-col">
     <header class="bg-white border-b border-slate-200 px-4 py-2.5 flex items-center justify-between gap-3 shadow-sm sticky top-0 z-30">
@@ -633,6 +656,10 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-alertas-gerente" onclick="abrirModalAlertasGerente()" class="manager-only hidden relative bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm">
+          <span>🔔 Alertas</span>
+          <span id="badge-alertas-gerente" class="hidden bg-rose-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
+        </button>
         <button type="button" id="btn-header-ia" onclick="abrirAsistenteIA()" class="manager-only hidden bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm">✨ Asistente IA</button>
         <button onclick="abrirModalAsistencia()" id="btn-timeclock-status" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">⏱️ Entrada / Salida</button>
         <button onclick="abrirModalCaja()" id="btn-cash-drawer-status" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">💵 Caja / Turno</button>
@@ -1573,11 +1600,17 @@
 
             for (const item of op.payload.itemsStock) {
               if (!item.esLibre && !item.es_servicio && item.id && !String(item.id).startsWith('OFF-')) {
-                const { data: prodActual } = await sb.from('productos').select('stock_actual').eq('id', item.id).single();
-                if (prodActual) {
-                  await sb.from('productos').update({
-                    stock_actual: Math.max(0, Number(prodActual.stock_actual || 0) - item.qty)
-                  }).eq('id', item.id);
+                const { error: errRpc } = await sb.rpc('restar_inventario_pos', {
+                  p_producto_id: item.id,
+                  p_cantidad: Number(item.qty || 0)
+                });
+                if (errRpc) {
+                  const { data: prodActual } = await sb.from('productos').select('stock_actual').eq('id', item.id).single();
+                  if (prodActual) {
+                    await sb.from('productos').update({
+                      stock_actual: Math.max(0, Number(prodActual.stock_actual || 0) - item.qty)
+                    }).eq('id', item.id);
+                  }
                 }
               }
             }
@@ -2064,6 +2097,7 @@
       cerrarModalSurtirBodega();
       renderInventoryTable();
       renderPosProducts();
+      evaluarAlertasInventarioGerente(false);
     });
 
     function abrirModalCobroRapido() {
@@ -2457,6 +2491,7 @@
 
     function lockScreen() {
       cerrarAsistenteIA();
+      cerrarModalAlertasGerente();
       localStorage.removeItem('et_active_emp_id');
       enteredPin = '';
       document.getElementById('pin-display').value = '';
@@ -2507,6 +2542,7 @@
       document.getElementById('active-user-badge').innerHTML = `${getAvatarHtml(emp, 'w-5 h-5')} <span>${emp.nombre} (${emp.rol}) 🔒</span>`;
       const isManager = emp.rol === 'gerente';
       document.querySelectorAll('.manager-only').forEach(el => el.classList.toggle('hidden', !isManager));
+      evaluarAlertasInventarioGerente(false);
       switchTab('pos');
       reiniciarTemporizadorBloqueo();
       if (navigator.onLine) {
@@ -2636,6 +2672,8 @@
       const lowList = document.getElementById('dash-low-stock-list');
       lowList.innerHTML = bajos.length === 0 ? '<p class="text-xs text-slate-400">Todo el inventario tiene buen nivel.</p>'
         : bajos.map(p => `<div class="flex justify-between items-center text-xs bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl"><span class="font-semibold text-slate-800">${p.nombre} (Bod: ${p.stock_bodega || 0})</span><span class="font-bold text-rose-600">Mostrador: ${p.stock_actual}</span></div>`).join('');
+
+      evaluarAlertasInventarioGerente(false);
     }
 
     document.getElementById('product-form').addEventListener('submit', async (e) => {
@@ -2961,16 +2999,21 @@
             for (const item of cart) {
               if (!item.esLibre && !item.es_servicio && item.id && !String(item.id).startsWith('OFF-')) {
                 const nuevoStock = Math.max(0, Number(item.stock_actual || 0) - Number(item.qty || 0));
-                const { error: errStock } = await sb
-                  .from('productos')
-                  .update({ stock_actual: nuevoStock })
-                  .eq('id', item.id);
-                if (errStock) {
-                  console.error('Error descontando stock:', errStock);
-                  alert('Aviso: No se pudo actualizar el stock en la nube: ' + errStock.message);
+
+                const prodEnMemoria = products.find(p => String(p.id) === String(item.id));
+                if (prodEnMemoria) prodEnMemoria.stock_actual = nuevoStock;
+
+                const { error: errRpc } = await sb.rpc('restar_inventario_pos', {
+                  p_producto_id: item.id,
+                  p_cantidad: Number(item.qty || 0)
+                });
+
+                if (errRpc) {
+                  await sb.from('productos').update({ stock_actual: nuevoStock }).eq('id', item.id);
                 }
               }
             }
+            await idbGuardarTodo('productos', products);
             felRes = await procesarFacturaSatFel(venta.id, nitCliente, detallesConVenta, total);
           } catch (errNube) {
             console.warn('Error en nube, guardando venta offline:', errNube);
@@ -3017,6 +3060,7 @@
         if (document.getElementById('input-nit-cliente')) document.getElementById('input-nit-cliente').value = 'CF';
         renderCart();
         await loadProducts();
+        evaluarAlertasInventarioGerente(true);
         await loadSales();
         abrirPrevisualizadorTicket();
       } finally {
@@ -3237,6 +3281,109 @@
         aplicarIdentidadMarca(currentBusiness);
       }
     });
+
+    // =========================================================
+    // SISTEMA DE ALERTAS AUTOMÁTICAS DE STOCK PARA EL GERENTE
+    // =========================================================
+    let alertasActivasGerente = [];
+
+    function evaluarAlertasInventarioGerente(notificarEnVivo = false) {
+      alertasActivasGerente = [];
+      const nuevosAgotadosTotales = [];
+
+      products.forEach(p => {
+        if (p.es_servicio) return;
+        const mostrador = Number(p.stock_actual || 0);
+        const bodega = Number(p.stock_bodega || 0);
+
+        if (mostrador <= 0 && bodega <= 0) {
+          alertasActivasGerente.push({
+            nivel: 'CRITICO',
+            producto: p.nombre,
+            categoria: p.categoria || 'General',
+            mensaje: 'Agotado en Mostrador (0) y sin existencia en Bodega (0). ¡Pedir a proveedor!'
+          });
+          nuevosAgotadosTotales.push(p.nombre);
+        } else if (mostrador <= 0 && bodega > 0) {
+          alertasActivasGerente.push({
+            nivel: 'SURTIR',
+            producto: p.nombre,
+            categoria: p.categoria || 'General',
+            mensaje: `Agotado en Mostrador (0), pero hay ${bodega} unidad(es) en Bodega listas para surtir.`
+          });
+        } else if (mostrador + bodega <= 5) {
+          alertasActivasGerente.push({
+            nivel: 'BAJO',
+            producto: p.nombre,
+            categoria: p.categoria || 'General',
+            mensaje: `Stock bajo: ${mostrador} en mostrador y ${bodega} en bodega.`
+          });
+        }
+      });
+
+      const badge = document.getElementById('badge-alertas-gerente');
+      const btn = document.getElementById('btn-alertas-gerente');
+      if (badge && btn) {
+        if (alertasActivasGerente.length > 0) {
+          badge.textContent = alertasActivasGerente.length;
+          badge.classList.remove('hidden');
+          btn.classList.add('animate-pulse');
+        } else {
+          badge.classList.add('hidden');
+          btn.classList.remove('animate-pulse');
+        }
+      }
+
+      if (notificarEnVivo && nuevosAgotadosTotales.length > 0) {
+        const detalle = `Sin stock en mostrador ni bodega: ${nuevosAgotadosTotales.join(', ')}`;
+        logAudit('🚨 ALERTA GERENTE: Producto agotado', detalle);
+        if (activeEmployee?.rol === 'gerente') {
+          alert(`🚨 NOTIFICACIÓN AL GERENTE:\nYa no queda existencia en mostrador ni en bodega de:\n• ${nuevosAgotadosTotales.join('\n• ')}`);
+        }
+      }
+    }
+
+    function abrirModalAlertasGerente() {
+      if (activeEmployee?.rol !== 'gerente') return alert('Solo Gerentes.');
+      evaluarAlertasInventarioGerente(false);
+      const lista = document.getElementById('lista-alertas-gerente');
+
+      if (alertasActivasGerente.length === 0) {
+        lista.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">✅ Todo el inventario tiene existencia suficiente en mostrador y bodega.</div>`;
+      } else {
+        lista.innerHTML = alertasActivasGerente.map(a => {
+          const estilos = a.nivel === 'CRITICO'
+            ? 'bg-rose-50 border-rose-300 text-rose-900'
+            : (a.nivel === 'SURTIR' ? 'bg-indigo-50 border-indigo-300 text-indigo-900' : 'bg-amber-50 border-amber-300 text-amber-900');
+          const etiqueta = a.nivel === 'CRITICO' ? '🚨 AGOTADO TOTAL' : (a.nivel === 'SURTIR' ? '📦 SURTIR DE BODEGA' : '⚠️ STOCK BAJO');
+          return `
+            <div class="border ${estilos} rounded-xl p-3 text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-sm">${escaparHtml(a.producto)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-white/80 font-extrabold text-[10px]">${etiqueta}</span>
+              </div>
+              <div class="text-[11px] opacity-90">${escaparHtml(a.mensaje)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('modal-alertas-gerente').classList.remove('hidden');
+    }
+
+    function cerrarModalAlertasGerente() {
+      document.getElementById('modal-alertas-gerente').classList.add('hidden');
+    }
+
+    function enviarAlertasGerenteWhatsApp() {
+      if (alertasActivasGerente.length === 0) return alert('No hay productos agotados para reportar.');
+      const telefono = prompt('Número de WhatsApp del Gerente o Proveedor (ej. 55554444):');
+      if (!telefono) return;
+      const lineas = alertasActivasGerente.map(a => `• *${a.producto}* (${a.categoria}): ${a.mensaje}`).join('\n');
+      const msg = `🚨 *REPORTE DE REPOSICIÓN — ${currentBusiness.nombre_negocio}*\n\n${lineas}`;
+      const num = telefono.replace(/\D/g, '');
+      window.open(`https://wa.me/${num.startsWith('502') ? num : '502' + num}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
 
     init();
   </script>
