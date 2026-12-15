@@ -2659,14 +2659,17 @@
     async function loadProducts() {
       if (navigator.onLine) {
         try {
-          const { data, error } = await sb.from('productos').select('*').eq('comercio_id', currentBusiness.id).order('nombre');
-          if (!error && data) {
-            products = data;
-            await idbGuardarTodo('productos', products);
-          } else {
-            products = await idbLeerTodo('productos');
-          }
+          const { data, error } = await sb
+            .from('productos')
+            .select('*')
+            .eq('comercio_id', currentBusiness.id)
+            .order('nombre');
+
+          if (error) throw error;
+          products = data || [];
+          await idbGuardarTodo('productos', products);
         } catch (e) {
+          console.warn('No se pudo leer productos frescos de la nube, usando respaldo local:', e);
           products = await idbLeerTodo('productos');
         }
       } else {
@@ -2680,7 +2683,8 @@
       const bajos = products.filter(p => !p.es_servicio && Number(p.stock_actual) <= 5);
       document.getElementById('dash-low-stock').textContent = `${bajos.length} con stock bajo (≤5)`;
       const lowList = document.getElementById('dash-low-stock-list');
-      lowList.innerHTML = bajos.length === 0 ? '<p class="text-xs text-slate-400">Todo el inventario tiene buen nivel.</p>'
+      lowList.innerHTML = bajos.length === 0
+        ? '<p class="text-xs text-slate-400">Todo el inventario tiene buen nivel.</p>'
         : bajos.map(p => `<div class="flex justify-between items-center text-xs bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl"><span class="font-semibold text-slate-800">${p.nombre} (Bod: ${p.stock_bodega || 0})</span><span class="font-bold text-rose-600">Mostrador: ${p.stock_actual}</span></div>`).join('');
 
       evaluarAlertasInventarioGerente(false);
@@ -3005,7 +3009,8 @@
             venta = ventaData[0];
 
             const detallesConVenta = detallesBase.map(d => ({ ...d, venta_id: venta.id }));
-            await sb.from('detalle_ventas').insert(detallesConVenta);
+            const { error: errDet } = await sb.from('detalle_ventas').insert(detallesConVenta);
+            if (errDet) throw errDet;
 
             for (const item of cart) {
               if (!item.esLibre && !item.es_servicio && item.id && !String(item.id).startsWith('OFF-')) {
@@ -3027,7 +3032,12 @@
               }
             }
             await idbGuardarTodo('productos', products);
-            felRes = await procesarFacturaSatFel(venta.id, nitCliente, detallesConVenta, total);
+
+            try {
+              felRes = await procesarFacturaSatFel(venta.id, nitCliente, detallesConVenta, total);
+            } catch (errFel) {
+              console.warn('Factura FEL no emitida:', errFel);
+            }
           } catch (errNube) {
             console.warn('Error en nube, guardando venta offline:', errNube);
             guardadaOffline = true;
