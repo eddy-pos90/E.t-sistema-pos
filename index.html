@@ -1586,9 +1586,6 @@
       return claveGiro === 'taller' ? ET_DEPT_PHOTOS["general_taller"] : ET_DEPT_PHOTOS["general"];
     }
 
-      return ET_DEPT_PHOTOS["general"];
-    }
-
     function verificarSuscripcionComercio(comercio) {
       if (!comercio || !comercio.id || comercio.plan_estado === 'exento') return;
       if (comercio.fecha_vencimiento && new Date() > new Date(comercio.fecha_vencimiento)) {
